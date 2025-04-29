@@ -1,0 +1,36 @@
+.rdt_Pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    background-color: #f9f9f9;
+  }
+  
+  .rdt_Pagination .pagination-button {
+    padding: 8px 12px;
+    margin: 0 4px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background-color 0.3s;
+  }
+  
+  .rdt_Pagination .pagination-button:hover {
+    background-color: #0056b3;
+  }
+  
+  .rdt_Pagination .pagination-button:disabled {
+    background-color: #e0e0e0;
+    color: #a0a0a0;
+    cursor: not-allowed;
+  }
+  
+  .rdt_Pagination .rdt_PageCount {
+    font-size: 14px;
+    color: #555;
+  }

@@ -1,24 +1,122 @@
-import logo from './logo.svg';
-import './App.css';
+import React from "react";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { CssBaseline } from "@mui/material";
+
+import Login from "./Components/Pages/Login";
+import Signup from "./Components/Pages/SignUp";
+import RoleSelection from "./Components/Pages/RoleSections";
+
+import Header from "./Components/Header";
+import Footer from "./Components/Footer";
+
+import Dashboard from "./Components/Pages/Dashboard/LayoutDashboard"; // Dashboard layout
+import AdminDashboard from "./Components/Pages/Admin/AdminDashbaord"; // AdminDashboard
+import StudentDashboard from "./Components/Pages/Student/StudentDashboard"; // StudentDashboard
+import TeacherDashboard from "./Components/Pages/Teacher/TeacherDashboard"; // TeacherDashboard
+import TeacherDetails from "./Components/Pages/Admin/TeacherDetail"; // TeacherDetails for detailed view
+
+// Authentication check function
+const isAuthenticated = () => {
+  const token = localStorage.getItem('accessToken');
+  console.log('Token:', token); // Debug: check if the token exists
+  return !!token;
+};
+
+// Function to get user role from localStorage
+const getUserRole = () => {
+  const authData = JSON.parse(localStorage.getItem("authData"));
+  if (authData && authData.authorities && authData.authorities.length > 0) {
+    return authData.authorities[0].authority; // Extract role from authorities
+  }
+  return null;
+};
+
+// Redirect based on user role
+const RedirectToRoleDashboard = () => {
+  const role = getUserRole();
+  if (role === "ADMIN") {
+    return <Navigate to="/admin-dashboard" />;
+  } else if (role === "TEACHER") {
+    return <Navigate to="/teacher-dashboard" />;
+  } else if (role === "STUDENT") {
+    return <Navigate to="/student-dashboard" />;
+  } else {
+    return <Navigate to="/login" />;
+  }
+};
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <CssBaseline />
+      {isAuthenticated() && <Header />} {/* Only render Header when authenticated */}
+      <div style={{ backgroundColor: "#f2f2f2", minHeight: "100vh" }}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<RoleSelection />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+
+          {/* Redirect based on role after login */}
+          <Route path="/redirect" element={<RedirectToRoleDashboard />} />
+
+          {/* Protected Routes */}
+          <Route
+            path="/admin-dashboard"
+            element={
+              isAuthenticated() ? (
+                <Dashboard>
+                  <AdminDashboard />
+                </Dashboard>
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+          <Route
+            path="/teacher-dashboard"
+            element={
+              isAuthenticated() ? (
+                <Dashboard>
+                  <TeacherDashboard />
+                </Dashboard>
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+          <Route
+            path="/student-dashboard"
+            element={
+              isAuthenticated() ? (
+                <Dashboard>
+                  <StudentDashboard />
+                </Dashboard>
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+          {/* Teacher Details Page */}
+          <Route
+            path="/teacher-details/:teacherId"
+            element={
+              isAuthenticated() ? (
+                <Dashboard>
+                  <TeacherDetails />
+                </Dashboard>
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
+
+          {/* Catch-all Route */}
+          <Route path="*" element={<Navigate to="/login" />} />
+        </Routes>
+      </div>
+      {isAuthenticated() && <Footer />} {/* Only render Footer when authenticated */}
+    </Router>
   );
 }
 
