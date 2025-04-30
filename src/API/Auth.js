@@ -6,22 +6,22 @@ const API_BASE_URL = 'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/acc
 // API endpoint for login
 export const login = async (email, password, role) => {
   try {
+    
     const response = await axios.post(`${API_BASE_URL}/login`, {
       emailAddress: email,
       password: password,
-      role: role,
+      role: role,  // Include role in the request
     });
-    console.log("it is my auth file ", response);
-
+console.log("it is my auth file ",response)
     const { accessToken, refreshToken, role: responseRole, username } = response.data;
 
     // Save tokens and user info to localStorage
     localStorage.setItem('accessToken', accessToken);
     localStorage.setItem('refreshToken', refreshToken);
-    localStorage.setItem('userRole', responseRole);
-    localStorage.setItem('username', username);
+    localStorage.setItem('userRole', responseRole); // Save role separately
+    localStorage.setItem('username', username); // Save username separately
 
-    return response.data;
+    return response.data; // Returns login data including tokens and role
   } catch (error) {
     console.error('Login Error:', error.response?.data || error.message);
     throw new Error(
@@ -35,18 +35,18 @@ export const login = async (email, password, role) => {
 export const getUserRole = () => {
   const userRole = localStorage.getItem('userRole');
   console.log('User role:', userRole);
-  return userRole;
+  return userRole; // Return user role if available, otherwise null
 };
 
 // Function to get the username
 export const getUsername = () => {
-  return localStorage.getItem('username');
+  return localStorage.getItem('username'); // Return username if available, otherwise null
 };
 
 // Function to get the access token
 export const getAccessToken = () => {
-  const accessToken = localStorage.getItem('accessToken');
-  console.log("accessToken", accessToken);
+  const accessToken =  localStorage.getItem('accessToken');
+  console.log("accessToken",accessToken);
   return accessToken;
 };
 
@@ -54,22 +54,24 @@ export const getAccessToken = () => {
 export const isTokenExpired = (token) => {
   if (!token) return true;
   try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    const currentTime = Math.floor(Date.now() / 1000);
-    return payload.exp < currentTime;
+    const payload = JSON.parse(atob(token.split('.')[1])); // Decode JWT payload
+    const currentTime = Math.floor(Date.now() / 1000); // Current time in seconds
+    return payload.exp < currentTime; // Compare expiration time with the current time
   } catch (error) {
     console.error('Invalid Token:', error);
-    return true;
+    return true; // Treat invalid tokens as expired
   }
 };
 
 // Function to logout
 export const logout = (redirectToLogin = true) => {
+  // Clear all stored tokens and user data
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
 
+  // Optionally redirect to the login page
   if (redirectToLogin) {
     window.location.href = '/login';
   }
@@ -86,32 +88,16 @@ export const refreshAccessToken = async () => {
     });
 
     const { accessToken } = response.data;
+
+    // Update access token in localStorage
     localStorage.setItem('accessToken', accessToken);
+
     return accessToken;
   } catch (error) {
     console.error('Token Refresh Error:', error.response?.data || error.message);
-    logout();
+    logout(); // Logout if refresh fails
     throw new Error(
       error.response?.data?.message || 'Session expired. Please log in again.'
     );
   }
 };
-
-
-
-// ✅ Axios Response Interceptor for handling token expiration
-axios.interceptors.response.use(
-  (response) => {
-    // If response is OK, just return it
-    return response;
-  },
-  (error) => {
-    // If the server responds with 401 Unauthorized
-    if (error.response && error.response.status === 401) {
-      alert('Your session has expired. Please log in again.');
-      logout(); // Clear data and redirect
-    }
-
-    return Promise.reject(error); // Forward the error
-  }
-);
