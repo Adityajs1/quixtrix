@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Paper, Typography, Box, Button, TextField, Modal } from '@mui/material';
+import { Paper, Typography, Box, Button, TextField, Modal, Avatar } from '@mui/material';
 import { getAccessToken } from '../../../API/Auth';
 
 const style = {
@@ -104,30 +104,39 @@ function Profile() {
 
   return (
     <Box sx={{ p: 4 }}>
-      <Paper elevation={3} sx={{ p: 4 }}>
-        <Typography variant="h4" gutterBottom>
-          My Profile
-        </Typography>
+      <Paper elevation={3} sx={{ p: 4, display: 'flex', alignItems: 'center' }}>
+        {/* Profile Picture (Avatar) */}
+        <Avatar
+          alt="Profile Picture"
+          src="https://t4.ftcdn.net/jpg/14/17/14/57/360_F_1417145713_9LdzxRQHrmSv9xh79Iq9IeSJfLqWgTb6.jpg"
+          sx={{ width: 80, height: 80, marginRight: 2 }}
+        />
 
-        {error && (
-          <Typography variant="body1" color="error" gutterBottom>
-            {error}
+        <Box>
+          <Typography variant="h4" gutterBottom>
+            My Profile
           </Typography>
-        )}
 
-        <Typography variant="body1">
-          <strong>Name:</strong> {userData.firstName ? `${userData.firstName} ${userData.lastName}` : '-'}
-        </Typography>
-        <Typography variant="body1">
-          <strong>Email:</strong> {userData.emailAddress}
-        </Typography>
-        <Typography variant="body1">
-          <strong>Phone Number:</strong> {userData.phoneNumber || '-'}
-        </Typography>
+          {error && (
+            <Typography variant="body1" color="error" gutterBottom>
+              {error}
+            </Typography>
+          )}
 
-        <Button variant="contained" color="primary" sx={{ mt: 4 }} onClick={handleOpenModal}>
-          Change Password
-        </Button>
+          <Typography variant="body1">
+            <strong>Name:</strong> {userData.firstName ? `${userData.firstName} ${userData.lastName}` : '-'}
+          </Typography>
+          <Typography variant="body1">
+            <strong>Email:</strong> {userData.emailAddress}
+          </Typography>
+          <Typography variant="body1">
+            <strong>Phone Number:</strong> {userData.phoneNumber || '-'}
+          </Typography>
+
+          <Button variant="contained" color="primary" sx={{ mt: 4 }} onClick={handleOpenModal}>
+            Change Password
+          </Button>
+        </Box>
       </Paper>
 
       {/* Change Password Modal */}
