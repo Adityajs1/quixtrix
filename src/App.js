@@ -49,7 +49,9 @@ function App() {
   return (
     <Router>
       <CssBaseline />
-      {isAuthenticated() && <Header />} {/* Only render Header when authenticated */}
+      {/* {isAuthenticated() && <Header />}  */}
+      <Header />
+      {/* Only render Header when authenticated */}
       <div style={{ backgroundColor: "#f2f2f2", minHeight: "100vh" }}>
         <Routes>
           {/* Public Routes */}
@@ -115,7 +117,9 @@ function App() {
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>
       </div>
-      {isAuthenticated() && <Footer />} {/* Only render Footer when authenticated */}
+      {/* {isAuthenticated() && <Footer />} */}
+      <Footer />
+       {/* Only render Footer when authenticated */}
     </Router>
   );
 }
