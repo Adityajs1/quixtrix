@@ -305,25 +305,25 @@ function AdminDashboard({ selectedMenu }) {
       selector: (row) => row.teacherId,
       sortable: true,
     },
-    {
-      name: "Action",
-      selector: (row) => (
-        <Box display="flex" gap={2}>
-        <IconButton
-          color="error"
-          onClick={() => handleOpenDeleteModal(row.teacherId)}
-        >
-          <DeleteIcon />
-        </IconButton>
-        <IconButton
-          color="primary"
-          onClick={() => handleOpenUpdateModal(row)}
-        >
-          <EditIcon />
-        </IconButton>
-      </Box>
-      ),
-    },
+    // {
+    //   name: "Action",
+    //   selector: (row) => (
+    //     <Box display="flex" gap={2}>
+    //     <IconButton
+    //       color="error"
+    //       onClick={() => handleOpenDeleteModal(row.teacherId)}
+    //     >
+    //       <DeleteIcon />
+    //     </IconButton>
+    //     <IconButton
+    //       color="primary"
+    //       onClick={() => handleOpenUpdateModal(row)}
+    //     >
+    //       <EditIcon />
+    //     </IconButton>
+    //   </Box>
+    //   ),
+    // },
   ];
 
   const handleOpenModal = () => {
@@ -398,9 +398,9 @@ function AdminDashboard({ selectedMenu }) {
             <Typography variant="h5" gutterBottom>
               Teachers List
             </Typography>
-            <Button variant="contained" color="primary" onClick={handleOpenModal}>
+            {/* <Button variant="contained" color="primary" onClick={handleOpenModal}>
               Create 
-            </Button>
+            </Button> */}
           </Box>
           <DataTable
             columns={teacherColumns}
