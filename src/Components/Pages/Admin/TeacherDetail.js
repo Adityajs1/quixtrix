@@ -381,9 +381,9 @@ function TeacherDetails() {
         <Typography variant="h4" gutterBottom>
           Student List
         </Typography>
-        <Button variant="contained" color="primary" onClick={() => setCreateModalOpen(true)}>
+        {/* <Button variant="contained" color="primary" onClick={() => setCreateModalOpen(true)}>
             Create
-          </Button>
+          </Button> */}
           </Box>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
           <TextField
