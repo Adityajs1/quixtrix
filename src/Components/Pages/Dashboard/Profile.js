@@ -108,7 +108,7 @@ function Profile() {
         {/* Profile Picture (Avatar) */}
         <Avatar
           alt="Profile Picture"
-          src="https://t4.ftcdn.net/jpg/14/17/14/57/360_F_1417145713_9LdzxRQHrmSv9xh79Iq9IeSJfLqWgTb6.jpg"
+          src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
           sx={{ width: 80, height: 80, marginRight: 2 }}
         />
 

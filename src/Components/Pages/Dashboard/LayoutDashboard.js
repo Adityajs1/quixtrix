@@ -164,7 +164,7 @@ function Dashboard({ children }) {
           <ListItem>
     <ListItemIcon>
       <img
-        src="https://i.pravatar.cc/40" // You can replace this with a user-uploaded image URL or stored avatar
+        src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg" // You can replace this with a user-uploaded image URL or stored avatar
         alt="User"
         style={{ width: 40, height: 40, borderRadius: '50%' }}
       />
