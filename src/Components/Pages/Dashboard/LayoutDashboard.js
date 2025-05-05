@@ -161,6 +161,24 @@ function Dashboard({ children }) {
       >
         <List>
           {/* Home always at top */}
+          <ListItem>
+    <ListItemIcon>
+      <img
+        src="https://i.pravatar.cc/40" // You can replace this with a user-uploaded image URL or stored avatar
+        alt="User"
+        style={{ width: 40, height: 40, borderRadius: '50%' }}
+      />
+    </ListItemIcon>
+    <ListItemText
+      primary={
+        <Typography variant="subtitle1" fontWeight="bold">
+          {localStorage.getItem('firstName') || 'John'} {localStorage.getItem('lastName') || 'Doe'}
+        </Typography>
+      }
+    />
+  </ListItem>
+
+  <Divider sx={{ my: 1 }} />
           <ListItem
             button
             selected={selectedMenu === homeItem.key}
