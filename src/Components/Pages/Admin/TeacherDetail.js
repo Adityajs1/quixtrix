@@ -443,9 +443,9 @@ function TeacherDetails() {
             borderRadius: 2,
           }}
         >
-          <Typography id="create-student-modal" variant="h6" gutterBottom>
+    {/* <Typography id="create-student-modal" variant="h6" gutterBottom>
             Create Student
-          </Typography>
+          </Typography> */}  
           <Box display="flex" gap={2} mb={2}>
             <TextField
               label="First Name"

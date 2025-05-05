@@ -36,6 +36,7 @@ function LoginSelection() {
           sx={{
             p: 4,
             width: 300,
+            heigh: 220 ,
             textAlign: 'center',
             cursor: 'pointer',
             transition: 'transform 0.3s ease',
