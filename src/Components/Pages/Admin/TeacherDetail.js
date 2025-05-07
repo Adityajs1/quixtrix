@@ -336,18 +336,18 @@ function TeacherDetails() {
       selector: (row) => row.studentId,
       sortable: true,
     },
-    {
-      name: 'Actions',
-      cell: (row) => (
-        <EditIcon
-          onClick={() => handleEditClick(row)}
-          style={{ cursor: 'pointer', marginRight: '10px', color: 'blue' }}
-        />
-      ),
-      ignoreRowClick: true,
-      allowOverflow: true,
-      button: true,
-    },
+    // {
+    //   name: 'Actions',
+    //   cell: (row) => (
+    //     <EditIcon
+    //       onClick={() => handleEditClick(row)}
+    //       style={{ cursor: 'pointer', marginRight: '10px', color: 'blue' }}
+    //     />
+    //   ),
+    //   ignoreRowClick: true,
+    //   allowOverflow: true,
+    //   button: true,
+    // },
   ];
 
   return (
