@@ -49,7 +49,10 @@ function Profile() {
 
         const data = await response.json();
         console.log('Profile data:', data);
-        setUserData(data);
+    if (data?.principal?.claims) {
+          setUserData(data?.principal?.claims);
+        }
+
 
         // Save updated userData to localStorage too
         localStorage.setItem('userData', JSON.stringify(data));
