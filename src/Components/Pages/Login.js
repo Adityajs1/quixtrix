@@ -35,6 +35,7 @@ function Login() {
     setLoginError('');
     let hasError = false;
 
+    // Validation
     if (!email) {
       setEmailError('Email is required');
       hasError = true;
@@ -55,7 +56,7 @@ function Login() {
       const res = await fetch('https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ emailAddress: email, password })
+        body: JSON.stringify({ emailAddress: email, password: password })
       });
 
       const data = await res.json();
@@ -69,22 +70,10 @@ function Login() {
         return;
       }
 
-      const token = data.accessToken;
-      localStorage.setItem('accessToken', token);
-
-      if (rememberMe) {
-        localStorage.setItem('rememberedEmail', email);
-      } else {
-        localStorage.removeItem('rememberedEmail');
-      }
-
-      // ✅ Correct GET request with Authorization header
-      const authRes = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate", {
+     
+      const authRes = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Content-Type': 'application/json' }
       });
 
       if (authRes.ok) {
@@ -98,7 +87,11 @@ function Login() {
         localStorage.setItem('userRole', authority);
         localStorage.setItem('username', username);
         if (authority === 'TEACHER') {
-          localStorage.setItem('teacherAccountId', accountId || '');
+          if (accountId) {
+            localStorage.setItem('teacherAccountId', accountId);
+          } else {
+            localStorage.setItem('teacherAccountId', null);
+          }
         }
 
         Swal.fire({
@@ -136,6 +129,12 @@ function Login() {
       });
     }
   };
+ localStorage.setItem('accessToken', data.accessToken);
+      if (rememberMe) {
+        localStorage.setItem('rememberedEmail', email);
+      } else {
+        localStorage.removeItem('rememberedEmail');
+      }
 
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', overflow: 'hidden', backgroundColor: '#f5f5f5' }}>
