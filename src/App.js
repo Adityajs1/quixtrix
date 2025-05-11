@@ -57,6 +57,7 @@ function App() {
           {/* Public Routes */}
           <Route path="/" element={<RoleSelection />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/student-login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
 
           {/* Redirect based on role after login */}

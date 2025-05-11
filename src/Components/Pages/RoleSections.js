@@ -10,6 +10,10 @@ function LoginSelection() {
     navigate('/login');
   };
 
+  const handleBoxClick2 = () => {
+    navigate('/student-login');
+  };
+
   return (
     <Box
       sx={{
@@ -32,7 +36,7 @@ function LoginSelection() {
         {/* Student Box */}
         <Paper
           elevation={5}
-          onClick={handleBoxClick}
+          onClick={handleBoxClick2}
           sx={{
             p: 4,
             width: 300,
