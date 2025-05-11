@@ -22,7 +22,7 @@ import {
   ExitToApp as LogoutIcon,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { getUserRole } from '../../../API/Auth'; // Adjust path if needed
+import { getAccessToken, getUserRole } from '../../../API/Auth'; // Adjust path if needed
 import CreateStudentForm from '../Teacher/CreateStudent'; // Adjust path for CreateStudentForm
 import StudentTableList from '../Teacher/StudentList'; // Adjust path for StudentTableList
 import AdminDashboard from '../Admin/AdminDashbaord'; // Import AdminDashboard
