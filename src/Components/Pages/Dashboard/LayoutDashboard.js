@@ -35,7 +35,12 @@ function Dashboard({ children }) {
   const location = useLocation();
   const role = getUserRole(); // Get the user's role
   const [selectedMenu, setSelectedMenu] = useState('home');
-
+const [userData, setUserData] = useState({
+    firstName: "",
+    lastName: "",
+    emailAddress: "",
+    phoneNumber: "",
+  });
   // Redirect to login if the user is not authenticated
   useEffect(() => {
     if (!role) {
@@ -47,11 +52,11 @@ useEffect(() => {
       try {
         const accessToken = getAccessToken();
         const response = await fetch(
-          https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken},
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
           {
             method: "POST",
             headers: {
-              Authorization: Bearer ${accessToken},
+                 Authorization: `Bearer ${accessToken}`,
               "Content-Type": "application/json",
             },
           }
@@ -202,9 +207,9 @@ useEffect(() => {
     </ListItemIcon>
     <ListItemText
       primary={
-        <Typography variant="subtitle1" fontWeight="bold">
-          {localStorage.getItem('firstName') || 'John'} {localStorage.getItem('lastName') || 'Doe'}
-        </Typography>
+      <Typography variant="subtitle1" fontWeight="bold">
+                  {userData?.firstName || "John"} {userData?.lastName || "Doe"}
+                </Typography>
       }
     />
   </ListItem>
