@@ -1,5 +1,10 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import { CssBaseline } from "@mui/material";
 
 import Login from "./Components/Pages/Login";
@@ -17,8 +22,8 @@ import TeacherDetails from "./Components/Pages/Admin/TeacherDetail"; // TeacherD
 
 // Authentication check function
 const isAuthenticated = () => {
-  const token = localStorage.getItem('accessToken');
-  console.log('Token:', token); // Debug: check if the token exists
+  const token = localStorage.getItem("accessToken");
+  console.log("Token:", token); // Debug: check if the token exists
   return !!token;
 };
 
@@ -121,7 +126,7 @@ function App() {
       </div>
       {/* {isAuthenticated() && <Footer />} */}
       <Footer />
-       {/* Only render Footer when authenticated */}
+      {/* Only render Footer when authenticated */}
     </Router>
   );
 }
