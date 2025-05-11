@@ -7,7 +7,7 @@ function LoginSelection() {
   const navigate = useNavigate();
 
   const handleBoxClick = () => {
-    navigate('/login');
+    navigate('/teacher-login');
   };
 
   const handleBoxClick2 = () => {
