@@ -32,100 +32,110 @@ function Login() {
   }, []);
 
   const handleLogin = async () => {
-  setLoginError('');
-  let hasError = false;
+    setLoginError('');
+    let hasError = false;
 
-  if (!email) {
-    setEmailError('Email is required');
-    hasError = true;
-  } else {
-    setEmailError('');
-  }
+    if (!email) {
+      setEmailError('Email is required');
+      hasError = true;
+    } else {
+      setEmailError('');
+    }
 
-  if (!password) {
-    setPasswordError('Password is required');
-    hasError = true;
-  } else {
-    setPasswordError('');
-  }
+    if (!password) {
+      setPasswordError('Password is required');
+      hasError = true;
+    } else {
+      setPasswordError('');
+    }
 
-  if (hasError) return;
+    if (hasError) return;
 
-  try {
-    const res = await fetch('https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ emailAddress: email, password })
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      Swal.fire({
-        title: 'Unauthorized',
-        text: data.message || 'Invalid credentials',
-        icon: 'error',
-        confirmButtonText: 'Try Again'
+    try {
+      const res = await fetch('https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emailAddress: email, password })
       });
-      return;
+
+      const data = await res.json();
+      if (!res.ok) {
+        Swal.fire({
+          title: 'Unauthorized',
+          text: data.message || 'Invalid credentials',
+          icon: 'error',
+          confirmButtonText: 'Try Again'
+        });
+        return;
+      }
+
+      const token = data.accessToken;
+      localStorage.setItem('accessToken', token);
+
+      if (rememberMe) {
+        localStorage.setItem('rememberedEmail', email);
+      } else {
+        localStorage.removeItem('rememberedEmail');
+      }
+
+      // ✅ Correct GET request with Authorization header
+      const authRes = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate", {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (authRes.ok) {
+        const result = await authRes.json();
+
+        const authority = result.authorities?.[0]?.authority;
+        const claims = result.principal?.claims || {};
+        const accountId = claims?.accountId || '';
+        const username = result.username || email;
+
+        localStorage.setItem('userRole', authority);
+        localStorage.setItem('username', username);
+        if (authority === 'TEACHER') {
+          localStorage.setItem('teacherAccountId', accountId || '');
+        }
+
+        Swal.fire({
+          title: 'Login Successful!',
+          text: 'You have successfully logged in.',
+          icon: 'success',
+          confirmButtonText: 'OK'
+        }).then(() => {
+          if (authority === 'ADMIN') {
+            navigate('/admin-dashboard');
+          } else if (authority === 'STUDENT') {
+            navigate('/student-dashboard');
+          } else if (authority === 'TEACHER') {
+            navigate('/teacher-dashboard');
+          } else {
+            navigate('/unauthorized');
+          }
+        });
+      } else {
+        Swal.fire({
+          title: 'Unauthorized',
+          text: 'You are not authorized to access this resource.',
+          icon: 'error',
+          confirmButtonText: 'Try Again'
+        });
+        navigate('/unauthorized');
+      }
+    } catch (err) {
+      setLoginError(err.message);
+      Swal.fire({
+        title: 'Error',
+        text: err.message,
+        icon: 'error',
+        confirmButtonText: 'Close'
+      });
     }
-
-    const accessToken = data.accessToken;
-    localStorage.setItem('accessToken', accessToken);
-    if (rememberMe) {
-      localStorage.setItem('rememberedEmail', email);
-    } else {
-      localStorage.removeItem('rememberedEmail');
-    }
-
-    const authRes = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' }
-    });
-
-    if (!authRes.ok) {
-      throw new Error('Authentication failed');
-    }
-
-    const result = await authRes.json();
-    const authority = result.authorities?.[0]?.authority || '';
-    const claims = result.principal?.claims || {};
-    const accountId = claims?.accountId || '';
-    const username = result.username || email;
-
-    localStorage.setItem('userRole', authority);
-    localStorage.setItem('username', username);
-    if (authority === 'TEACHER') {
-      localStorage.setItem('teacherAccountId', accountId || '');
-    }
-
-    // ✅ Show success first, then navigate safely
-    await Swal.fire({
-      title: 'Login Successful!',
-      text: 'You have successfully logged in.',
-      icon: 'success',
-      confirmButtonText: 'OK'
-    });
-
-    // ✅ Now navigate only after everything is stored
-    if (authority === 'ADMIN') {
-      navigate('/admin-dashboard');
-    } else if (authority === 'STUDENT') {
-      navigate('/student-dashboard');
-    } else if (authority === 'TEACHER') {
-      navigate('/teacher-dashboard');
-    } else {
-      navigate('/unauthorized');
-    }
-  } catch (err) {
-    setLoginError(err.message);
-    Swal.fire({
-      title: 'Error',
-      text: err.message,
-      icon: 'error',
-      confirmButtonText: 'Close'
-    });
-  }
-};
+  };
 
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', overflow: 'hidden', backgroundColor: '#f5f5f5' }}>
