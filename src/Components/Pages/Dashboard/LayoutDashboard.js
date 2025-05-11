@@ -222,7 +222,7 @@ function Dashboard({ children }) {
             <ListItemText
               primary={
                 <Typography variant="subtitle1" fontWeight="bold">
-                  {userData?.firstName || "John"} {userData?.lastName || "Doe"}
+                  {userData?.firstName || "John Doe"} 
                 </Typography>
               }
             />
