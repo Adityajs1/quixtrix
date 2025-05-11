@@ -55,7 +55,7 @@ function Profile() {
 
 
         // Save updated userData to localStorage too
-        localStorage.setItem('userData', JSON.stringify(data));
+        localStorage.setItem('userData', JSON.stringify(data?.principal?.claims));
       } catch (error) {
         console.error('Failed to fetch user data', error);
         setError('An error occurred while fetching user data.');
