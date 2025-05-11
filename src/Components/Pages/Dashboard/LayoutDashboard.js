@@ -42,7 +42,38 @@ function Dashboard({ children }) {
       navigate('/login'); // Redirect to login if no role is found
     }
   }, [role, navigate]);
+useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const accessToken = getAccessToken();
+        const response = await fetch(
+          https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken},
+          {
+            method: "POST",
+            headers: {
+              Authorization: Bearer ${accessToken},
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
+        if (!response.ok) throw new Error("Authentication failed");
+
+        const data = await response.json();
+        console.log("API Response:", data);
+
+        const claims = data?.principal?.claims || {};
+        localStorage.setItem("firstName", claims.firstName);
+        localStorage.setItem("lastName", claims.lastName);
+        localStorage.setItem("emailAddress", claims.emailAddress);
+        localStorage.setItem("phoneNumber", claims.phoneNumber);
+      } catch (error) {
+        console.error("Fetch error:", error);
+      }
+    };
+
+    fetchUserData();
+  }, []);
   // Sync selectedMenu with route
   useEffect(() => {
     const path = location.pathname.split('/')[1]; // Extract first part of path
