@@ -10,7 +10,7 @@ import {
   FormControlLabel,
   Checkbox
 } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
 function Login() {
@@ -21,6 +21,7 @@ function Login() {
   const [loginError, setLoginError] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const rememberedEmail = localStorage.getItem('rememberedEmail');
@@ -37,7 +38,6 @@ function Login() {
     // Validation
     if (!email) {
       setEmailError('Email is required');
-      console.log(" it's my type ")
       hasError = true;
     } else {
       setEmailError('');
@@ -60,8 +60,6 @@ function Login() {
       });
 
       const data = await res.json();
-      console.log(" it's my data ",data)
-
       if (!res.ok) {
         Swal.fire({
           title: 'Unauthorized',
@@ -71,15 +69,13 @@ function Login() {
         });
         return;
       }
-      
-      console.log(" it's my data in try")
+
       localStorage.setItem('accessToken', data.accessToken);
       if (rememberMe) {
         localStorage.setItem('rememberedEmail', email);
       } else {
         localStorage.removeItem('rememberedEmail');
       }
-
 
       const authRes = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`, {
         method: 'POST',
@@ -88,25 +84,18 @@ function Login() {
 
       if (authRes.ok) {
         const result = await authRes.json();
-        console.log("Full authentication result:", result);
 
         const authority = result.authorities?.[0]?.authority;
         const claims = result.principal?.claims || {};
         const accountId = claims?.accountId || '';
         const username = result.username || email;
 
-        console.log("Authority:", authority);
-        console.log("Account ID:", accountId);
-
-        // Save additional info to localStorage
         localStorage.setItem('userRole', authority);
-        localStorage.setItem('username', username); // fallback to email
+        localStorage.setItem('username', username);
         if (authority === 'TEACHER') {
           if (accountId) {
-            console.log("teacherId>>>???",accountId)
             localStorage.setItem('teacherAccountId', accountId);
           } else {
-            console.warn("Account ID is not available for the teacher.");
             localStorage.setItem('teacherAccountId', null);
           }
         }
@@ -198,14 +187,16 @@ function Login() {
           </Link>
         </Box>
 
-        <Box sx={{ mt: 2, textAlign: 'center' }}>
-          <Typography variant="body2">
-            Don’t have an account?{' '}
-            <Link component="button" onClick={() => navigate('/signup')}>
-              Sign Up for Quixtrix
-            </Link>
-          </Typography>
-        </Box>
+        {location.pathname === '/teacher-login' && (
+          <Box sx={{ mt: 2, textAlign: 'center' }}>
+            <Typography variant="body2">
+              Don’t have an account?{' '}
+              <Link component="button" onClick={() => navigate('/signup')}>
+                Sign Up for Quixtrix
+              </Link>
+            </Typography>
+          </Box>
+        )}
       </Paper>
     </Box>
   );
