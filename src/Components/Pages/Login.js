@@ -70,7 +70,13 @@ function Login() {
         return;
       }
 
-     
+      localStorage.setItem('accessToken', data.accessToken);
+      if (rememberMe) {
+        localStorage.setItem('rememberedEmail', email);
+      } else {
+        localStorage.removeItem('rememberedEmail');
+      }
+
       const authRes = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
@@ -129,12 +135,6 @@ function Login() {
       });
     }
   };
- localStorage.setItem('accessToken', data.accessToken);
-      if (rememberMe) {
-        localStorage.setItem('rememberedEmail', email);
-      } else {
-        localStorage.removeItem('rememberedEmail');
-      }
 
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', overflow: 'hidden', backgroundColor: '#f5f5f5' }}>
