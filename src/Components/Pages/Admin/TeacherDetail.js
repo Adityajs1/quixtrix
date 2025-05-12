@@ -352,29 +352,46 @@ function TeacherDetails() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Paper elevation={3} sx={{ p: 4, mb: 4 }}>
-        <Typography variant="h4" gutterBottom>
-          Teacher Details
-        </Typography>
-        {teacher ? (
-          <>
-            <Typography variant="body1">
-              <strong>Name:</strong> {`${teacher.firstName} ${teacher.lastName}`}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Email:</strong> {teacher.emailAddress || 'Not provided'}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Phone Number:</strong> {teacher.phoneNumber || 'Not provided'}
-            </Typography>
-            <Typography variant="body1">
-              <strong>Teacher ID:</strong> {teacher.teacherId}
-            </Typography>
-          </>
-        ) : (
-          <Typography color="error">Failed to load teacher details.</Typography>
-        )}
-      </Paper>
+    <Paper elevation={3} sx={{ p: 4, mb: 4 }}>
+  <Typography variant="h4" gutterBottom>
+    Teacher Details
+  </Typography>
+  <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'flex-start', gap: 4 }}>
+    {/* Left side - Details */}
+    <Box sx={{ flex: 1 }}>
+      {teacher ? (
+        <>
+          <Typography variant="body1">
+            <strong>Name:</strong> {`${teacher.firstName} ${teacher.lastName}`}
+          </Typography>
+          <Typography variant="body1">
+            <strong>Email:</strong> {teacher.emailAddress || 'Not provided'}
+          </Typography>
+          <Typography variant="body1">
+            <strong>Phone Number:</strong> {teacher.phoneNumber || 'Not provided'}
+          </Typography>
+          <Typography variant="body1">
+            <strong>Teacher ID:</strong> {teacher.teacherId}
+          </Typography>
+          <Typography variant="body1">
+            <strong>Address:</strong> {teacher.address}
+          </Typography>
+        </>
+      ) : (
+        <Typography color="error">Failed to load teacher details.</Typography>
+      )}
+    </Box>
+
+    {/* Right side - Image */}
+    <Box
+      component="img"
+      src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
+      alt="Teacher"
+      sx={{ width: 200, height: 'auto', borderRadius: 2 }}
+    />
+  </Box>
+</Paper>
+
 
       <Paper elevation={3} sx={{ p: 4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
