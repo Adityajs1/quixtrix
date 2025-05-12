@@ -65,10 +65,10 @@ function AdminDashboard({ selectedMenu }) {
       );
 
       if (response.ok) {
-        const data = await response.json();
+        const data = Array.isArray(data.accounts) ? data.accounts : [];
         setTeachers(data);
         setFilteredTeachers(data);
-      } else {
+              } else {
         const errorData = await response.json();
         alert(errorData.message || "Failed to fetch teachers.");
       }
