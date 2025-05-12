@@ -154,14 +154,14 @@ function AdminDashboard({ selectedMenu }) {
           .includes(value.toLowerCase()) ||
         teacher.emailAddress?.toLowerCase().includes(value.toLowerCase()) ||
         teacher.phoneNumber?.toLowerCase().includes(value.toLowerCase()) || 
-        `${teacher.teacherId}`.includes(value)
+        `${teacher.accountId}`.includes(value)
     );
 
     setFilteredTeachers(filteredData);
   };
 
   const handleNameClick = (teacher) => {
-    navigate(`/teacher-details/${teacher.teacherId}`);
+    navigate(`/teacher-details/${teacher.accountId}`);
   };
 
   const handleOpenDeleteModal = (teacherId) => {
