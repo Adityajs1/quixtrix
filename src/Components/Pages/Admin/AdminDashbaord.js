@@ -65,9 +65,9 @@ function AdminDashboard({ selectedMenu }) {
       );
 
       if (response.ok) {
-        const accounts = Array.isArray(data.accounts) ? data.accounts : [];
-      setTeachers(accounts);
-      setFilteredTeachers(accounts);
+        const data = await response.json();
+        setTeachers(data);
+        setFilteredTeachers(data);
       } else {
         const errorData = await response.json();
         alert(errorData.message || "Failed to fetch teachers.");
@@ -87,7 +87,7 @@ function AdminDashboard({ selectedMenu }) {
 
     try {
       const response = await fetch(
-        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50",
+        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management?pageNumber=1&pageSize=50",
         {
           method: "GET",
           headers: {
@@ -404,7 +404,7 @@ function AdminDashboard({ selectedMenu }) {
           </Box>
           <DataTable
             columns={teacherColumns}
-            data={filteredTeachers}
+              data={Array.isArray(filteredTeachers) ? filteredTeachers : []}
             pagination
             highlightOnHover
             striped
