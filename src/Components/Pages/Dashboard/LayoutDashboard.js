@@ -104,7 +104,7 @@ function Dashboard({ children }) {
 
         if (role === "ADMIN") {
           apiUrl =
-            "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50";
+            "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management?pageNumber=1&pageSize=50";
         } else if (role === "TEACHER") {
           const teacherId = localStorage.getItem("teacherAccountId");
           if (!teacherId) {
