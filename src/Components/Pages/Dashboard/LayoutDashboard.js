@@ -106,7 +106,7 @@ function Dashboard({ children }) {
           apiUrl =
             "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management?pageNumber=1&pageSize=50";
         } else if (role === "TEACHER") {
-          const teacherId = localStorage.getItem("teacherAccountId");
+          const teacherId = localStorage.getItem("accountId");
           if (!teacherId) {
             console.error("Teacher ID not found in localStorage.");
             return;
