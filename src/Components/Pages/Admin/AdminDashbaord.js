@@ -87,7 +87,7 @@ function AdminDashboard({ selectedMenu }) {
 
     try {
       const response = await fetch(
-        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50",
+        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management?pageNumber=1&pageSize=50",
         {
           method: "GET",
           headers: {
