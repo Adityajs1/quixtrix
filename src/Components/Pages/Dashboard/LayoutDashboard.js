@@ -106,7 +106,7 @@ function Dashboard({ children }) {
           apiUrl =
             "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50";
         } else if (role === "TEACHER") {
-          const teacherId = localStorage.getItem("accountId");
+          const teacherId = localStorage.getItem("teacherAccountId");
           if (!teacherId) {
             console.error("Teacher ID not found in localStorage.");
             return;
@@ -222,7 +222,7 @@ function Dashboard({ children }) {
             <ListItemText
               primary={
                 <Typography variant="subtitle1" fontWeight="bold">
-                  {userData?.firstName || "John Doe"} 
+                  {userData?.firstName || "John"} {userData?.lastName || "Doe"}
                 </Typography>
               }
             />
