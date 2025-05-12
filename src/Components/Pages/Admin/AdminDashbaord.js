@@ -18,6 +18,7 @@ import "../../../Assets/Style/Custom.css";
 function AdminDashboard({ selectedMenu }) {
   const [teachers, setTeachers] = useState([]);
   const [students, setStudents] = useState([]);
+  const [data, setData] = useState([]);
   const [showTeachersTable, setShowTeachersTable] = useState(false);
   const [showStudentsTable, setShowStudentsTable] = useState(false);
   const [searchText, setSearchText] = useState("");
@@ -28,6 +29,7 @@ function AdminDashboard({ selectedMenu }) {
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
   const [currentTeacherId, setCurrentTeacherId] = useState(null);
   const [updateTeacherData, setUpdateTeacherData] = useState({});
+
   const [newTeacherData, setNewTeacherData] = useState({
     firstName: "",
     lastName: "",
