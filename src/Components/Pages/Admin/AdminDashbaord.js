@@ -109,7 +109,49 @@ function AdminDashboard({ selectedMenu }) {
       alert("An error occurred while fetching students.");
     }
   };
+useEffect(() => {
+  const fetchData = async () => {
+    try {
+      let apiUrl = "";
+      const role = localStorage.getItem("accountType");
 
+      if (role === "ADMIN") {
+        apiUrl =
+          "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management?pageNumber=1&pageSize=50";
+      } else if (role === "TEACHER") {
+        const teacherId = localStorage.getItem("accountId");
+        if (!teacherId) {
+          console.error("Teacher ID not found in localStorage.");
+          return;
+        }
+        apiUrl = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`;
+      }
+
+      const response = await fetch(apiUrl);
+      const json = await response.json();
+
+      // Check response structure (ADMIN case only)
+      if (json.accounts && Array.isArray(json.accounts)) {
+        const teacherAccounts = json.accounts.filter(
+          (acc) => acc.accountType === "TEACHER"
+        );
+
+        // Set teacher data
+        setData(teacherAccounts);
+      } else {
+        console.error("Unexpected API response:", json);
+        setData([]);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      setData([]);
+    }
+  };
+
+  fetchData();
+}, []);
+
+  
   // Handle Menu Selection
   useEffect(() => {
     if (selectedMenu === "teachers") {
@@ -265,7 +307,7 @@ function AdminDashboard({ selectedMenu }) {
     }
   };
 
- const teacherColumns = [
+const teacherColumns = [
   {
     name: "Teacher Name",
     selector: (row) => (
@@ -302,10 +344,11 @@ function AdminDashboard({ selectedMenu }) {
   },
   {
     name: "Teacher ID",
-    selector: (row) => row.teacherId || "Teacher ID not available",
+    selector: (row) => row.accountId, // 👈 accountId is the actual ID
     sortable: true,
   },
 ];
+
   const handleOpenModal = () => {
     setNewTeacherData({
       firstName: "",
