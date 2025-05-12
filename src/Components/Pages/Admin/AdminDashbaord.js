@@ -1,19 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Typography,
-  Box,
-  Paper,
-  TextField,
-  Button,
-  Modal,
-  IconButton,
-} from "@mui/material";
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
-import Swal from "sweetalert2";
-import DataTable from "react-data-table-component";
-import "../../../Assets/Style/Custom.css";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
+import DataTable from 'react-data-table-component'; // Assuming you are using this DataTable
 
 function AdminDashboard({ selectedMenu }) {
   const [teachers, setTeachers] = useState([]);
@@ -40,7 +28,7 @@ function AdminDashboard({ selectedMenu }) {
   });
   const [validationErrors, setValidationErrors] = useState({});
   const [error, setError] = useState(null);
-   const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
 
@@ -221,369 +209,48 @@ function AdminDashboard({ selectedMenu }) {
     }));
   };
 
-  const handleUpdateTeacher = async () => {
-    const accessToken = localStorage.getItem('accessToken');
-    if (!accessToken) {
-      setError('Access token not found. Please log in again.');
-      setLoading(false);
-      return;
-    }
-    const errors = {};
-    if (!updateTeacherData.firstName) errors.firstName = "First Name is required.";
-    if (!updateTeacherData.lastName) errors.lastName = "Last Name is required.";
-    if (!updateTeacherData.emailAddress) errors.emailAddress = "Email Address is required.";
-    if (!updateTeacherData.phoneNumber) errors.phoneNumber = "Phone Number is required.";
-    if (!updateTeacherData.city) errors.city = "City is required.";
-    if (!updateTeacherData.state) errors.state = "State is required.";
-    if (!updateTeacherData.zipCode) errors.zipCode = "Zip Code is required.";
-    setValidationErrors(errors);
-    if (Object.keys(errors).length > 0) return;
-
-    try {
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${updateTeacherData.teacherId}`,
-        {
-          method: "PUT",
-          headers: {
-            accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`, 
-          },
-          body: JSON.stringify(updateTeacherData),
-        }
-      );
-
-      if (response.ok) {
-        Swal.fire("Updated!", "The teacher's information has been updated.", "success");
-        setOpenUpdateModal(false);
-        fetchTeachers();
-      } else {
-        Swal.fire("Error!", "Failed to update the teacher.", "error");
-      }
-    } catch (error) {
-      Swal.fire("Error!", "An error occurred while updating the teacher.", "error");
-    }
-  };
-
-  const teacherColumns = [
-  {
-    name: "Teacher Name",
-    selector: (row) => (
-      <button
-        style={{
-          background: "none",
-          border: "none",
-          color: "#007bff",
-          textDecoration: "underline",
-          cursor: "pointer",
-          padding: "0",
-        }}
-        onClick={() => handleNameClick(row)}
-      >
-        {`${row.firstName} ${row.lastName}`}
-      </button>
-    ),
-    sortable: true,
-  },
-  {
-    name: "Email",
-    selector: (row) => row.emailAddress || "Email not provided",
-    sortable: true,
-  },
-  {
-    name: "Phone Number",
-    selector: (row) => row.phoneNumber || "Phone not provided",
-    sortable: true,
-  },
-  {
-    name: "Account Status",
-    selector: (row) => row.accountStatus,
-    sortable: true,
-  },
-  {
-    name: "Teacher ID",
-    selector: (row) => row.accountId, // 👈 accountId is the actual ID
-    sortable: true,
-  },
-];
-
-  const handleOpenModal = () => {
-    setNewTeacherData({
-      firstName: "",
-      lastName: "",
-      emailAddress: "",
-      phoneNumber: "",
-      password: "",
-      city: "",
-      state: "",
-      zipCode: "",
-    });
-    setValidationErrors({});
-    setOpenModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setOpenModal(false);
-    setValidationErrors({});
-  };
-
-  const handleCreateTeacher = async () => {
-    if (!validateFields()) return;
-
-    try {
-      const response = await fetch(
-        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/signup",
-        {
-          method: "POST",
-          headers: {
-            accept: "application/json",
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...newTeacherData,
-            role: "TEACHER",
-          }),
-        }
-      );
-
-      if (response.ok) {
-        alert("Teacher created successfully!");
-        handleCloseModal();
-        fetchTeachers(); // Refresh teacher list
-      } else {
-        const errorData = await response.json();
-        alert(errorData.message || "Failed to create teacher.");
-      }
-    } catch (error) {
-      alert("An error occurred while creating the teacher.");
-    }
-  };
-
   return (
-    <Box sx={{ p: 3 }}>
-      {!showTeachersTable && !showStudentsTable && (
-        <Paper elevation={3} sx={{ p: 4, mb: 4 }}>
-          <Typography variant="h4" gutterBottom>
-            Admin Dashboard
-          </Typography>
-          <Typography variant="body1">
-            Welcome to the Admin dashboard, where you can manage classes,
-            subjects, teachers, students, notices, users, and more.
-          </Typography>
-        </Paper>
-      )}
+    <div>
+      <h1>Admin Dashboard</h1>
 
+      {/* Search Teachers */}
+      <input
+        type="text"
+        value={searchText}
+        onChange={handleTeacherSearch}
+        placeholder="Search for teachers..."
+      />
+
+      {/* Show Teachers Table */}
       {showTeachersTable && (
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-            <Typography variant="h5" gutterBottom>
-              Teachers List
-            </Typography>
-            {/* <Button variant="contained" color="primary" onClick={handleOpenModal}>
-              Create 
-            </Button> */}
-          </Box>
-          <DataTable
-            columns={teacherColumns}
-            data={Array.isArray(filteredTeachers) ? filteredTeachers : []}
-            pagination
-            highlightOnHover
-            striped
-            responsive
-            persistTableHead
-            subHeader
-            subHeaderComponent={
-                <Box display="flex" justifyContent="flex-start" width="100%">
-              <TextField
-                placeholder="Search Teachers"
-                variant="outlined"
-                value={searchText}
-                onChange={handleTeacherSearch}
-                sx={{
-        height: '35px', // Set a reasonable height
-        '& .MuiInputBase-root': {
-          height: '100%', // Ensures the inner input respects the height
-        },
-        '& .MuiOutlinedInput-input': {
-          padding: '8px', // Adjust padding for better appearance
-        },
-      }}
-              />
-              </Box>
-            }
-          />
-        </Paper>
+        <DataTable
+          title="Teachers List"
+          columns={[
+            { name: "First Name", selector: "firstName", sortable: true },
+            { name: "Last Name", selector: "lastName", sortable: true },
+            { name: "Email", selector: "emailAddress", sortable: true },
+            { name: "Phone", selector: "phoneNumber", sortable: true },
+            { name: "Actions", cell: (row) => (
+              <button onClick={() => handleOpenDeleteModal(row.teacherId)}>Delete</button>
+            ) },
+          ]}
+          data={Array.isArray(filteredTeachers) ? filteredTeachers : []}
+        />
       )}
 
-      <Modal open={openModal} onClose={handleCloseModal}>
-        <Box
-          sx={{
-            width: 600,
-            bgcolor: "background.paper",
-            p: 4,
-            borderRadius: 2,
-            boxShadow: 24,
-            mx: "auto",
-            my: "20vh",
-          }}
-        >
-          <Typography variant="h6" gutterBottom>
-            Create Teacher
-          </Typography>
-          <form>
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 2,
-              }}
-            >
-              {[
-                { label: "First Name", name: "firstName" },
-                { label: "Last Name", name: "lastName" },
-                { label: "Email Address", name: "emailAddress" },
-                { label: "Phone Number", name: "phoneNumber" },
-                { label: "Password", name: "password" },
-                { label: "City", name: "city" },
-                { label: "State", name: "state" },
-                { label: "Zip Code", name: "zipCode" },
-              ].map((field) => (
-                <Box
-                  key={field.name}
-                  sx={{
-                    flex: "1 1 48%",
-                    minWidth: "200px",
-                  }}
-                >
-                  {validationErrors[field.name] && (
-                    <Typography
-                      variant="body2"
-                      color="error"
-                      sx={{ marginBottom: "4px" }}
-                    >
-                      {validationErrors[field.name]}
-                    </Typography>
-                  )}
-                  <TextField
-                    label={field.label}
-                    name={field.name}
-                    value={newTeacherData[field.name]}
-                    onChange={handleInputChange}
-                    fullWidth
-                  />
-                </Box>
-              ))}
-            </Box>
-            <Box display="flex" justifyContent="space-between" mt={3}>
-              <Button variant="outlined" onClick={handleCloseModal}>
-                Cancel
-              </Button>
-              <Button variant="contained" color="primary" onClick={handleCreateTeacher}>
-                Create
-              </Button>
-            </Box>
-          </form>
-        </Box>
-      </Modal>
-
-      {/* Delete Modal */}
-      <Modal open={openDeleteModal} onClose={handleCloseDeleteModal}>
-        <Box
-          sx={{
-            width: 400,
-            bgcolor: "background.paper",
-            p: 4,
-            borderRadius: 2,
-            boxShadow: 24,
-            mx: "auto",
-            my: "20vh",
-          }}
-        >
-          <Typography variant="h6" gutterBottom>
-            Do you want to delete this teacher?
-          </Typography>
-          <Box display="flex" justifyContent="space-between" mt={3}>
-            <Button variant="outlined" onClick={handleCloseDeleteModal}>
-              Cancel
-            </Button>
-            <Button variant="contained" color="error" onClick={handleDeleteTeacher}>
-              Delete
-            </Button>
-          </Box>
-        </Box>
-      </Modal>
-
-      {/* Update Modal */}
-      <Modal open={openUpdateModal} onClose={handleCloseUpdateModal}>
-        <Box
-          sx={{
-            width: 600,
-            bgcolor: "background.paper",
-            p: 4,
-            borderRadius: 2,
-            boxShadow: 24,
-            mx: "auto",
-            my: "20vh",
-          }}
-        >
-          <Typography variant="h6" gutterBottom>
-            Update Teacher
-          </Typography>
-          <form>
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 2,
-              }}
-            >
-              {[
-                { label: "First Name", name: "firstName" },
-                { label: "Last Name", name: "lastName" },
-                { label: "Email Address", name: "emailAddress" },
-                { label: "Phone Number", name: "phoneNumber" },
-                { label: "City", name: "city" },
-                { label: "State", name: "state" },
-                { label: "Zip Code", name: "zipCode" },
-              ].map((field) => (
-                <Box
-                  key={field.name}
-                  sx={{
-                    flex: "1 1 48%",
-                    minWidth: "200px",
-                  }}
-                >
-                  {validationErrors[field.name] && (
-                    <Typography
-                      variant="body2"
-                      color="error"
-                      sx={{ marginBottom: "4px" }}
-                    >
-                      {validationErrors[field.name]}
-                    </Typography>
-                  )}
-                  <TextField
-                    label={field.label}
-                    name={field.name}
-                    value={updateTeacherData[field.name]}
-                    onChange={handleInputChange}
-                    fullWidth
-                  />
-                </Box>
-              ))}
-            </Box>
-            <Box display="flex" justifyContent="space-between" mt={3}>
-              <Button variant="outlined" onClick={handleCloseUpdateModal}>
-                Cancel
-              </Button>
-              <Button variant="contained" color="primary" onClick={handleUpdateTeacher}>
-                Update
-              </Button>
-            </Box>
-          </form>
-        </Box>
-      </Modal>
-    </Box>
+      {/* Show Students Table */}
+      {showStudentsTable && (
+        <DataTable
+          title="Students List"
+          columns={[
+            { name: "Name", selector: "name", sortable: true },
+            { name: "Email", selector: "email", sortable: true },
+            { name: "Phone", selector: "phone", sortable: true },
+          ]}
+          data={Array.isArray(filteredStudents) ? filteredStudents : []}
+        />
+      )}
+    </div>
   );
 }
 
