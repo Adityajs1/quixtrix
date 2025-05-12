@@ -129,7 +129,13 @@ useEffect(() => {
         apiUrl = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`;
       }
 
-      const response = await fetch(apiUrl);
+      const accessToken = localStorage.getItem("accessToken");
+const response = await fetch(apiUrl, {
+  headers: {
+    accept: "application/json",
+    Authorization: `Bearer ${accessToken}`,
+  },
+});
       const json = await response.json();
 
       // Check response structure (ADMIN case only)
