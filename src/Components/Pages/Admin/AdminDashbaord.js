@@ -303,7 +303,7 @@ function AdminDashboard({ selectedMenu }) {
     },
     {
       name: "Teacher ID",
-      selector: (row) => row.teacherId,
+      selector: (row) => row.accountId,
       sortable: true,
     },
     // {
