@@ -23,6 +23,7 @@ function AdminDashboard({ selectedMenu }) {
   const [searchText, setSearchText] = useState("");
   const [filteredTeachers, setFilteredTeachers] = useState([]);
   const [filteredStudents, setFilteredStudents] = useState([]);
+    const [data, setData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
@@ -109,6 +110,7 @@ function AdminDashboard({ selectedMenu }) {
       alert("An error occurred while fetching students.");
     }
   };
+
 useEffect(() => {
   const fetchData = async () => {
     try {
