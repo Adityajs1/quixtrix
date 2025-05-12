@@ -164,6 +164,12 @@ function Dashboard({ children }) {
         localStorage.setItem("lastName", claims.lastName);
         localStorage.setItem("emailAddress", claims.emailAddress);
         localStorage.setItem("phoneNumber", claims.phoneNumber);
+        setUserData({
+  firstName: data?.principal?.claims?.firstName,
+  lastName: data?.principal?.claims?.lastName,
+  emailAddress: data?.principal?.claims?.emailAddress,
+  phoneNumber: data?.principal?.claims?.phoneNumber,
+});
       } catch (error) {
         console.error("Fetch error:", error);
       }
