@@ -404,7 +404,7 @@ function AdminDashboard({ selectedMenu }) {
           </Box>
           <DataTable
             columns={teacherColumns}
-            data={filteredTeachers}
+            data={Array.isArray(filteredTeachers) ? filteredTeachers : []}
             pagination
             highlightOnHover
             striped
