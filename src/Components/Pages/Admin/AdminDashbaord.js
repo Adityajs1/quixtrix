@@ -66,6 +66,7 @@ function AdminDashboard({ selectedMenu }) {
 
       if (response.ok) {
         const data = await response.json();
+        console.log("Teachers Table Data:", data);
         setTeachers(data);
         setFilteredTeachers(data);
       } else {
