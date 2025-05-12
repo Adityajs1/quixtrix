@@ -265,67 +265,47 @@ function AdminDashboard({ selectedMenu }) {
     }
   };
 
-  const teacherColumns = [
-    {
-      name: "Teacher Name",
-      selector: (row) => (
-        <button
-          style={{
-            background: "none",
-            border: "none",
-            color: "#007bff",
-            textDecoration: "underline",
-            cursor: "pointer",
-            padding: "0",
-          }}
-          onClick={() => handleNameClick(row)}
-        >
-          {`${row.firstName} ${row.lastName}`}
-        </button>
-      ),
-      sortable: true,
-    },
-    {
-      name: "Email",
-      selector: (row) => row.emailAddress || "Email not provided",
-      sortable: true,
-    },
-    {
-      name: "Phone Number",
-      selector: (row) => row.phoneNumber || "Phone not provided",
-      sortable: true,
-    },
-    {
-      name: "Account Status",
-      selector: (row) => row.accountStatus,
-      sortable: true,
-    },
-    {
-      name: "Teacher ID",
-      selector: (row) => row.teacherId,
-      sortable: true,
-    },
-    // {
-    //   name: "Action",
-    //   selector: (row) => (
-    //     <Box display="flex" gap={2}>
-    //     <IconButton
-    //       color="error"
-    //       onClick={() => handleOpenDeleteModal(row.teacherId)}
-    //     >
-    //       <DeleteIcon />
-    //     </IconButton>
-    //     <IconButton
-    //       color="primary"
-    //       onClick={() => handleOpenUpdateModal(row)}
-    //     >
-    //       <EditIcon />
-    //     </IconButton>
-    //   </Box>
-    //   ),
-    // },
-  ];
-
+ const teacherColumns = [
+  {
+    name: "Teacher Name",
+    selector: (row) => (
+      <button
+        style={{
+          background: "none",
+          border: "none",
+          color: "#007bff",
+          textDecoration: "underline",
+          cursor: "pointer",
+          padding: "0",
+        }}
+        onClick={() => handleNameClick(row)}
+      >
+        {`${row.firstName} ${row.lastName}`}
+      </button>
+    ),
+    sortable: true,
+  },
+  {
+    name: "Email",
+    selector: (row) => row.emailAddress || "Email not provided",
+    sortable: true,
+  },
+  {
+    name: "Phone Number",
+    selector: (row) => row.phoneNumber || "Phone not provided",
+    sortable: true,
+  },
+  {
+    name: "Account Status",
+    selector: (row) => row.accountStatus,
+    sortable: true,
+  },
+  {
+    name: "Teacher ID",
+    selector: (row) => row.teacherId || "Teacher ID not available",
+    sortable: true,
+  },
+];
   const handleOpenModal = () => {
     setNewTeacherData({
       firstName: "",
