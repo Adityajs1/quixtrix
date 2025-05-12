@@ -23,7 +23,6 @@ function AdminDashboard({ selectedMenu }) {
   const [searchText, setSearchText] = useState("");
   const [filteredTeachers, setFilteredTeachers] = useState([]);
   const [filteredStudents, setFilteredStudents] = useState([]);
-    const [data, setData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [openUpdateModal, setOpenUpdateModal] = useState(false);
@@ -111,49 +110,6 @@ function AdminDashboard({ selectedMenu }) {
     }
   };
 
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      let apiUrl = "";
-      const role = localStorage.getItem("accountType");
-
-      if (role === "ADMIN") {
-        apiUrl =
-          "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management?pageNumber=1&pageSize=50";
-      } else if (role === "TEACHER") {
-        const teacherId = localStorage.getItem("accountId");
-        if (!teacherId) {
-          console.error("Teacher ID not found in localStorage.");
-          return;
-        }
-        apiUrl = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`;
-      }
-
-      const response = await fetch(apiUrl);
-      const json = await response.json();
-
-      // Check response structure (ADMIN case only)
-      if (json.accounts && Array.isArray(json.accounts)) {
-        const teacherAccounts = json.accounts.filter(
-          (acc) => acc.accountType === "TEACHER"
-        );
-
-        // Set teacher data
-        setData(teacherAccounts);
-      } else {
-        console.error("Unexpected API response:", json);
-        setData([]);
-      }
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      setData([]);
-    }
-  };
-
-  fetchData();
-}, []);
-
-  
   // Handle Menu Selection
   useEffect(() => {
     if (selectedMenu === "teachers") {
@@ -309,47 +265,66 @@ useEffect(() => {
     }
   };
 
-const teacherColumns = [
-  {
-    name: "Teacher Name",
-    selector: (row) => (
-      <button
-        style={{
-          background: "none",
-          border: "none",
-          color: "#007bff",
-          textDecoration: "underline",
-          cursor: "pointer",
-          padding: "0",
-        }}
-        onClick={() => handleNameClick(row)}
-      >
-        {`${row.firstName} ${row.lastName}`}
-      </button>
-    ),
-    sortable: true,
-  },
-  {
-    name: "Email",
-    selector: (row) => row.emailAddress || "Email not provided",
-    sortable: true,
-  },
-  {
-    name: "Phone Number",
-    selector: (row) => row.phoneNumber || "Phone not provided",
-    sortable: true,
-  },
-  {
-    name: "Account Status",
-    selector: (row) => row.accountStatus,
-    sortable: true,
-  },
-  {
-    name: "Teacher ID",
-    selector: (row) => row.accountId, // 👈 accountId is the actual ID
-    sortable: true,
-  },
-];
+  const teacherColumns = [
+    {
+      name: "Teacher Name",
+      selector: (row) => (
+        <button
+          style={{
+            background: "none",
+            border: "none",
+            color: "#007bff",
+            textDecoration: "underline",
+            cursor: "pointer",
+            padding: "0",
+          }}
+          onClick={() => handleNameClick(row)}
+        >
+          {`${row.firstName} ${row.lastName}`}
+        </button>
+      ),
+      sortable: true,
+    },
+    {
+      name: "Email",
+      selector: (row) => row.emailAddress || "Email not provided",
+      sortable: true,
+    },
+    {
+      name: "Phone Number",
+      selector: (row) => row.phoneNumber || "Phone not provided",
+      sortable: true,
+    },
+    {
+      name: "Account Status",
+      selector: (row) => row.accountStatus,
+      sortable: true,
+    },
+    {
+      name: "Teacher ID",
+      selector: (row) => row.teacherId,
+      sortable: true,
+    },
+    // {
+    //   name: "Action",
+    //   selector: (row) => (
+    //     <Box display="flex" gap={2}>
+    //     <IconButton
+    //       color="error"
+    //       onClick={() => handleOpenDeleteModal(row.teacherId)}
+    //     >
+    //       <DeleteIcon />
+    //     </IconButton>
+    //     <IconButton
+    //       color="primary"
+    //       onClick={() => handleOpenUpdateModal(row)}
+    //     >
+    //       <EditIcon />
+    //     </IconButton>
+    //   </Box>
+    //   ),
+    // },
+  ];
 
   const handleOpenModal = () => {
     setNewTeacherData({
