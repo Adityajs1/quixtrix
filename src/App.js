@@ -19,7 +19,7 @@ import AdminDashboard from "./Components/Pages/Admin/AdminDashbaord"; // AdminDa
 import StudentDashboard from "./Components/Pages/Student/StudentDashboard"; // StudentDashboard
 import TeacherDashboard from "./Components/Pages/Teacher/TeacherDashboard"; // TeacherDashboard
 import TeacherDetails from "./Components/Pages/Admin/TeacherDetail"; // TeacherDetails for detailed view
-
+import ForgotPassword from "./Components/Pages/ForgotPassword";
 // Authentication check function
 const isAuthenticated = () => {
   const token = localStorage.getItem("accessToken");
@@ -65,7 +65,7 @@ function App() {
           <Route path="/student-login" element={<Login />} />
           <Route path="/teacher-login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           {/* Redirect based on role after login */}
           <Route path="/redirect" element={<RedirectToRoleDashboard />} />
 
