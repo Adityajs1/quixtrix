@@ -54,28 +54,43 @@ const ForgotPassword = () => {
   };
 
 
-  const handleResetPassword = async () => {
-    try {
- await axios.put(
-  "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management/accounts/password-resets",
-  {
-   newPassword,
+const handleResetPassword = async () => {
+  try {
+    if (!newPassword || !token) {
+      setError("Missing new password or reset token.");
+      return;
+    }
+
+    const response = await axios.put(
+      "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management/accounts/password-resets",
+      {
+        newPassword,
         passwordResetToken: token,
-  },
-  {
-    headers: {
-      "Content-Type": "application/json",
-    },
-  }
-);
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    if (response.status === 200) {
       setSuccess("Password has been reset successfully.");
       setError("");
       setActiveStep(3);
-    } catch (err) {
-      setError("Failed to reset password.");
+    } else {
+      setError("Unexpected response from server.");
       setSuccess("");
     }
-  };
+  } catch (err) {
+    console.error("Reset password error:", err.response?.data || err.message);
+    setError(
+      err.response?.data?.message || "Failed to reset password. Please try again."
+    );
+    setSuccess("");
+  }
+};
+
 
   return (
     <Box
