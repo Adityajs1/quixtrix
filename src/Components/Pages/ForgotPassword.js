@@ -33,26 +33,38 @@ const ForgotPassword = () => {
     }
   };
 
-  const handleVerifyCode = async () => {
-    try {
-      const response = await axios.post("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes/verify",{},
-         {
-           params: {
-        notificationType: "PASSWORD_RESET",
-        target: email,
-        code,
-      },
-      });
-      setToken(response.data.passwordResetToken); 
+const handleVerifyCode = async () => {
+  try {
+    const response = await axios.post(
+      "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes/verify",
+      {},
+      {
+        params: {
+          notificationType: "PASSWORD_RESET",
+          target: email,
+          code,
+        },
+      }
+    );
+
+    console.log("Verify Response:", response.data); // 👈 log response here
+
+    // Check actual structure
+    if (response.data.passwordResetToken) {
+      setToken(response.data.passwordResetToken);
       setSuccess("Code verified.");
       setError("");
       setActiveStep(2);
-    } catch (err) {
-      setError("Invalid code.");
+    } else {
+      setError("Reset token not received. Please try again.");
       setSuccess("");
     }
-  };
-
+  } catch (err) {
+    console.error("Verify error:", err.response?.data || err.message);
+    setError("Invalid code.");
+    setSuccess("");
+  }
+};
 
 const handleResetPassword = async () => {
   try {
