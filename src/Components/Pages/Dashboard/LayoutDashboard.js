@@ -45,7 +45,7 @@ function Dashboard({ children }) {
   // Redirect to login if the user is not authenticated
   useEffect(() => {
     if (!role) {
-      navigate("/login"); // Redirect to login if no role is found
+      navigate("/"); // Redirect to login if no role is found
     }
   }, [role, navigate]);
 
@@ -60,7 +60,7 @@ function Dashboard({ children }) {
 
     if (menuKey === "logout") {
       localStorage.clear(); // Clear local storage
-      navigate("/login");
+      navigate("/");
       return;
     }
 

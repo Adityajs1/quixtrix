@@ -4,7 +4,7 @@ import axios from 'axios';
 const API_BASE_URL = 'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts';
 
 // API endpoint for login
-export const login = async (email, password, role) => {
+/*export const login = async (email, password, role) => {
   try {
     const response = await axios.post(`${API_BASE_URL}/login`, {
       emailAddress: email,
@@ -29,7 +29,7 @@ export const login = async (email, password, role) => {
       'The Username, Password, or Role you have entered is incorrect. Please try again.'
     );
   }
-};
+};*/
 
 // Function to get the user role
 export const getUserRole = () => {
@@ -71,7 +71,7 @@ export const logout = (redirectToLogin = true) => {
   localStorage.removeItem('username');
 
   if (redirectToLogin) {
-    window.location.href = '/login';
+    window.location.href = '/';
   }
 };
 

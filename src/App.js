@@ -8,6 +8,8 @@ import {
 import { CssBaseline } from "@mui/material";
 
 import Login from "./Components/Pages/Login";
+import TeacherLogin from "./Components/Pages/TeacherLogin";
+import StudentLogin from "./Components/Pages/StudentLogin";
 import Signup from "./Components/Pages/SignUp";
 import RoleSelection from "./Components/Pages/RoleSections";
 
@@ -24,7 +26,7 @@ import ForgotPassword from "./Components/Pages/ForgotPassword";
 const isAuthenticated = () => {
   const token = localStorage.getItem("accessToken");
   console.log("Token:", token); // Debug: check if the token exists
-  return !!token;
+  return token;
 };
 
 // Function to get user role from localStorage
@@ -62,8 +64,8 @@ function App() {
           {/* Public Routes */}
           <Route path="/" element={<RoleSelection />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/student-login" element={<Login />} />
-          <Route path="/teacher-login" element={<Login />} />
+          <Route path="/student-login" element={<StudentLogin />} />
+          <Route path="/teacher-login" element={<TeacherLogin />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           {/* Redirect based on role after login */}
@@ -90,7 +92,7 @@ function App() {
                   <TeacherDashboard />
                 </Dashboard>
               ) : (
-                <Navigate to="/login" />
+                <Navigate to="/" />
               )
             }
           />
@@ -102,7 +104,7 @@ function App() {
                   <StudentDashboard />
                 </Dashboard>
               ) : (
-                <Navigate to="/login" />
+                <Navigate to="/student-login" />
               )
             }
           />

@@ -58,7 +58,7 @@ function Login() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ emailAddress: email, password: password }),
+          body: JSON.stringify({ emailAddress: email, password: password, accountType: "ADMIN" }),
         }
       );
       console.log("DATA ::: ", res);
@@ -113,7 +113,9 @@ function Login() {
           icon: "success",
           confirmButtonText: "OK",
         }).then(() => {
-          if (authority === "ADMIN") {
+          navigate("/admin-dashboard");
+          window.location.reload();
+          /*if (authority === "ADMIN") {
             navigate("/admin-dashboard");
           } else if (authority === "STUDENT") {
             navigate("/student-dashboard");
@@ -121,7 +123,7 @@ function Login() {
             navigate("/teacher-dashboard");
           } else {
             navigate("/unauthorized");
-          }
+          }*/
         });
       } else {
         Swal.fire({

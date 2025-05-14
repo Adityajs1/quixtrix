@@ -229,9 +229,10 @@ function CreateStudentForm() {
             <TextField
               label="Teacher ID"
               name="teacherId"
-              value={formData.teacherId || ''}
+              value={localStorage.getItem("teacherAccountId") || ''}
               onChange={handleChange}
               fullWidth
+              disabled
             />
             <TextField
               label="Grade Level"
