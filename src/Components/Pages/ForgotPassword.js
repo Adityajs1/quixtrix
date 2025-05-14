@@ -56,10 +56,18 @@ const ForgotPassword = () => {
 
   const handleResetPassword = async () => {
     try {
-      await axios.put("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management/accounts/password-resets", {
-        newPassword,
-        passwordResetToken: token,
-      });
+ await axios.put(
+  "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management/accounts/password-resets",
+  {
+    newPassword: newPassword,  
+    passwordResetToken: token,
+  },
+  {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  }
+);
       setSuccess("Password has been reset successfully.");
       setError("");
       setActiveStep(3);
