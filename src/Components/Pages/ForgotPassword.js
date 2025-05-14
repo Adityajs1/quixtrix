@@ -35,10 +35,13 @@ const ForgotPassword = () => {
 
   const handleVerifyCode = async () => {
     try {
-      const response = await axios.post("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes/verify", {
+      const response = await axios.post("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes/verify",{},
+         {
+           params: {
         notificationType: "PASSWORD_RESET",
         target: email,
         code,
+      },
       });
       setToken(response.data.passwordResetToken); 
       setSuccess("Code verified.");
