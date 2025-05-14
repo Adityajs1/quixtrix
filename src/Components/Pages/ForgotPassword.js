@@ -59,8 +59,8 @@ const ForgotPassword = () => {
  await axios.put(
   "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management/accounts/password-resets",
   {
-    newPassword: newPassword,  
-    passwordResetToken: token,
+   newPassword,
+        passwordResetToken: token,
   },
   {
     headers: {
