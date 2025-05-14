@@ -75,7 +75,7 @@ function CreateStudentForm() {
 
       console.log('Access Token:', accessToken);
 
-      const apiEndpoint = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${formData.teacherId}/students`;
+      const apiEndpoint = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${localStorage.getItem("teacherAccountId")}/students`;
       console.log('API Endpoint:', apiEndpoint);
 
       const response = await fetch(apiEndpoint, {
@@ -229,7 +229,7 @@ function CreateStudentForm() {
             <TextField
               label="Teacher ID"
               name="teacherId"
-              value={localStorage.getItem("teacherAccountId") || ''}
+              value={formData.teacherId || localStorage.getItem("teacherAccountId") || ''}
               onChange={handleChange}
               fullWidth
               disabled
