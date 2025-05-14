@@ -17,10 +17,13 @@ const ForgotPassword = () => {
 
   const handleSendCode = async () => {
     try {
-      await axios.post("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes", {
+      await axios.post("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes",{},
+        {
+          params: {
         notificationType: "PASSWORD_RESET",
         target: email,
-      });
+         },
+            });
       setSuccess("Code sent to your email.");
       setError("");
       setActiveStep(1);
