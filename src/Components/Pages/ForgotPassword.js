@@ -63,8 +63,8 @@ const ForgotPassword = () => {
     }
   };
 
- return (
-  <Box
+  return (
+    <Box
     sx={{
       display: "flex",
       alignItems: "center",
@@ -84,44 +84,24 @@ const ForgotPassword = () => {
         backgroundColor: "#fff",
       }}
     >
-      <Typography variant="h5" gutterBottom>
-        Forgot Password
-      </Typography>
+       <Typography variant="h5" gutterBottom>Forgot Password</Typography>
       <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 3 }}>
         {steps.map((label) => (
-          <Step key={label}>
-            <StepLabel>{label}</StepLabel>
-          </Step>
+          <Step key={label}><StepLabel>{label}</StepLabel></Step>
         ))}
       </Stepper>
 
       {activeStep === 0 && (
         <>
-          <TextField
-            label="Email"
-            fullWidth
-            margin="normal"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <Button variant="contained" fullWidth onClick={handleSendCode}>
-            Send Code
-          </Button>
+          <TextField label="Email" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Button variant="contained" fullWidth onClick={handleSendCode}>Send Code</Button>
         </>
       )}
 
       {activeStep === 1 && (
         <>
-          <TextField
-            label="Verification Code"
-            fullWidth
-            margin="normal"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          <Button variant="contained" fullWidth onClick={handleVerifyCode}>
-            Verify Code
-          </Button>
+          <TextField label="Verification Code" fullWidth margin="normal" value={code} onChange={(e) => setCode(e.target.value)} />
+          <Button variant="contained" fullWidth onClick={handleVerifyCode}>Verify Code</Button>
         </>
       )}
 
@@ -135,32 +115,21 @@ const ForgotPassword = () => {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
           />
-          <Button variant="contained" fullWidth onClick={handleResetPassword}>
-            Reset Password
-          </Button>
+          <Button variant="contained" fullWidth onClick={handleResetPassword}>Reset Password</Button>
         </>
       )}
 
       {activeStep === 3 && (
         <Typography variant="h6" color="success.main" align="center" mt={2}>
-          Your password has been successfully changed.
+            Your password has been successfully changed.
         </Typography>
       )}
 
-      {error && (
-        <Typography color="error" mt={2}>
-          {error}
-        </Typography>
-      )}
-      {success && (
-        <Typography color="success.main" mt={2}>
-          {success}
-        </Typography>
-      )}
+      {error && <Typography color="error" mt={2}>{error}</Typography>}
+      {success && <Typography color="success.main" mt={2}>{success}</Typography>}
+         </Box>
     </Box>
-  </Box>
-);
-
+  );
 };
 
 export default ForgotPassword;
