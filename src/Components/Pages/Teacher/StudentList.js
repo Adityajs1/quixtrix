@@ -78,7 +78,7 @@ const fetchStudents = async () => {
       const response = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${selectedStudent.studentId}`,
         {
-          method: 'POST',
+          method: 'PUT',
           headers: {
             accept: 'application/json',
             'Content-Type': 'application/json',
