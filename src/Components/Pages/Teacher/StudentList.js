@@ -24,31 +24,41 @@ function TeacherStudentTable() {
 
   const teacherId = localStorage.getItem('teacherAccountId');
 
-  const fetchStudents = async () => {
-    const accessToken = getAccessToken();
-    try {
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`,
-        {
-          headers: {
-            accept: 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
+const fetchStudents = async () => {
+      const accessToken = getAccessToken();
+      const teacherId = localStorage.getItem('teacherAccountId');
 
-      if (response.ok) {
-        const data = await response.json();
-        setStudents(data);
-      } else {
-        setError(`Failed to fetch students: ${response.statusText}`);
+      if (!teacherId) {
+        console.error('Teacher ID is not set in localStorage');
+        setError('Teacher ID is missing. Please log in again.');
+        setLoading(false);
+        return;
       }
-    } catch (err) {
-      setError(`Error fetching students: ${err.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+
+      try {
+        const response = await fetch(
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`,
+          {
+            method: 'GET',
+            headers: {
+              accept: 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+            },
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          setStudents(data);
+        } else {
+          setError(`Failed to fetch students: ${response.statusText}`);
+        }
+      } catch (error) {
+        setError(`Error fetching students: ${error.message}`);
+      } finally {
+        setLoading(false);
+      }
+    };
 
   useEffect(() => {
     if (teacherId) fetchStudents();
@@ -68,7 +78,7 @@ function TeacherStudentTable() {
       const response = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${selectedStudent.studentId}`,
         {
-          method: 'PUT',
+          method: 'POST',
           headers: {
             accept: 'application/json',
             'Content-Type': 'application/json',
