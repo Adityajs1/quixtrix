@@ -167,7 +167,7 @@ function Login() {
           Login to Quixtrix
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ mt: 2 }}>
+        <Typography variant="subtitle1" sx={{ mt: 2 , fontWeight: 'bold' }}>
           Email
         </Typography>
         <TextField
@@ -187,7 +187,7 @@ function Login() {
           </Typography>
         )}
 
-        <Typography variant="subtitle1" sx={{ mt: 2 }}>
+        <Typography variant="subtitle1" sx={{ mt: 2 , fontWeight: 'bold' }}>
           Password
         </Typography>
         <TextField
