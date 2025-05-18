@@ -303,12 +303,7 @@ function Dashboard({ children }) {
 
         {/* Teacher: Render Create Student Form */}
         {role === "TEACHER" && selectedMenu === "createStudent" && (
-          <Paper elevation={3} sx={{ p: 4 }}>
-            <Typography variant="h5" gutterBottom>
-              Create Student
-            </Typography>
             <CreateStudentForm />
-          </Paper>
         )}
 
         {/* Common: Render Profile Page */}
