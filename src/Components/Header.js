@@ -3,7 +3,7 @@ import { AppBar, Toolbar, Typography, Box } from '@mui/material';
 
 function Header() {
   return (
-    <AppBar position="fixed">
+    <AppBar position="static">
       <Toolbar>
         {/* Box to align text and logo */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
