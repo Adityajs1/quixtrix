@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Box, TextField, Button, Typography, Paper } from '@mui/material';
+import {
+  Box, TextField, Button, Typography, Paper,
+  FormControl, InputLabel, Select, MenuItem
+} from '@mui/material';
 import Swal from 'sweetalert2';
 import {
   getAccessToken,
@@ -8,10 +11,17 @@ import {
   logout,
 } from '../../../API/Auth'; // Import the utilities from the auth file
 
+
 function CreateStudentForm() {
   const [formData, setFormData] = useState({});
   const [responseMessage, setResponseMessage] = useState('');
-
+  const usStates = [
+    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
+    "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+    "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+    "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+    "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+  ];
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
@@ -88,7 +98,7 @@ function CreateStudentForm() {
         body: JSON.stringify(payload),
       });
 
-    //   console.log('Response :', response);
+      //   console.log('Response :', response);
       console.log('Response Headers:', response.headers);
 
       if (!response.ok) {
@@ -105,8 +115,8 @@ function CreateStudentForm() {
 
       const responseData = await response.json();
       console.log('Successful Response Data:', responseData);
-    //   localStorage.setItem('studentAccountId', responseData?.studentId || '');
-    //   console.log("localStorage studentAccountId",  localStorage.getItem('studentAccountId' ))
+      //   localStorage.setItem('studentAccountId', responseData?.studentId || '');
+      //   console.log("localStorage studentAccountId",  localStorage.getItem('studentAccountId' ))
 
       Swal.fire({
         title: 'Success!',
@@ -183,65 +193,90 @@ function CreateStudentForm() {
               fullWidth
               autoComplete="off" // Prevent autofill
             />
-            <TextField
-              label="Gender"
-              name="gender"
-              value={formData.gender || ''}
-              onChange={handleChange}
-              fullWidth
-            />
+            <FormControl fullWidth>
+              <InputLabel id="gender-label">Gender</InputLabel>
+              <Select
+                labelId="gender-label"
+                id="gender"
+                name="gender"
+                value={formData.gender || ''}
+                onChange={handleChange}
+                label="Gender"
+              >
+                <MenuItem value="">Select Gender</MenuItem>
+                <MenuItem value="Male">Male</MenuItem>
+                <MenuItem value="Female">Female</MenuItem>
+              </Select>
+            </FormControl>
           </Box>
 
           {/* Street, City, State, and Zip Code */}
-          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-            <TextField
-              label="Street"
-              name="street"
-              value={formData.street || ''}
-              onChange={handleChange}
-              fullWidth
-            />
-            <TextField
-              label="City"
-              name="city"
-              value={formData.city || ''}
-              onChange={handleChange}
-              fullWidth
-            />
-            <TextField
-              label="State"
-              name="state"
-              value={formData.state || ''}
-              onChange={handleChange}
-              fullWidth
-            />
-            <TextField
-              label="Zip Code"
-              name="zipCode"
-              value={formData.zipCode || ''}
-              onChange={handleChange}
-              fullWidth
-            />
-          </Box>
-
+         <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+  <TextField
+    label="Street"
+    name="street"
+    value={formData.street || ''}
+    onChange={handleChange}
+    fullWidth
+  />
+  <TextField
+    label="City"
+    name="city"
+    value={formData.city || ''}
+    onChange={handleChange}
+    fullWidth
+  />
+  <FormControl fullWidth>
+    <InputLabel id="state-label">State</InputLabel>
+    <Select
+      labelId="state-label"
+      id="state"
+      name="state"
+      value={formData.state || ''}
+      onChange={handleChange}
+      label="State"
+    >
+      <MenuItem value="">Select State</MenuItem>
+      {usStates.map((state) => (
+        <MenuItem key={state} value={state}>{state}</MenuItem>
+      ))}
+    </Select>
+  </FormControl>
+  <TextField
+    label="Zip Code"
+    name="zipCode"
+    value={formData.zipCode || ''}
+    onChange={handleChange}
+    fullWidth
+  />
+</Box>
           {/* Teacher ID and Grade Level */}
-          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-            <TextField
-              label="Teacher ID"
-              name="teacherId"
-              value={formData.teacherId || localStorage.getItem("teacherAccountId") || ''}
-              onChange={handleChange}
-              fullWidth
-              disabled
-            />
-            <TextField
-              label="Grade Level"
-              name="gradeLevel"
-              value={formData.gradeLevel || ''}
-              onChange={handleChange}
-              fullWidth
-            />
-          </Box>
+        <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+  <TextField
+    label="Teacher ID"
+    name="teacherId"
+    value={formData.teacherId || localStorage.getItem("teacherAccountId") || ''}
+    onChange={handleChange}
+    fullWidth
+    disabled
+  />
+  <FormControl fullWidth>
+    <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
+    <Select
+      labelId="gradeLevel-label"
+      id="gradeLevel"
+      name="gradeLevel"
+      value={formData.gradeLevel || ''}
+      onChange={handleChange}
+      label="Grade Level"
+    >
+      <MenuItem value="">Select Grade</MenuItem>
+      {[...Array(11)].map((_, i) => (
+        <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+      ))}
+    </Select>
+  </FormControl>
+</Box>
 
           <Button type="submit" variant="contained" color="primary" sx={{ mt: 2 }}>
             Submit
