@@ -59,8 +59,8 @@ function Dashboard({ children }) {
     setSelectedMenu(menuKey);
 
     if (menuKey === "logout") {
-      localStorage.clear(); 
-      navigate("/login");
+      localStorage.clear(); // Clear local storage
+      navigate("/");
       return;
     }
 
