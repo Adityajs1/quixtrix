@@ -70,17 +70,19 @@ export const logout = (redirectToLogin = true) => {
   // Remove all stored data
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
-  localStorage.removeItem('userRole');
   localStorage.removeItem('username');
 
   if (redirectToLogin) {
     // Redirect based on user role
     if (userRole === 'ADMIN') {
       window.location.href = '/login';
+       localStorage.removeItem('userRole');
     } else {
       window.location.href = '/';
+       localStorage.removeItem('userRole');
     }
   }
+
 };
 
 
