@@ -75,16 +75,7 @@ export const logout = (redirectToLogin = true) => {
   }
 };
 
-export const adminlogout = (redirectToLogin = true) => {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('userRole');
-  localStorage.removeItem('username');
 
-  if (redirectToLogin) {
-    window.location.href = '/login';
-  }
-};
 
 // Function to refresh the access token
 export const refreshAccessToken = async () => {
