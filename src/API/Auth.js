@@ -79,7 +79,7 @@ export const logout = (redirectToLogin = true) => {
     if (redirectToLogin) {
       // Case-insensitive check
       if (userRole && userRole.toUpperCase() === 'ADMIN') {
-        window.location.href = '/login';  // Admin login page
+        window.location.href = '/login';  
       } else {
         window.location.href = '/';       // Student/Teacher login
       }
