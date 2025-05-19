@@ -65,6 +65,7 @@ export const isTokenExpired = (token) => {
 
 // Function to logout
 export const logout = (redirectToLogin = true) => {
+  const userRole = localStorage.getItem('userRole');
 
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
