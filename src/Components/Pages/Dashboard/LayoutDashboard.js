@@ -58,19 +58,11 @@ function Dashboard({ children }) {
   const handleMenuItemClick = async (menuKey) => {
     setSelectedMenu(menuKey);
 
-  if (menuKey === "logout") {
-  const userRole = getUserRole(); // Get BEFORE clear
-  console.log("Logging out. User role:", userRole); // ✅ Add this
-
-  localStorage.clear();
-
-  if (userRole && userRole.toUpperCase() === "ADMIN") {
-    navigate("/login");
-  } else {
-    navigate("/");
-  }
-  return;
-}
+    if (menuKey === "logout") {
+      localStorage.clear(); // Clear local storage
+      navigate("/login");
+      return;
+    }
 
     if (menuKey === "profile") {
       const accessToken = getAccessToken();
