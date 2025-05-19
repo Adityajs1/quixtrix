@@ -71,7 +71,7 @@ export const logout = (redirectToLogin = true) => {
   localStorage.removeItem('username');
 
   if (redirectToLogin) {
-    window.location.href = '/';
+    window.location.href = '/login';
   }
 };
 
