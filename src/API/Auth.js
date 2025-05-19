@@ -66,12 +66,6 @@ export const isTokenExpired = (token) => {
 // Function to logout
 export const logout = (redirectToLogin = true) => {
   const userRole = localStorage.getItem('userRole');
-
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('userRole');
-  localStorage.removeItem('username');
-
   if (redirectToLogin) {
     if (userRole === 'ADMIN') {
       window.location.href = '/login';
@@ -79,6 +73,10 @@ export const logout = (redirectToLogin = true) => {
       window.location.href = '/';
     }
   }
+   localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('userRole');
+  localStorage.removeItem('username');
 };
 
 // Function to refresh the access token
