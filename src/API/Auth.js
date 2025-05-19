@@ -65,13 +65,21 @@ export const isTokenExpired = (token) => {
 
 // Function to logout
 export const logout = (redirectToLogin = true) => {
+  const userRole = localStorage.getItem('userRole');
+
+  // Remove all stored data
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
 
   if (redirectToLogin) {
-    window.location.href = '/';
+    // Redirect based on user role
+    if (userRole === 'ADMIN') {
+      window.location.href = '/login';
+    } else {
+      window.location.href = '/';
+    }
   }
 };
 

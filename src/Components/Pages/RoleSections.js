@@ -56,7 +56,7 @@ function LoginSelection() {
             Student
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Loginss as a student to explore course materials and assignments.
+            Login as a student to explore course materials and assignments.
           </Typography>
         </Paper>
 
