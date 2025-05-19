@@ -78,7 +78,7 @@ export const logout = (redirectToLogin = true) => {
       window.location.href = '/login';
        localStorage.removeItem('userRole');
     } else {
-      window.location.href = '/';
+      window.location.href = '/login';
        localStorage.removeItem('userRole');
     }
   }
