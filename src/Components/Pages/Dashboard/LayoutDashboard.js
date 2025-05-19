@@ -59,10 +59,16 @@ function Dashboard({ children }) {
     setSelectedMenu(menuKey);
 
     if (menuKey === "logout") {
-      localStorage.clear(); // Clear local storage
-      navigate("/");
-      return;
+    const userRole = getUserRole(); // Get role BEFORE clearing localStorage
+    localStorage.clear();
+
+    if (userRole && userRole.toUpperCase() === "ADMIN") {
+      navigate("/login"); // Redirect admin to /login
+    } else {
+      navigate("/"); // Redirect others (student/teacher) to /
     }
+    return;
+  }
 
     if (menuKey === "profile") {
       const accessToken = getAccessToken();

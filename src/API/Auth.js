@@ -65,28 +65,26 @@ export const isTokenExpired = (token) => {
 
 // Function to logout
 export const logout = (redirectToLogin = true) => {
-  const userRole = localStorage.getItem('userRole'); // get BEFORE removing
-  console.log('Logging out. Role was:', userRole);  // for debugging
-
-  // Clear tokens and user data
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
 
-  // Optional: force localStorage sync delay
-  setTimeout(() => {
-    if (redirectToLogin) {
-      // Case-insensitive check
-      if (userRole && userRole.toUpperCase() === 'ADMIN') {
-        window.location.href = '/login';  
-      } else {
-        window.location.href = '/';       // Student/Teacher login
-      }
-    }
-  }, 100); // 100ms delay to avoid race condition (optional but helpful)
+  if (redirectToLogin) {
+    window.location.href = '/';
+  }
 };
 
+export const adminlogout = (redirectToLogin = true) => {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('userRole');
+  localStorage.removeItem('username');
+
+  if (redirectToLogin) {
+    window.location.href = '/login';
+  }
+};
 
 // Function to refresh the access token
 export const refreshAccessToken = async () => {
