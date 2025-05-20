@@ -23,6 +23,7 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Check for remembered email
   useEffect(() => {
     const rememberedEmail = localStorage.getItem("rememberedEmail");
     if (rememberedEmail) {
@@ -35,7 +36,7 @@ function Login() {
     setLoginError("");
     let hasError = false;
 
-    // Validation
+    // Basic validation
     if (!email) {
       setEmailError("Email is required");
       hasError = true;
@@ -58,12 +59,16 @@ function Login() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ emailAddress: email, password: password, accountType: "ADMIN" }),
+          body: JSON.stringify({
+            emailAddress: email,
+            password: password,
+            accountType: "ADMIN",
+          }),
         }
       );
-      console.log("DATA ::: ", res);
+
       const data = await res.json();
-      console.log("DATA ::: ", data);
+
       if (!res.ok) {
         Swal.fire({
           title: "Unauthorized",
@@ -74,13 +79,17 @@ function Login() {
         return;
       }
 
+      // Save access token
       localStorage.setItem("accessToken", data.accessToken);
+
+      // Save or remove remembered email
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", email);
       } else {
         localStorage.removeItem("rememberedEmail");
       }
 
+      // Authenticate using the token
       const authRes = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`,
         {
@@ -99,12 +108,9 @@ function Login() {
 
         localStorage.setItem("userRole", authority);
         localStorage.setItem("username", username);
+
         if (authority === "TEACHER") {
-          if (accountId) {
-            localStorage.setItem("teacherAccountId", accountId);
-          } else {
-            localStorage.setItem("teacherAccountId", null);
-          }
+          localStorage.setItem("teacherAccountId", accountId || null);
         }
 
         Swal.fire({
@@ -115,15 +121,6 @@ function Login() {
         }).then(() => {
           navigate("/admin-dashboard");
           window.location.reload();
-          /*if (authority === "ADMIN") {
-            navigate("/admin-dashboard");
-          } else if (authority === "STUDENT") {
-            navigate("/student-dashboard");
-          } else if (authority === "TEACHER") {
-            navigate("/teacher-dashboard");
-          } else {
-            navigate("/unauthorized");
-          }*/
         });
       } else {
         Swal.fire({
@@ -167,7 +164,7 @@ function Login() {
           Login to Quixtrix
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ mt: 2 , fontWeight: 'bold' }}>
+        <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: "bold" }}>
           Email
         </Typography>
         <TextField
@@ -187,7 +184,7 @@ function Login() {
           </Typography>
         )}
 
-        <Typography variant="subtitle1" sx={{ mt: 2 , fontWeight: 'bold' }}>
+        <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: "bold" }}>
           Password
         </Typography>
         <TextField
