@@ -1,48 +1,40 @@
 import React, { useEffect, useState } from "react";
 import {
   Box,
-  Drawer,
   List,
   ListItem,
   ListItemIcon,
   ListItemText,
   Divider,
   Typography,
-  IconButton,
-  AppBar,
-  Toolbar,
-  CssBaseline,
-  useTheme,
-  useMediaQuery,
   Paper,
 } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import {
   Home as HomeIcon,
+  Class as ClassIcon,
+  MenuBook as SubjectsIcon,
   People as TeachersIcon,
   Group as StudentsIcon,
+  Notifications as NoticesIcon,
+  ReportProblem as ComplainsIcon,
   AccountCircle as UserIcon,
   Person as ProfileIcon,
   ExitToApp as LogoutIcon,
 } from "@mui/icons-material";
 import { useNavigate, useLocation } from "react-router-dom";
-import { getAccessToken, getUserRole } from "../../../API/Auth";
-import CreateStudentForm from "../Teacher/CreateStudent";
-import StudentTableList from "../Teacher/StudentList";
-import AdminDashboard from "../Admin/AdminDashbaord";
-import Profile from "./Profile";
+import { getAccessToken, getUserRole } from "../../../API/Auth"; // Adjust path if needed
+import CreateStudentForm from "../Teacher/CreateStudent"; // Adjust path for CreateStudentForm
+import StudentTableList from "../Teacher/StudentList"; // Adjust path for StudentTableList
+import AdminDashboard from "../Admin/AdminDashbaord"; // Import AdminDashboard
+import Profile from "./Profile"; // ⭐ Import Profile page
 
 const drawerWidth = 240;
 
 function Dashboard({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-
-  const role = getUserRole();
+  const role = getUserRole(); // Get the user's role
   const [selectedMenu, setSelectedMenu] = useState("home");
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [userData, setUserData] = useState({
     firstName: "",
     lastName: "",
@@ -50,27 +42,24 @@ function Dashboard({ children }) {
     phoneNumber: "",
   });
 
+  // Redirect to login if the user is not authenticated
   useEffect(() => {
     if (!role) {
-      navigate("/");
+      navigate("/"); // Redirect to login if no role is found
     }
   }, [role, navigate]);
 
+  // Sync selectedMenu with route
   useEffect(() => {
-    const path = location.pathname.split("/")[1];
+    const path = location.pathname.split("/")[1]; // Extract first part of path
     setSelectedMenu(path);
   }, [location]);
 
-  const toggleDrawer = () => {
-    setMobileOpen(!mobileOpen);
-  };
-
   const handleMenuItemClick = async (menuKey) => {
     setSelectedMenu(menuKey);
-    if (isMobile) toggleDrawer();
 
     if (menuKey === "logout") {
-      localStorage.clear();
+      localStorage.clear(); // Clear local storage
       navigate("/");
       return;
     }
@@ -85,29 +74,43 @@ function Dashboard({ children }) {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ token: accessToken }),
+          body: JSON.stringify({ token: accessToken }), // Add token to the body
         }
       );
+
       const data = await response.json();
+      console.log("FYT ::: ", data);
+      console.log("Profile data:", data?.principal?.claims?.phoneNumber);
       localStorage.setItem("firstName", data?.principal?.claims?.firstName);
       localStorage.setItem("lastName", data?.principal?.claims?.lastName);
-      localStorage.setItem("emailAddress", data?.principal?.claims?.emailAddress);
+      localStorage.setItem(
+        "emailAddress",
+        data?.principal?.claims?.emailAddress
+      );
       localStorage.setItem("phoneNumber", data?.principal?.claims?.phoneNumber);
       return;
     }
 
-    if (menuKey === "students") {
-      try {
-        const accessToken = localStorage.getItem("accessToken");
-        if (!accessToken) return;
+    try {
+      const accessToken = localStorage.getItem("accessToken");
+      if (!accessToken) {
+        console.error("Access token not found in localStorage.");
+        return;
+      }
 
+      if (menuKey === "students") {
+        console.log("Fetching students data...");
         let apiUrl = "";
+
         if (role === "ADMIN") {
           apiUrl =
             "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50";
         } else if (role === "TEACHER") {
           const teacherId = localStorage.getItem("teacherAccountId");
-          if (!teacherId) return;
+          if (!teacherId) {
+            console.error("Teacher ID not found in localStorage.");
+            return;
+          }
           apiUrl = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`;
         }
 
@@ -119,18 +122,17 @@ function Dashboard({ children }) {
           },
         });
 
-        if (!response.ok) {
-          console.error("Failed to fetch students");
-        } else {
+        if (response.ok) {
           const data = await response.json();
-          console.log("Students:", data);
+          console.log("Fetched students data:", data);
+        } else {
+          console.error("Failed to fetch students:", response.statusText);
         }
-      } catch (error) {
-        console.error("Error:", error);
       }
+    } catch (error) {
+      console.error("Error during menu item handling:", error);
     }
   };
-
   useEffect(() => {
     const fetchUserData = async () => {
       try {
@@ -146,7 +148,11 @@ function Dashboard({ children }) {
           }
         );
 
+        if (!response.ok) throw new Error("Authentication failed");
+
         const data = await response.json();
+        console.log("API Response:", data);
+
         const claims = data?.principal?.claims || {};
         setUserData({
           firstName: claims?.firstName,
@@ -154,7 +160,6 @@ function Dashboard({ children }) {
           emailAddress: claims?.emailAddress,
           phoneNumber: claims?.phoneNumber,
         });
-
         localStorage.setItem("firstName", claims.firstName);
         localStorage.setItem("lastName", claims.lastName);
         localStorage.setItem("emailAddress", claims.emailAddress);
@@ -167,145 +172,105 @@ function Dashboard({ children }) {
     fetchUserData();
   }, []);
 
-  const drawerContent = (
-    <Box>
-      <List>
-        <ListItem>
-          <ListItemIcon>
-            <img
-              src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
-              alt="User"
-              style={{ width: 40, height: 40, borderRadius: "50%" }}
-            />
-          </ListItemIcon>
-          <ListItemText
-            primary={
-              <Typography variant="subtitle1" fontWeight="bold">
-                {userData?.firstName || "John"} {userData?.lastName || "Doe"}
-              </Typography>
-            }
-          />
-        </ListItem>
+  const homeItem = { text: "Home", icon: <HomeIcon />, key: "home" };
 
-        <Divider sx={{ my: 1 }} />
+  const commonItems = [
+    { text: "Profile", icon: <ProfileIcon />, key: "profile" },
+    { text: "Logout", icon: <LogoutIcon />, key: "logout" },
+  ];
 
-        <ListItem
-          button
-          selected={selectedMenu === "home"}
-          onClick={() => handleMenuItemClick("home")}
-        >
-          <ListItemIcon>
-            <HomeIcon />
-          </ListItemIcon>
-          <ListItemText primary="Home" />
-        </ListItem>
+  const adminItems = [
+    { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
+  ];
 
-        {role === "ADMIN" && (
-          <ListItem
-            button
-            selected={selectedMenu === "teachers"}
-            onClick={() => handleMenuItemClick("teachers")}
-          >
-            <ListItemIcon>
-              <TeachersIcon />
-            </ListItemIcon>
-            <ListItemText primary="Teachers" />
-          </ListItem>
-        )}
+  const teacherItems = [
+    { text: "Create Student", icon: <StudentsIcon />, key: "createStudent" },
+    { text: "Students", icon: <StudentsIcon />, key: "students" },
+  ];
 
-        {role === "TEACHER" && (
-          <>
-            <ListItem
-              button
-              selected={selectedMenu === "createStudent"}
-              onClick={() => handleMenuItemClick("createStudent")}
-            >
-              <ListItemIcon>
-                <StudentsIcon />
-              </ListItemIcon>
-              <ListItemText primary="Create Student" />
-            </ListItem>
-
-            <ListItem
-              button
-              selected={selectedMenu === "students"}
-              onClick={() => handleMenuItemClick("students")}
-            >
-              <ListItemIcon>
-                <StudentsIcon />
-              </ListItemIcon>
-              <ListItemText primary="Students" />
-            </ListItem>
-          </>
-        )}
-
-        <Divider sx={{ my: 1 }} />
-
-        <ListItem
-          button
-          selected={selectedMenu === "profile"}
-          onClick={() => handleMenuItemClick("profile")}
-        >
-          <ListItemIcon>
-            <ProfileIcon />
-          </ListItemIcon>
-          <ListItemText primary="Profile" />
-        </ListItem>
-
-        <ListItem
-          button
-          selected={selectedMenu === "logout"}
-          onClick={() => handleMenuItemClick("logout")}
-        >
-          <ListItemIcon>
-            <LogoutIcon />
-          </ListItemIcon>
-          <ListItemText primary="Logout" />
-        </ListItem>
-      </List>
-    </Box>
-  );
+  const roleItems = role === "ADMIN" ? adminItems : teacherItems;
 
   return (
-    <Box sx={{ display: "flex" }}>
-      <CssBaseline />
-
-      {/* Top AppBar for mobile */}
-      {isMobile && (
-        <AppBar position="fixed" sx={{ zIndex: theme.zIndex.drawer + 1 }}>
-          <Toolbar>
-            <IconButton
-              color="inherit"
-              edge="start"
-              onClick={toggleDrawer}
-              sx={{ mr: 2 }}
-            >
-              <MenuIcon />
-            </IconButton>
-            <Typography variant="h6" noWrap>
-              Dashboard
-            </Typography>
-          </Toolbar>
-        </AppBar>
-      )}
-
-      {/* Sidebar Drawer */}
-      <Drawer
-        variant={isMobile ? "temporary" : "permanent"}
-        open={isMobile ? mobileOpen : true}
-        onClose={toggleDrawer}
-        ModalProps={{ keepMounted: true }}
+    <Box
+      sx={{
+        minHeight: "100vh",
+        display: "flex",
+        overflow: "hidden",
+      }}
+    >
+      {/* Sidebar */}
+      <Box
+        component="nav"
         sx={{
           width: drawerWidth,
           flexShrink: 0,
-          "& .MuiDrawer-paper": {
-            width: drawerWidth,
-            boxSizing: "border-box",
-          },
+          borderRight: "1px solid #ddd",
+          backgroundColor: "#fff",
+          overflow: "auto",
         }}
       >
-        {drawerContent}
-      </Drawer>
+        <List>
+          {/* Home always at top */}
+          <ListItem>
+            <ListItemIcon>
+              <img
+                src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg" // You can replace this with a user-uploaded image URL or stored avatar
+                alt="User"
+                style={{ width: 40, height: 40, borderRadius: "50%" }}
+              />
+            </ListItemIcon>
+            <ListItemText
+              primary={
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {userData?.firstName || "John"} {userData?.lastName || "Doe"}
+                </Typography>
+              }
+            />
+          </ListItem>
+
+          <Divider sx={{ my: 1 }} />
+          <ListItem
+            button
+            selected={selectedMenu === homeItem.key}
+            onClick={() => handleMenuItemClick(homeItem.key)}
+          >
+            <ListItemIcon>{homeItem.icon}</ListItemIcon>
+            <ListItemText primary={homeItem.text} />
+          </ListItem>
+
+          {/* Role-based items */}
+          {roleItems.map((item, index) => (
+            <React.Fragment key={index}>
+              {item.key === "user" && (
+                <Divider sx={{ my: 1, bgcolor: "#ccc" }} />
+              )}
+              <ListItem
+                sx={{ mt: 1 }}
+                button
+                selected={selectedMenu === item.key}
+                onClick={() => handleMenuItemClick(item.key)}
+              >
+                <ListItemIcon>{item.icon}</ListItemIcon>
+                <ListItemText primary={item.text} />
+              </ListItem>
+            </React.Fragment>
+          ))}
+
+          {/* Common items */}
+          {commonItems.map((item, index) => (
+            <ListItem
+              sx={{ mt: 1 }}
+              button
+              key={index}
+              selected={selectedMenu === item.key}
+              onClick={() => handleMenuItemClick(item.key)}
+            >
+              <ListItemIcon>{item.icon}</ListItemIcon>
+              <ListItemText primary={item.text} />
+            </ListItem>
+          ))}
+        </List>
+      </Box>
 
       {/* Main Content */}
       <Box
@@ -313,13 +278,15 @@ function Dashboard({ children }) {
         sx={{
           flexGrow: 1,
           p: 3,
-          width: { sm: `calc(100% - ${drawerWidth}px)` },
-          mt: isMobile ? 8 : 0,
+          overflow: "auto",
         }}
       >
+        {/* Admin: Render AdminDashboard for Teachers */}
         {role === "ADMIN" && selectedMenu === "teachers" && (
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
+
+        {/* Admin: Render Students List */}
         {role === "ADMIN" && selectedMenu === "students" && (
           <Paper elevation={3} sx={{ p: 4 }}>
             <Typography variant="h5" gutterBottom>
@@ -328,14 +295,21 @@ function Dashboard({ children }) {
             <StudentTableList />
           </Paper>
         )}
+
+        {/* Teacher: Render Student List Table */}
         {role === "TEACHER" && selectedMenu === "students" && (
           <StudentTableList />
         )}
+
+        {/* Teacher: Render Create Student Form */}
         {role === "TEACHER" && selectedMenu === "createStudent" && (
-          <CreateStudentForm />
+            <CreateStudentForm />
         )}
+
+        {/* Common: Render Profile Page */}
         {selectedMenu === "profile" && <Profile />}
 
+        {/* Fallback for other children */}
         {selectedMenu !== "teachers" &&
           selectedMenu !== "students" &&
           selectedMenu !== "createStudent" &&
