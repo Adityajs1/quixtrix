@@ -24,13 +24,18 @@ function Login() {
   const location = useLocation();
 
   // Check for remembered email
-  useEffect(() => {
-    const rememberedEmail = localStorage.getItem("rememberedEmail");
-    if (rememberedEmail) {
-      setEmail(rememberedEmail);
-      setRememberMe(true);
-    }
-  }, []);
+ useEffect(() => {
+  const rememberedEmail = localStorage.getItem("rememberedEmail");
+  const rememberedPassword = localStorage.getItem("rememberedPassword");
+
+  if (rememberedEmail) {
+    setEmail(rememberedEmail);
+    setRememberMe(true);
+  }
+  if (rememberedPassword) {
+    setPassword(rememberedPassword);
+  }
+}, []);
 
   const handleLogin = async () => {
     setLoginError("");
@@ -83,11 +88,14 @@ function Login() {
       localStorage.setItem("accessToken", data.accessToken);
 
       // Save or remove remembered email
-      if (rememberMe) {
-        localStorage.setItem("rememberedEmail", email);
-      } else {
-        localStorage.removeItem("rememberedEmail");
-      }
+     if (rememberMe) {
+  localStorage.setItem("rememberedEmail", email);
+  localStorage.setItem("rememberedPassword", password); // ⚠ Not secure!
+} else {
+  localStorage.removeItem("rememberedEmail");
+  localStorage.removeItem("rememberedPassword");
+}
+
 
       // Authenticate using the token
       const authRes = await fetch(
