@@ -22,6 +22,7 @@ import StudentDashboard from "./Components/Pages/Student/StudentDashboard"; // S
 import TeacherDashboard from "./Components/Pages/Teacher/TeacherDashboard"; // TeacherDashboard
 import TeacherDetails from "./Components/Pages/Admin/TeacherDetail"; // TeacherDetails for detailed view
 import ForgotPassword from "./Components/Pages/ForgotPassword";
+
 // Authentication check function
 const isAuthenticated = () => {
   const token = localStorage.getItem("accessToken");
@@ -56,79 +57,91 @@ function App() {
   return (
     <Router>
       <CssBaseline />
-      {/* {isAuthenticated() && <Header />}  */}
-      <Header />
-      {/* Only render Header when authenticated */}
-      <div style={{ backgroundColor: "#f2f2f2", minHeight: "100vh" }}>
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<RoleSelection />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/student-login" element={<StudentLogin />} />
-          <Route path="/teacher-login" element={<TeacherLogin />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          {/* Redirect based on role after login */}
-          <Route path="/redirect" element={<RedirectToRoleDashboard />} />
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          height: "100vh", // Full viewport height
+        }}
+      >
+        <Header />
+        <div
+          style={{
+            flex: 1, // Take all space between header and footer
+            overflowY: "auto", // Scroll only this content area if needed
+            backgroundColor: "#f2f2f2",
+          }}
+        >
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<RoleSelection />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/student-login" element={<StudentLogin />} />
+            <Route path="/teacher-login" element={<TeacherLogin />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
-          {/* Protected Routes */}
-          <Route
-            path="/admin-dashboard"
-            element={
-              isAuthenticated() ? (
-                <Dashboard>
-                  <AdminDashboard />
-                </Dashboard>
-              ) : (
-                <Navigate to="/login" />
-              )
-            }
-          />
-          <Route
-            path="/teacher-dashboard"
-            element={
-              isAuthenticated() ? (
-                <Dashboard>
-                  <TeacherDashboard />
-                </Dashboard>
-              ) : (
-                <Navigate to="/" />
-              )
-            }
-          />
-          <Route
-            path="/student-dashboard"
-            element={
-              isAuthenticated() ? (
-                <Dashboard>
-                  <StudentDashboard />
-                </Dashboard>
-              ) : (
-                <Navigate to="/student-login" />
-              )
-            }
-          />
-          {/* Teacher Details Page */}
-          <Route
-            path="/teacher-details/:teacherId"
-            element={
-              isAuthenticated() ? (
-                <Dashboard>
-                  <TeacherDetails />
-                </Dashboard>
-              ) : (
-                <Navigate to="/login" />
-              )
-            }
-          />
+            {/* Redirect based on role after login */}
+            <Route path="/redirect" element={<RedirectToRoleDashboard />} />
 
-          {/* Catch-all Route */}
-          <Route path="*" element={<Navigate to="/login" />} />
-        </Routes>
+            {/* Protected Routes */}
+            <Route
+              path="/admin-dashboard"
+              element={
+                isAuthenticated() ? (
+                  <Dashboard>
+                    <AdminDashboard />
+                  </Dashboard>
+                ) : (
+                  <Navigate to="/login" />
+                )
+              }
+            />
+            <Route
+              path="/teacher-dashboard"
+              element={
+                isAuthenticated() ? (
+                  <Dashboard>
+                    <TeacherDashboard />
+                  </Dashboard>
+                ) : (
+                  <Navigate to="/" />
+                )
+              }
+            />
+            <Route
+              path="/student-dashboard"
+              element={
+                isAuthenticated() ? (
+                  <Dashboard>
+                    <StudentDashboard />
+                  </Dashboard>
+                ) : (
+                  <Navigate to="/student-login" />
+                )
+              }
+            />
+
+            {/* Teacher Details Page */}
+            <Route
+              path="/teacher-details/:teacherId"
+              element={
+                isAuthenticated() ? (
+                  <Dashboard>
+                    <TeacherDetails />
+                  </Dashboard>
+                ) : (
+                  <Navigate to="/login" />
+                )
+              }
+            />
+
+            {/* Catch-all Route */}
+            <Route path="*" element={<Navigate to="/login" />} />
+          </Routes>
+        </div>
+        <Footer />
       </div>
-      {/* {isAuthenticated() && <Footer />} */}
-      <Footer />
-      {/* Only render Footer when authenticated */}
     </Router>
   );
 }
