@@ -178,39 +178,45 @@ const fetchStudents = async () => {
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>Edit Student</DialogTitle>
         <DialogContent>
-          <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <TextField
-              label="First Name"
-              value={formData.firstName || ''}
-              onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Last Name"
-              value={formData.lastName || ''}
-              onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Email"
-              value={formData.emailAddress || ''}
-              onChange={(e) => setFormData({ ...formData, emailAddress: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Phone Number"
-              value={formData.phoneNumber || ''}
-              onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-              fullWidth
-            />
-            <TextField
-              label="Grade Level"
-              value={formData.gradeLevel || ''}
-              onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
-              fullWidth
-            />
-          </Box>
-        </DialogContent>
+  <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <TextField
+      label="First Name"
+      value={formData.firstName || ''}
+      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+      fullWidth
+    />
+    <TextField
+      label="Last Name"
+      value={formData.lastName || ''}
+      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+      fullWidth
+    />
+    <TextField
+      label="Email"
+      value={formData.emailAddress || ''}
+      fullWidth
+      disabled // Make non-editable
+    />
+    <TextField
+      label="Phone Number"
+      value={formData.phoneNumber || ''}
+      onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+      fullWidth
+    />
+    <TextField
+      label="Gender"
+      value={formData.gender || ''}
+      fullWidth
+      disabled // Make non-editable
+    />
+    <TextField
+      label="Grade Level"
+      value={formData.gradeLevel || ''}
+      onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
+      fullWidth
+    />
+  </Box>
+</DialogContent>
         <DialogActions>
           <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
           <Button onClick={handleEditSubmit} variant="contained">
