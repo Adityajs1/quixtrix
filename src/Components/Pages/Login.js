@@ -77,7 +77,7 @@ function Login() {
       if (!res.ok) {
         Swal.fire({
           title: "Unauthorized",
-          text: data.message || "Invalid credentials",
+          text:  "Incorrect username or password",
           icon: "error",
           confirmButtonText: "Try Again",
         });
@@ -133,7 +133,7 @@ function Login() {
       } else {
         Swal.fire({
           title: "Unauthorized",
-          text: "You are not authorized to access this resource.",
+          text: "You are not authorized to access this resource",
           icon: "error",
           confirmButtonText: "Try Again",
         });

@@ -67,7 +67,7 @@ function TeacherLogin() {
       if (!res.ok) {
         Swal.fire({
           title: "Unauthorized",
-          text: data.message || "Invalid credentials",
+          text: "Incorrect username or password",
           icon: "error",
           confirmButtonText: "Try Again",
         });
@@ -168,7 +168,7 @@ function TeacherLogin() {
           Login to Quixtrix
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ mt: 2 }}>
+        <Typography variant="subtitle1" sx={{ mt: 2 , fontWeight: "bold"}}>
           Email
         </Typography>
         <TextField
@@ -188,7 +188,7 @@ function TeacherLogin() {
           </Typography>
         )}
 
-        <Typography variant="subtitle1" sx={{ mt: 2 }}>
+        <Typography variant="subtitle1" sx={{ mt: 2 , fontWeight: "bold"}}>
           Password
         </Typography>
         <TextField
