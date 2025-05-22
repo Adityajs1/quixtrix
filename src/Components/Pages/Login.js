@@ -23,25 +23,21 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Check for remembered email
- useEffect(() => {
-  const rememberedEmail = localStorage.getItem("rememberedEmail");
-  const rememberedPassword = localStorage.getItem("rememberedPassword");
+  // Load saved credentials and rememberMe status
+  useEffect(() => {
+    const rememberedEmail = localStorage.getItem("rememberedEmail");
+    const rememberedPassword = localStorage.getItem("rememberedPassword");
+    const remembered = localStorage.getItem("rememberMe") === "true";
 
-  if (rememberedEmail) {
-    setEmail(rememberedEmail);
-    setRememberMe(true);
-  }
-  if (rememberedPassword) {
-    setPassword(rememberedPassword);
-  }
-}, []);
+    if (rememberedEmail) setEmail(rememberedEmail);
+    if (rememberedPassword) setPassword(rememberedPassword);
+    setRememberMe(remembered);
+  }, []);
 
   const handleLogin = async () => {
     setLoginError("");
     let hasError = false;
 
-    // Basic validation
     if (!email) {
       setEmailError("Email is required");
       hasError = true;
@@ -77,27 +73,26 @@ function Login() {
       if (!res.ok) {
         Swal.fire({
           title: "Unauthorized",
-          text:  "Incorrect username or password",
+          text: "Incorrect username or password",
           icon: "error",
           confirmButtonText: "Try Again",
         });
         return;
       }
 
-      // Save access token
       localStorage.setItem("accessToken", data.accessToken);
 
-      // Save or remove remembered email
-if (rememberMe) {
-  localStorage.setItem("rememberedEmail", email);
-  localStorage.setItem("rememberedPassword", password);
-} else {
-  localStorage.removeItem("rememberedEmail");
-  localStorage.removeItem("rememberedPassword");
-}
+      // Save or remove rememberMe and credentials
+      if (rememberMe) {
+        localStorage.setItem("rememberedEmail", email);
+        localStorage.setItem("rememberedPassword", password);
+        localStorage.setItem("rememberMe", "true");
+      } else {
+        localStorage.removeItem("rememberedEmail");
+        localStorage.removeItem("rememberedPassword");
+        localStorage.removeItem("rememberMe");
+      }
 
-
-      // Authenticate using the token
       const authRes = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`,
         {
@@ -239,7 +234,11 @@ if (rememberMe) {
           <Link
             component="button"
             variant="body2"
-            onClick={() => navigate("/forgot-password", { state: { from: location.pathname } })}
+            onClick={() =>
+              navigate("/forgot-password", {
+                state: { from: location.pathname },
+              })
+            }
           >
             Forgot Password?
           </Link>
