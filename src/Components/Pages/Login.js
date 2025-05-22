@@ -20,10 +20,10 @@ function Login() {
   const [passwordError, setPasswordError] = useState("");
   const [loginError, setLoginError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [loginState, setLoginState] = useState(""); // "", "error", "success"
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Load saved credentials and rememberMe status
   useEffect(() => {
     const rememberedEmail = localStorage.getItem("rememberedEmail");
     const rememberedPassword = localStorage.getItem("rememberedPassword");
@@ -36,6 +36,7 @@ function Login() {
 
   const handleLogin = async () => {
     setLoginError("");
+    setLoginState("");
     let hasError = false;
 
     if (!email) {
@@ -71,6 +72,7 @@ function Login() {
       const data = await res.json();
 
       if (!res.ok) {
+        setLoginState("error");
         Swal.fire({
           title: "Unauthorized",
           text: "Incorrect username or password",
@@ -82,7 +84,6 @@ function Login() {
 
       localStorage.setItem("accessToken", data.accessToken);
 
-      // Save or remove rememberMe and credentials
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", email);
         localStorage.setItem("rememberedPassword", password);
@@ -111,21 +112,24 @@ function Login() {
 
         localStorage.setItem("userRole", authority);
         localStorage.setItem("username", username);
-
         if (authority === "TEACHER") {
           localStorage.setItem("teacherAccountId", accountId || null);
         }
 
-        Swal.fire({
-          title: "Login Successful!",
-          text: "You have successfully logged in.",
-          icon: "success",
-          confirmButtonText: "OK",
-        }).then(() => {
-          navigate("/admin-dashboard");
-          window.location.reload();
-        });
+        setLoginState("success");
+        setTimeout(() => {
+          Swal.fire({
+            title: "Login Successful!",
+            text: "You have successfully logged in.",
+            icon: "success",
+            confirmButtonText: "OK",
+          }).then(() => {
+            navigate("/admin-dashboard");
+            window.location.reload();
+          });
+        }, 500);
       } else {
+        setLoginState("error");
         Swal.fire({
           title: "Unauthorized",
           text: "You are not authorized to access this resource",
@@ -136,6 +140,7 @@ function Login() {
       }
     } catch (err) {
       setLoginError(err.message);
+      setLoginState("error");
       Swal.fire({
         title: "Error",
         text: err.message,
@@ -179,6 +184,27 @@ function Login() {
             setEmail(e.target.value);
             setEmailError("");
             setLoginError("");
+            setLoginState("");
+          }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              "& fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+              "&:hover fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+            },
           }}
         />
         {emailError && (
@@ -200,6 +226,27 @@ function Login() {
             setPassword(e.target.value);
             setPasswordError("");
             setLoginError("");
+            setLoginState("");
+          }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              "& fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+              "&:hover fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+            },
           }}
         />
         {passwordError && (
