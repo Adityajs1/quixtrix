@@ -20,7 +20,7 @@ function LoginSelection() {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        minHeight: '100vh',
+        minHeight: '82.9vh',
         background: 'linear-gradient(to bottom, #48c6ef, #6f86d6, #0033cc)',
       }}
     >

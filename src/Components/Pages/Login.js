@@ -151,7 +151,7 @@ function Login() {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        minHeight: "92.3vh",
+        minHeight: "82.3vh",
         overflow: "hidden",
         backgroundColor: "#f5f5f5",
       }}
