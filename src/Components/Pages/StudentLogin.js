@@ -151,7 +151,7 @@ function StudentLogin() {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        minHeight: "100vh",
+        minHeight: "82.3vh",
         overflow: "hidden",
         backgroundColor: "#f5f5f5",
       }}
