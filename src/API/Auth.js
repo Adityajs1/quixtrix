@@ -69,7 +69,10 @@ export const logout = (redirectToLogin = true) => {
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
-
+ if (rememberedEmail && rememberedPassword) {
+    localStorage.setItem("rememberedEmail", rememberedEmail);
+    localStorage.setItem("rememberedPassword", rememberedPassword);
+  }
   if (redirectToLogin) {
     window.location.href = '/';
   }
@@ -80,7 +83,10 @@ export const adminlogout = (redirectToLogin = true) => {
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
-
+ if (rememberedEmail && rememberedPassword) {
+    localStorage.setItem("rememberedEmail", rememberedEmail);
+    localStorage.setItem("rememberedPassword", rememberedPassword);
+  }
   if (redirectToLogin) {
     window.location.href = '/login';
   }
