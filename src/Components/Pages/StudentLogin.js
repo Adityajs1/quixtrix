@@ -20,6 +20,7 @@ function StudentLogin() {
   const [passwordError, setPasswordError] = useState("");
   const [loginError, setLoginError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [inputStatus, setInputStatus] = useState("default"); // "default", "error", "success"
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -33,9 +34,9 @@ function StudentLogin() {
 
   const handleLogin = async () => {
     setLoginError("");
+    setInputStatus("default");
     let hasError = false;
 
-    // Validation
     if (!email) {
       setEmailError("Email is required");
       hasError = true;
@@ -58,13 +59,18 @@ function StudentLogin() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ emailAddress: email, password: password, accountType: "STUDENT" }),
+          body: JSON.stringify({
+            emailAddress: email,
+            password: password,
+            accountType: "STUDENT",
+          }),
         }
       );
-      console.log("DATA ::: ", res);
+
       const data = await res.json();
-      console.log("DATA ::: ", data);
+
       if (!res.ok) {
+        setInputStatus("error");
         Swal.fire({
           title: "Unauthorized",
           text: "Incorrect username or password",
@@ -100,12 +106,10 @@ function StudentLogin() {
         localStorage.setItem("userRole", authority);
         localStorage.setItem("username", username);
         if (authority === "TEACHER") {
-          if (accountId) {
-            localStorage.setItem("teacherAccountId", accountId);
-          } else {
-            localStorage.setItem("teacherAccountId", null);
-          }
+          localStorage.setItem("teacherAccountId", accountId || null);
         }
+
+        setInputStatus("success");
 
         Swal.fire({
           title: "Login Successful!",
@@ -113,17 +117,10 @@ function StudentLogin() {
           icon: "success",
           confirmButtonText: "OK",
         }).then(() => {
+          setTimeout(() => {
             navigate("/student-dashboard");
             window.location.reload();
-          /*if (authority === "ADMIN") {
-            navigate("/admin-dashboard");
-          } else if (authority === "STUDENT") {
-            navigate("/student-dashboard");
-          } else if (authority === "TEACHER") {
-            navigate("/teacher-dashboard");
-          } else {
-            navigate("/unauthorized");
-          }*/
+          }, 500);
         });
       } else {
         Swal.fire({
@@ -136,12 +133,24 @@ function StudentLogin() {
       }
     } catch (err) {
       setLoginError(err.message);
+      setInputStatus("error");
       Swal.fire({
         title: "Error",
         text: err.message,
         icon: "error",
         confirmButtonText: "Close",
       });
+    }
+  };
+
+  const getInputBorderColor = () => {
+    switch (inputStatus) {
+      case "error":
+        return "red";
+      case "success":
+        return "green";
+      default:
+        return "rgba(0, 0, 0, 0.23)";
     }
   };
 
@@ -167,7 +176,7 @@ function StudentLogin() {
           Login to Quixtrix
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ mt: 2,  fontWeight: "bold"}}>
+        <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: "bold" }}>
           Email
         </Typography>
         <TextField
@@ -179,24 +188,12 @@ function StudentLogin() {
             setEmail(e.target.value);
             setEmailError("");
             setLoginError("");
+            setInputStatus("default");
           }}
-           sx={{
+          sx={{
             "& .MuiOutlinedInput-root": {
               "& fieldset": {
-                borderColor:
-                  loginState === "error"
-                    ? "red"
-                    : loginState === "success"
-                    ? "green"
-                    : undefined,
-              },
-              "&:hover fieldset": {
-                borderColor:
-                  loginState === "error"
-                    ? "red"
-                    : loginState === "success"
-                    ? "green"
-                    : undefined,
+                borderColor: getInputBorderColor(),
               },
             },
           }}
@@ -207,7 +204,7 @@ function StudentLogin() {
           </Typography>
         )}
 
-        <Typography variant="subtitle1" sx={{ mt: 2 ,fontWeight: "bold" }}>
+        <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: "bold" }}>
           Password
         </Typography>
         <TextField
@@ -220,24 +217,12 @@ function StudentLogin() {
             setPassword(e.target.value);
             setPasswordError("");
             setLoginError("");
+            setInputStatus("default");
           }}
-           sx={{
+          sx={{
             "& .MuiOutlinedInput-root": {
               "& fieldset": {
-                borderColor:
-                  loginState === "error"
-                    ? "red"
-                    : loginState === "success"
-                    ? "green"
-                    : undefined,
-              },
-              "&:hover fieldset": {
-                borderColor:
-                  loginState === "error"
-                    ? "red"
-                    : loginState === "success"
-                    ? "green"
-                    : undefined,
+                borderColor: getInputBorderColor(),
               },
             },
           }}
@@ -274,7 +259,11 @@ function StudentLogin() {
           <Link
             component="button"
             variant="body2"
-            onClick={() => navigate("/forgot-password", { state: { from: location.pathname } })}
+            onClick={() =>
+              navigate("/forgot-password", {
+                state: { from: location.pathname },
+              })
+            }
           >
             Forgot Password?
           </Link>
