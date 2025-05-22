@@ -63,41 +63,29 @@ export const isTokenExpired = (token) => {
   }
 };
 
+// Function to logout
 export const logout = (redirectToLogin = true) => {
-  // 🔐 Get remembered credentials before removing anything
-  const rememberedEmail = localStorage.getItem("rememberedEmail");
-  const rememberedPassword = localStorage.getItem("rememberedPassword");
-
-  // 🔄 Clear all data
-  localStorage.clear();
-
-  // ✅ Restore remembered credentials (if they existed)
-  if (rememberedEmail && rememberedPassword) {
-    localStorage.setItem("rememberedEmail", rememberedEmail);
-    localStorage.setItem("rememberedPassword", rememberedPassword);
-  }
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('userRole');
+  localStorage.removeItem('username');
 
   if (redirectToLogin) {
     window.location.href = '/';
   }
 };
 
-// Function to logout for admin
 export const adminlogout = (redirectToLogin = true) => {
-  const rememberedEmail = localStorage.getItem("rememberedEmail");
-  const rememberedPassword = localStorage.getItem("rememberedPassword");
-
-  localStorage.clear();
-
-  if (rememberedEmail && rememberedPassword) {
-    localStorage.setItem("rememberedEmail", rememberedEmail);
-    localStorage.setItem("rememberedPassword", rememberedPassword);
-  }
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('userRole');
+  localStorage.removeItem('username');
 
   if (redirectToLogin) {
     window.location.href = '/login';
   }
 };
+
 // Function to refresh the access token
 export const refreshAccessToken = async () => {
   try {

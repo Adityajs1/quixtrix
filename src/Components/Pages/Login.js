@@ -88,9 +88,9 @@ function Login() {
       localStorage.setItem("accessToken", data.accessToken);
 
       // Save or remove remembered email
-     if (rememberMe) {
+if (rememberMeChecked) {
   localStorage.setItem("rememberedEmail", email);
-  localStorage.setItem("rememberedPassword", password); // ⚠ Not secure!
+  localStorage.setItem("rememberedPassword", password);
 } else {
   localStorage.removeItem("rememberedEmail");
   localStorage.removeItem("rememberedPassword");
@@ -239,7 +239,7 @@ function Login() {
           <Link
             component="button"
             variant="body2"
-            onClick={() => navigate("/forgot-password")}
+            onClick={() => navigate("/forgot-password", { state: { from: location.pathname } })}
           >
             Forgot Password?
           </Link>

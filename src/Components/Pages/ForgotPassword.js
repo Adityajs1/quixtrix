@@ -14,6 +14,12 @@ const ForgotPassword = () => {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+ const navigate = useNavigate();
+
+  const location = useLocation();
+
+  const from = location.state?.from || "/login"; // fallback to /login
+
 
   const handleSendCode = async () => {
     try {
@@ -142,6 +148,21 @@ const ForgotPassword = () => {
       {error && <Typography color="error" mt={2}>{error}</Typography>}
       {success && <Typography color="success.main" mt={2}>{success}</Typography>}
          </Box>
+          <Button
+
+          variant="text"
+
+          fullWidth
+
+          sx={{ mt: 2 }}
+
+          onClick={() => navigate(from)}
+
+        >
+
+          Back to Login
+
+        </Button>
     </Box>
   );
 };

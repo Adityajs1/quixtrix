@@ -234,7 +234,7 @@ function StudentLogin() {
           <Link
             component="button"
             variant="body2"
-            onClick={() => navigate("/forgot-password")}
+            onClick={() => navigate("/forgot-password", { state: { from: location.pathname } })}
           >
             Forgot Password?
           </Link>
