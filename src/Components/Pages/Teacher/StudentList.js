@@ -175,55 +175,145 @@ const fetchStudents = async () => {
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Edit Student</DialogTitle>
-        <DialogContent>
-  <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-    <TextField
-      label="First Name"
-      value={formData.firstName || ''}
-      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-      fullWidth
-    />
-    <TextField
-      label="Last Name"
-      value={formData.lastName || ''}
-      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-      fullWidth
-    />
-    <TextField
-      label="Email"
-      value={formData.emailAddress || ''}
-      fullWidth
-      disabled // Make non-editable
-    />
-    <TextField
-      label="Phone Number"
-      value={formData.phoneNumber || ''}
-      onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-      fullWidth
-    />
-    <TextField
-      label="Gender"
-      value={formData.gender || ''}
-      fullWidth
-      disabled // Make non-editable
-    />
-    <TextField
-      label="Grade Level"
-      value={formData.gradeLevel || ''}
-      onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
-      fullWidth
-    />
-  </Box>
-</DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
-          <Button onClick={handleEditSubmit} variant="contained">
+     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+  <DialogTitle>Edit Student</DialogTitle>
+  <DialogContent>
+    <Box sx={{ p: 2 }}>
+      <form onSubmit={handleSubmit}>
+        {/* First Name and Last Name */}
+        <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+          <TextField
+            label="First Name"
+            name="firstName"
+            value={formData.firstName || ''}
+            onChange={handleChange}
+            fullWidth
+          />
+          <TextField
+            label="Last Name"
+            name="lastName"
+            value={formData.lastName || ''}
+            onChange={handleChange}
+            fullWidth
+          />
+        </Box>
+
+        {/* Phone Number and Email (disabled) */}
+        <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+          <TextField
+            label="Phone Number"
+            name="phoneNumber"
+            value={formData.phoneNumber || ''}
+            onChange={handleChange}
+            fullWidth
+          />
+          <TextField
+            label="Email Address"
+            name="emailAddress"
+            value={formData.emailAddress || ''}
+            fullWidth
+            disabled
+          />
+        </Box>
+
+        {/* Gender (disabled) and NO password */}
+        <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+          <FormControl fullWidth disabled>
+            <InputLabel id="gender-label">Gender</InputLabel>
+            <Select
+              labelId="gender-label"
+              id="gender"
+              name="gender"
+              value={formData.gender || ''}
+              label="Gender"
+            >
+              <MenuItem value="Male">Male</MenuItem>
+              <MenuItem value="Female">Female</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
+
+        {/* Street, City, State, Zip Code */}
+        <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+          <TextField
+            label="Street"
+            name="street"
+            value={formData.street || ''}
+            onChange={handleChange}
+            fullWidth
+          />
+          <TextField
+            label="City"
+            name="city"
+            value={formData.city || ''}
+            onChange={handleChange}
+            fullWidth
+          />
+          <FormControl fullWidth>
+            <InputLabel id="state-label">State</InputLabel>
+            <Select
+              labelId="state-label"
+              id="state"
+              name="state"
+              value={formData.state || ''}
+              onChange={handleChange}
+              label="State"
+            >
+              <MenuItem value="">Select State</MenuItem>
+              {usStates.map((state) => (
+                <MenuItem key={state} value={state}>{state}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <TextField
+            label="Zip Code"
+            name="zipCode"
+            value={formData.zipCode || ''}
+            onChange={handleChange}
+            fullWidth
+          />
+        </Box>
+
+        {/* Teacher ID (disabled) and Grade Level */}
+        <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+          <TextField
+            label="Teacher ID"
+            name="teacherId"
+            value={formData.teacherId || ''}
+            onChange={handleChange}
+            fullWidth
+            disabled
+          />
+          <FormControl fullWidth>
+            <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
+            <Select
+              labelId="gradeLevel-label"
+              id="gradeLevel"
+              name="gradeLevel"
+              value={formData.gradeLevel || ''}
+              onChange={handleChange}
+              label="Grade Level"
+            >
+              <MenuItem value="">Select Grade</MenuItem>
+              {[...Array(11)].map((_, i) => (
+                <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Box>
+
+        {/* Buttons */}
+        <DialogActions sx={{ mt: 2 }}>
+          <Button onClick={handleClose}>Cancel</Button>
+          <Button type="submit" variant="contained" color="primary">
             Save
           </Button>
         </DialogActions>
-      </Dialog>
+      </form>
+    </Box>
+  </DialogContent>
+</Dialog>
+
     </Paper>
   );
 }
