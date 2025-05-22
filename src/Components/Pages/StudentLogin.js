@@ -180,6 +180,26 @@ function StudentLogin() {
             setEmailError("");
             setLoginError("");
           }}
+           sx={{
+            "& .MuiOutlinedInput-root": {
+              "& fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+              "&:hover fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+            },
+          }}
         />
         {emailError && (
           <Typography variant="body2" color="error">
@@ -200,6 +220,26 @@ function StudentLogin() {
             setPassword(e.target.value);
             setPasswordError("");
             setLoginError("");
+          }}
+           sx={{
+            "& .MuiOutlinedInput-root": {
+              "& fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+              "&:hover fieldset": {
+                borderColor:
+                  loginState === "error"
+                    ? "red"
+                    : loginState === "success"
+                    ? "green"
+                    : undefined,
+              },
+            },
           }}
         />
         {passwordError && (
