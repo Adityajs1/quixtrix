@@ -10,6 +10,7 @@ import {
   DialogActions,
   Box
 } from '@mui/material';
+import { Grid } from '@mui/material';
 import DataTable from 'react-data-table-component';
 import { getAccessToken } from '../../../API/Auth';
 
