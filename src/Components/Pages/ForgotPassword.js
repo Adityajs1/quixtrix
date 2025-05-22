@@ -1,7 +1,15 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { TextField, Button, Typography, Box, Stepper, Step, StepLabel } from "@mui/material";
-
+import {
+  TextField,
+  Button,
+  Typography,
+  Box,
+  Stepper,
+  Step,
+  StepLabel,
+} from "@mui/material";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const steps = ["Request Code", "Verify Code", "Reset Password"];
 
@@ -14,22 +22,23 @@ const ForgotPassword = () => {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
- const navigate = useNavigate();
 
+  const navigate = useNavigate();
   const location = useLocation();
-
   const from = location.state?.from || "/login"; // fallback to /login
-
 
   const handleSendCode = async () => {
     try {
-      await axios.post("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes",{},
+      await axios.post(
+        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes",
+        {},
         {
           params: {
-        notificationType: "PASSWORD_RESET",
-        target: email,
-         },
-            });
+            notificationType: "PASSWORD_RESET",
+            target: email,
+          },
+        }
+      );
       setSuccess("Code sent to your email.");
       setError("");
       setActiveStep(1);
@@ -41,15 +50,18 @@ const ForgotPassword = () => {
 
   const handleVerifyCode = async () => {
     try {
-      const response = await axios.post("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes/verify",{},
-         {
-           params: {
-        notificationType: "PASSWORD_RESET",
-        target: email,
-        code,
-      },
-      });
-      setToken(response.data.id); 
+      const response = await axios.post(
+        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes/verify",
+        {},
+        {
+          params: {
+            notificationType: "PASSWORD_RESET",
+            target: email,
+            code,
+          },
+        }
+      );
+      setToken(response.data.id);
       setSuccess("Code verified.");
       setError("");
       setActiveStep(2);
@@ -59,21 +71,20 @@ const ForgotPassword = () => {
     }
   };
 
-
   const handleResetPassword = async () => {
     try {
- await axios.put(
-  "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management/accounts/password-resets",
-  {
-   newPassword,
-        passwordResetToken: token,
-  },
-  {
-    headers: {
-      "Content-Type": "application/json",
-    },
-  }
-);
+      await axios.put(
+        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/account-management/accounts/password-resets",
+        {
+          newPassword,
+          passwordResetToken: token,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
       setSuccess("Password has been reset successfully.");
       setError("");
       setActiveStep(3);
@@ -85,84 +96,112 @@ const ForgotPassword = () => {
 
   return (
     <Box
-    sx={{
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      minHeight: "100vh",
-      backgroundColor: "#f4f4f4", // light background
-      p: 2,
-    }}
-  >
-    <Box
       sx={{
-        maxWidth: 500,
-        width: "100%",
-        p: 3,
-        boxShadow: 3,
-        borderRadius: 2,
-        backgroundColor: "#fff",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        minHeight: "100vh",
+        backgroundColor: "#f4f4f4",
+        p: 2,
       }}
     >
-       <Typography variant="h5" gutterBottom>Forgot Password</Typography>
-      <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 3 }}>
-        {steps.map((label) => (
-          <Step key={label}><StepLabel>{label}</StepLabel></Step>
-        ))}
-      </Stepper>
-
-      {activeStep === 0 && (
-        <>
-          <TextField label="Email" fullWidth margin="normal" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Button variant="contained" fullWidth onClick={handleSendCode}>Send Code</Button>
-        </>
-      )}
-
-      {activeStep === 1 && (
-        <>
-          <TextField label="Verification Code" fullWidth margin="normal" value={code} onChange={(e) => setCode(e.target.value)} />
-          <Button variant="contained" fullWidth onClick={handleVerifyCode}>Verify Code</Button>
-        </>
-      )}
-
-      {activeStep === 2 && (
-        <>
-          <TextField
-            label="New Password"
-            fullWidth
-            type="password"
-            margin="normal"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-          />
-          <Button variant="contained" fullWidth onClick={handleResetPassword}>Reset Password</Button>
-        </>
-      )}
-
-      {activeStep === 3 && (
-        <Typography variant="h6" color="success.main" align="center" mt={2}>
-            Your password has been successfully changed.
+      <Box
+        sx={{
+          maxWidth: 500,
+          width: "100%",
+          p: 3,
+          boxShadow: 3,
+          borderRadius: 2,
+          backgroundColor: "#fff",
+        }}
+      >
+        <Typography variant="h5" gutterBottom>
+          Forgot Password
         </Typography>
-      )}
+        <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 3 }}>
+          {steps.map((label) => (
+            <Step key={label}>
+              <StepLabel>{label}</StepLabel>
+            </Step>
+          ))}
+        </Stepper>
 
-      {error && <Typography color="error" mt={2}>{error}</Typography>}
-      {success && <Typography color="success.main" mt={2}>{success}</Typography>}
-         </Box>
-          <Button
+        {activeStep === 0 && (
+          <>
+            <TextField
+              label="Email"
+              fullWidth
+              margin="normal"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <Button variant="contained" fullWidth onClick={handleSendCode}>
+              Send Code
+            </Button>
+          </>
+        )}
 
+        {activeStep === 1 && (
+          <>
+            <TextField
+              label="Verification Code"
+              fullWidth
+              margin="normal"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+            <Button variant="contained" fullWidth onClick={handleVerifyCode}>
+              Verify Code
+            </Button>
+          </>
+        )}
+
+        {activeStep === 2 && (
+          <>
+            <TextField
+              label="New Password"
+              fullWidth
+              type="password"
+              margin="normal"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+            <Button
+              variant="contained"
+              fullWidth
+              onClick={handleResetPassword}
+            >
+              Reset Password
+            </Button>
+          </>
+        )}
+
+        {activeStep === 3 && (
+          <Typography variant="h6" color="success.main" align="center" mt={2}>
+            Your password has been successfully changed.
+          </Typography>
+        )}
+
+        {error && (
+          <Typography color="error" mt={2}>
+            {error}
+          </Typography>
+        )}
+        {success && (
+          <Typography color="success.main" mt={2}>
+            {success}
+          </Typography>
+        )}
+
+        <Button
           variant="text"
-
           fullWidth
-
           sx={{ mt: 2 }}
-
           onClick={() => navigate(from)}
-
         >
-
           Back to Login
-
         </Button>
+      </Box>
     </Box>
   );
 };
