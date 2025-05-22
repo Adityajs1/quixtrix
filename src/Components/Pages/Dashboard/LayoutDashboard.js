@@ -193,7 +193,7 @@ function Dashboard({ children }) {
   return (
     <Box
       sx={{
-        minHeight: "100vh",
+        minHeight: "fit-content",
         display: "flex",
         overflow: "hidden",
       }}
