@@ -88,7 +88,7 @@ function Login() {
       localStorage.setItem("accessToken", data.accessToken);
 
       // Save or remove remembered email
-if (rememberMeChecked) {
+if (rememberMe) {
   localStorage.setItem("rememberedEmail", email);
   localStorage.setItem("rememberedPassword", password);
 } else {
