@@ -63,23 +63,25 @@ export const isTokenExpired = (token) => {
   }
 };
 
+// Function to logout
 export const logout = (redirectToLogin = true) => {
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
+
   if (redirectToLogin) {
     window.location.href = '/';
   }
 };
 
-// Admin logout
 export const adminlogout = (redirectToLogin = true) => {
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
- if (redirectToLogin) {
+
+  if (redirectToLogin) {
     window.location.href = '/login';
   }
 };
