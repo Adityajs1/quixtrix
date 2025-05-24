@@ -73,8 +73,19 @@ function App() {
           }}
         >
           <Routes>
-            {/* Public Routes */}
+            {/* Public Routes 
             <Route path="/" element={<RoleSelection />} />
+            */}
+            
+            <Route path="/" element={
+                isAuthenticated() ? (
+                  <Dashboard>
+                    <AdminDashboard />
+                  </Dashboard>
+                ) : (
+                  <Navigate to="/login" />
+                )
+              } />
             <Route path="/login" element={<Login />} />
             <Route path="/student-login" element={<StudentLogin />} />
             <Route path="/teacher-login" element={<TeacherLogin />} />
