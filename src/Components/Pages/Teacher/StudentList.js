@@ -169,7 +169,7 @@ const fetchStudents = async () => {
       <IconButton color="primary" onClick={() => handleEditClick(row)}>
         <EditIcon />
       </IconButton>
-      <IconButton color="error" onClick={() => handleDeleteClick(row)}>
+      <IconButton color="error" onClick={() => handleEditClick(row)}>
         <DeleteIcon />
       </IconButton>
     </Box>
