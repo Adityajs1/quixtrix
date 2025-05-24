@@ -16,6 +16,8 @@ import DataTable from 'react-data-table-component';
 import { getAccessToken } from '../../../API/Auth';
 import IconButton from '@mui/material/IconButton';
 import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+
 function TeacherStudentTable() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -160,12 +162,17 @@ const fetchStudents = async () => {
       selector: (row) => row.studentId,
       sortable: true,
     },
-  {
+ {
   name: <b>Action</b>,
   cell: (row) => (
-    <IconButton color="primary" onClick={() => handleEditClick(row)}>
-      <EditIcon />
-    </IconButton>
+    <Box display="flex" gap={1}>
+      <IconButton color="primary" onClick={() => handleEditClick(row)}>
+        <EditIcon />
+      </IconButton>
+      <IconButton color="error" onClick={() => handleDeleteClick(row)}>
+        <DeleteIcon />
+      </IconButton>
+    </Box>
   ),
 },
   ];
