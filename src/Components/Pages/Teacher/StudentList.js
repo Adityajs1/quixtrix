@@ -53,43 +53,6 @@ const usStates = [
     }));
   }
 };
-  const handleRowSelected = (state) => {
-        setSelectedStudents(state.selectedRows); // Only keep selected rows
-      };
-    
-      // Handle delete of selected students
-      const handleDeleteSelected = async () => {
-        const accessToken = localStorage.getItem('accessToken');
-        const studentIds = selectedStudents.map((student) => student.studentId).join(',');
-    
-        try {
-          const response = await axios.delete(
-            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
-            {
-              headers: {
-                accept: '*/*',
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${accessToken}`, // Include access token
-              },
-            }
-          );
-    
-          if (response.status === 200 || response.status === 204) {
-            Swal.fire('Deleted!', 'The selected students have been deleted successfully.', 'success');
-            const remainingStudents = students.filter(
-              (student) => !selectedStudents.find((s) => s.studentId === student.studentId)
-            );
-            setStudents(remainingStudents);
-            setFilteredStudents(remainingStudents);
-            setSelectedStudents([]); // Clear selected students
-          } else {
-            Swal.fire('Failed!', 'Failed to delete the students. Please try again.', 'error');
-          }
-        } catch (error) {
-          console.error('Error deleting students:', error);
-          Swal.fire('Error!', 'An error occurred while deleting the students.', 'error');
-        }
-      };
 const fetchStudents = async () => {
       const accessToken = getAccessToken();
       const teacherId = localStorage.getItem('teacherAccountId');
