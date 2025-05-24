@@ -76,7 +76,7 @@ function App() {
             {/* Public Routes 
             <Route path="/" element={<RoleSelection />} />
             */}
-            
+             <Route path="/" element={<RoleSelection />} />
             <Route path="/" element={
                 isAuthenticated() ? (
                   <Dashboard>
@@ -156,7 +156,7 @@ function App() {
                     <TeacherDashboard />
                   </Dashboard>
                 ) : (
-                  <Navigate to="/" />
+                  <Navigate to="/teacher-login" />
                 )
               }
             />
@@ -182,7 +182,7 @@ function App() {
                     <TeacherDetails />
                   </Dashboard>
                 ) : (
-                  <Navigate to="/teacher-login" />
+                  <Navigate to="/login" />
                 )
               }
             />
