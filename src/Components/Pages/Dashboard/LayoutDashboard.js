@@ -48,7 +48,7 @@ function Dashboard({ children }) {
 
   useEffect(() => {
     if (!role) {
-      navigate("/");
+      navigate("/login");
     }
   }, [role, navigate]);
 
@@ -61,8 +61,9 @@ function Dashboard({ children }) {
     setSelectedMenu(menuKey);
 
     if (menuKey === "logout") {
+      console.log('i am here');
       localStorage.clear();
-      navigate("/teacher-login");
+      navigate("/login");
       return;
     }
 
