@@ -43,7 +43,14 @@ function TeacherDetails() {
     gradeLevel: '',
   });
   const [validationErrors, setValidationErrors] = useState({});
-
+  const customStyles = {
+    headCells: {
+      style: {
+        fontWeight: 'bold',
+        fontSize: '16px',
+      },
+    },
+  };
   // Function to fetch teacher details
   const fetchTeacherDetails = async () => {
     const accessToken = localStorage.getItem('accessToken');
@@ -435,6 +442,7 @@ function TeacherDetails() {
           highlightOnHover
           striped
           responsive
+          customStyles={customStyles}
           // selectableRows 
           onSelectedRowsChange={handleRowSelected}
         />
