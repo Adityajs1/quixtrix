@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  FormControl, InputLabel, Select, MenuItem,
   Box
 } from '@mui/material';
 import { Grid } from '@mui/material';
@@ -24,7 +25,31 @@ function TeacherStudentTable() {
   const [formData, setFormData] = useState({});
 
   const teacherId = localStorage.getItem('teacherAccountId');
+const usStates = [
+    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
+    "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+    "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+    "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+    "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+  ];
+  const handleChange = (e) => {
+  const { name, value } = e.target;
 
+  if (['streetName', 'city', 'state', 'zipCode'].includes(name)) {
+    setFormData((prevData) => ({
+      ...prevData,
+      address: {
+        ...prevData.address,
+        [name]: value,
+      },
+    }));
+  } else {
+    setFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
+    }));
+  }
+};
 const fetchStudents = async () => {
       const accessToken = getAccessToken();
       const teacherId = localStorage.getItem('teacherAccountId');
@@ -68,10 +93,16 @@ const fetchStudents = async () => {
 
   const handleEditClick = (student) => {
     setSelectedStudent(student);
-    setFormData({ ...student });
+    setFormData({ ...student,
+    address: {
+      streetName: student.address?.streetName || '',
+      city: student.address?.city || '',
+      state: student.address?.state || '',
+      zipCode: student.address?.zipCode || '',
+    }, });
     setEditModalOpen(true);
   };
-
+  
   const handleEditSubmit = async () => {
     const accessToken = getAccessToken();
 
@@ -236,6 +267,46 @@ const fetchStudents = async () => {
         </Grid>
       </Grid>
     </Box>
+    {/* Street, City, State, and Zip Code */}
+         <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+  <TextField
+    label="Street"
+    name="streetName"
+    value={formData.address?.streetName || ''}
+    onChange={handleChange}
+    fullWidth
+  />
+  <TextField
+    label="City"
+    name="city"
+    value={formData.address?.city || ''}
+    onChange={handleChange}
+    fullWidth
+  />
+  <FormControl fullWidth>
+    <InputLabel id="state-label">State</InputLabel>
+    <Select
+      labelId="state-label"
+      id="state"
+      name="state"
+      value={formData.address?.state || ''}
+      onChange={handleChange}
+      label="State"
+    >
+      <MenuItem value="">Select State</MenuItem>
+      {usStates.map((state) => (
+        <MenuItem key={state} value={state}>{state}</MenuItem>
+      ))}
+    </Select>
+  </FormControl>
+  <TextField
+    label="Zip Code"
+    name="zipCode"
+    value={formData.address?.zipCode || ''}
+    onChange={handleChange}
+    fullWidth
+  />
+</Box>
   </DialogContent>
 
   {/* Row 4: Buttons centered */}
