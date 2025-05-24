@@ -49,7 +49,7 @@ const RedirectToRoleDashboard = () => {
   } else if (role === "STUDENT") {
     return <Navigate to="/student-dashboard" />;
   } else {
-    return <Navigate to="/" />;
+    return <Navigate to="/login" />;
   }
 };
 
@@ -76,7 +76,7 @@ function App() {
             {/* Public Routes 
             <Route path="/" element={<RoleSelection />} />
             */}
-             <Route path="/" element={<RoleSelection />} />
+            <Route path="/" element={<RoleSelection />} />
             <Route path="/" element={
                 isAuthenticated() ? (
                   <Dashboard>
@@ -98,7 +98,7 @@ function App() {
             <Route path="/student-login" element={
                 isAuthenticated() ? (
                   <Dashboard>
-                    <AdminDashboard />
+                   <StudentDashboard />
                   </Dashboard>
                 ) : (
                   <StudentLogin />
@@ -107,7 +107,7 @@ function App() {
             <Route path="/teacher-login" element={
               isAuthenticated() ? (
                   <Dashboard>
-                    <AdminDashboard />
+                    <TeacherDashboard />
                   </Dashboard>
                 ) : (
                   <TeacherLogin />
