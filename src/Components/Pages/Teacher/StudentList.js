@@ -17,6 +17,9 @@ import { getAccessToken } from '../../../API/Auth';
 import IconButton from '@mui/material/IconButton';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import axios from 'axios'; 
+import Swal from 'sweetalert2';
+
 
 function TeacherStudentTable() {
   const [students, setStudents] = useState([]);
@@ -26,7 +29,8 @@ function TeacherStudentTable() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [formData, setFormData] = useState({});
-
+const [selectedStudents, setSelectedStudents] = useState([]);
+const [filteredStudents, setFilteredStudents] = useState([]);
   const teacherId = localStorage.getItem('teacherAccountId');
 const usStates = [
     "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
@@ -185,7 +189,43 @@ const fetchStudents = async () => {
       },
     },
   };
-
+ const handleRowSelected = (state) => {
+        setSelectedStudents(state.selectedRows); // Only keep selected rows
+      };
+    
+      // Handle delete of selected students
+      const handleDeleteSelected = async () => {
+        const accessToken = localStorage.getItem('accessToken');
+        const studentIds = selectedStudents.map((student) => student.studentId).join(',');
+    
+        try {
+          const response = await axios.delete(
+            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
+            {
+              headers: {
+                accept: '*/*',
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${accessToken}`, // Include access token
+              },
+            }
+          );
+    
+          if (response.status === 200 || response.status === 204) {
+            Swal.fire('Deleted!', 'The selected students have been deleted successfully.', 'success');
+            const remainingStudents = students.filter(
+              (student) => !selectedStudents.find((s) => s.studentId === student.studentId)
+            );
+            setStudents(remainingStudents);
+            setFilteredStudents(remainingStudents);
+            setSelectedStudents([]); // Clear selected students
+          } else {
+            Swal.fire('Failed!', 'Failed to delete the students. Please try again.', 'error');
+          }
+        } catch (error) {
+          console.error('Error deleting students:', error);
+          Swal.fire('Error!', 'An error occurred while deleting the students.', 'error');
+        }
+      };
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       <Typography variant="h5" gutterBottom>
@@ -212,6 +252,7 @@ const fetchStudents = async () => {
           noHeader
           selectableRows
           customStyles={customStyles}
+           onSelectedRowsChange={handleRowSelected}
         />
       )}
 
