@@ -277,6 +277,7 @@ function AdminDashboard({ selectedMenu }) {
             color: "#007bff",
             textDecoration: "underline",
             cursor: "pointer",
+            fontWeight : "bold",
             padding: "0",
           }}
           onClick={() => handleNameClick(row)}
