@@ -43,7 +43,14 @@ function AdminDashboard({ selectedMenu }) {
    const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
-
+const customStyles = {
+  headCells: {
+    style: {
+      fontWeight: 'bold',
+      fontSize: '16px', // optional: increase font size for visibility
+    },
+  },
+};
   // Fetch Teachers
   const fetchTeachers = async () => {
     const accessToken = localStorage.getItem("accessToken");
@@ -410,6 +417,7 @@ function AdminDashboard({ selectedMenu }) {
             highlightOnHover
             striped
             responsive
+            customStyles={customStyles}
             persistTableHead
             subHeader
             subHeaderComponent={
