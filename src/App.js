@@ -86,11 +86,51 @@ function App() {
                   <Navigate to="/login" />
                 )
               } />
-            <Route path="/login" element={<Login />} />
-            <Route path="/student-login" element={<StudentLogin />} />
-            <Route path="/teacher-login" element={<TeacherLogin />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/login" element={
+                isAuthenticated() ? (
+                  <Dashboard>
+                    <AdminDashboard />
+                  </Dashboard>
+                ) : (
+                  <Login />
+                )
+              } />
+            <Route path="/student-login" element={
+                isAuthenticated() ? (
+                  <Dashboard>
+                    <AdminDashboard />
+                  </Dashboard>
+                ) : (
+                  <StudentLogin />
+                )
+              } />
+            <Route path="/teacher-login" element={
+              isAuthenticated() ? (
+                  <Dashboard>
+                    <AdminDashboard />
+                  </Dashboard>
+                ) : (
+                  <TeacherLogin />
+                )
+              } />
+            <Route path="/signup" element={
+              isAuthenticated() ? (
+                  <Dashboard>
+                    <AdminDashboard />
+                  </Dashboard>
+                ) : (
+                  <Signup />
+                )
+              } />
+            <Route path="/forgot-password" element={
+              isAuthenticated() ? (
+                  <Dashboard>
+                    <AdminDashboard />
+                  </Dashboard>
+                ) : (
+                  <ForgotPassword />
+                )
+              } />
 
             {/* Redirect based on role after login */}
             <Route path="/redirect" element={<RedirectToRoleDashboard />} />
