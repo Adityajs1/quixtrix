@@ -25,7 +25,7 @@ import {
   ChevronLeft,
   Menu as MenuIcon,
 } from "@mui/icons-material";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import { getAccessToken, getUserRole } from "../../../API/Auth";
 import CreateStudentForm from "../Teacher/CreateStudent";
 import StudentTableList from "../Teacher/StudentList";
@@ -61,9 +61,21 @@ function Dashboard({ children }) {
     setSelectedMenu(menuKey);
 
     if (menuKey === "logout") {
-      console.log('i am here');
-      localStorage.clear();
-      navigate("/login");
+      if (role === "ADMIN") {
+        console.log('i am here');
+        localStorage.clear();
+        navigate("/login");
+        window.location.reload();
+        //return <Navigate to="/login" />;
+      } 
+      else {
+        console.log('i am there');
+        localStorage.clear();
+        navigate("/");
+        window.location.reload();
+        //return <Navigate to="/" />;
+      }
+      
       return;
     }
 
