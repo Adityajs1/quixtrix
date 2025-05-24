@@ -266,67 +266,80 @@ function AdminDashboard({ selectedMenu }) {
     }
   };
 
-  const teacherColumns = [
-    {
-      name: "Teacher Name",
-      selector: (row) => (
-        <button
-          style={{
-            background: "none",
-            border: "none",
-            color: "#007bff",
-            textDecoration: "underline",
-            cursor: "pointer",
-            fontWeight : "bold",
-            padding: "0",
-          }}
-          onClick={() => handleNameClick(row)}
-        >
-          {`${row.firstName} ${row.lastName}`}
-        </button>
-      ),
-      sortable: true,
-    },
-    {
-      name: "Email",
-      selector: (row) => row.emailAddress || "Email not provided",
-      sortable: true,
-    },
-    {
-      name: "Phone Number",
-      selector: (row) => row.phoneNumber || "Phone not provided",
-      sortable: true,
-    },
-    {
-      name: "Account Status",
-      selector: (row) => row.accountStatus,
-      sortable: true,
-    },
-    {
-      name: "Teacher ID",
-      selector: (row) => row.accountId,
-      sortable: true,
-    },
-    // {
-    //   name: "Action",
-    //   selector: (row) => (
-    //     <Box display="flex" gap={2}>
-    //     <IconButton
-    //       color="error"
-    //       onClick={() => handleOpenDeleteModal(row.teacherId)}
-    //     >
-    //       <DeleteIcon />
-    //     </IconButton>
-    //     <IconButton
-    //       color="primary"
-    //       onClick={() => handleOpenUpdateModal(row)}
-    //     >
-    //       <EditIcon />
-    //     </IconButton>
-    //   </Box>
-    //   ),
-    // },
-  ];
+const teacherColumns = [
+  {
+    name: "Teacher Name",
+    selector: (row) => (
+      <button
+        style={{
+          background: "none",
+          border: "none",
+          color: "#007bff",
+          textDecoration: "underline",
+          cursor: "pointer",
+          fontWeight: "bold",
+          padding: "0",
+        }}
+        onClick={() => handleNameClick(row)}
+      >
+        {`${row.firstName} ${row.lastName}`}
+      </button>
+    ),
+    sortable: true,
+  },
+  {
+    name: "Email",
+    selector: (row) => (
+      <span style={{ fontWeight: "bold" }}>
+        {row.emailAddress || "Email not provided"}
+      </span>
+    ),
+    sortable: true,
+  },
+  {
+    name: "Phone Number",
+    selector: (row) => (
+      <span style={{ fontWeight: "bold" }}>
+        {row.phoneNumber || "Phone not provided"}
+      </span>
+    ),
+    sortable: true,
+  },
+  {
+    name: "Account Status",
+    selector: (row) => (
+      <span style={{ fontWeight: "bold" }}>{row.accountStatus}</span>
+    ),
+    sortable: true,
+  },
+  {
+    name: "Teacher ID",
+    selector: (row) => (
+      <span style={{ fontWeight: "bold" }}>{row.accountId}</span>
+    ),
+    sortable: true,
+  },
+  // Uncomment and style actions if needed
+  // {
+  //   name: "Action",
+  //   selector: (row) => (
+  //     <Box display="flex" gap={2}>
+  //       <IconButton
+  //         color="error"
+  //         onClick={() => handleOpenDeleteModal(row.teacherId)}
+  //       >
+  //         <DeleteIcon />
+  //       </IconButton>
+  //       <IconButton
+  //         color="primary"
+  //         onClick={() => handleOpenUpdateModal(row)}
+  //       >
+  //         <EditIcon />
+  //       </IconButton>
+  //     </Box>
+  //   ),
+  // },
+];
 
   const handleOpenModal = () => {
     setNewTeacherData({
