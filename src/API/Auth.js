@@ -71,7 +71,7 @@ export const logout = (redirectToLogin = true) => {
   localStorage.removeItem('username');
 
   if (redirectToLogin) {
-    window.location.href = '/';
+    window.location.href = '/teacher-login';
   }
 };
 
@@ -82,7 +82,7 @@ export const adminlogout = (redirectToLogin = true) => {
   localStorage.removeItem('username');
 
   if (redirectToLogin) {
-    window.location.href = '/login';
+    window.location.href = '/teacher-login';
   }
 };
 
