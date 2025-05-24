@@ -59,25 +59,28 @@ function Dashboard({ children }) {
 
   const handleMenuItemClick = async (menuKey) => {
     setSelectedMenu(menuKey);
+if (menuKey === "logout") {
+  const confirmLogout = window.confirm("Are you sure you want to logout?");
+  
+  if (!confirmLogout) {
+    // User clicked "Cancel", do nothing
+    return;
+  }
 
-    if (menuKey === "logout") {
-      if (role === "ADMIN") {
-        console.log('i am here');
-        localStorage.clear();
-        navigate("/login");
-        window.location.reload();
-        //return <Navigate to="/login" />;
-      } 
-      else {
-        console.log('i am there');
-        localStorage.clear();
-        navigate("/");
-        window.location.reload();
-        //return <Navigate to="/" />;
-      }
-      
-      return;
-    }
+  if (role === "ADMIN") {
+    console.log('i am here');
+    localStorage.clear();
+    navigate("/login");
+    window.location.reload();
+  } else {
+    console.log('i am there');
+    localStorage.clear();
+    navigate("/");
+    window.location.reload();
+  }
+
+  return;
+}
 
     if (menuKey === "profile") {
       const accessToken = getAccessToken();
