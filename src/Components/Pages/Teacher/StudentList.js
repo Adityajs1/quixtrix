@@ -241,7 +241,7 @@ const handleDeleteSelected = async () => {
             <EditIcon />
           </IconButton>
           {/* Optional: Replace below with delete confirmation dialog */}
-          <IconButton color="error"  onClick={() => handleDeleteStudent(row)}>
+          <IconButton color="error"  onClick={() => handleDeleteStudent(row.studentId)}>
             <DeleteIcon />
           </IconButton>
         </Box>
