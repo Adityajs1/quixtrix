@@ -123,6 +123,44 @@ function TeacherStudentTable() {
   const handleRowSelected = (state) => {
     setSelectedStudents(state.selectedRows);
   };
+const handleDeleteStudent = async (studentId) => {
+  const result = await Swal.fire({
+    title: 'Are you sure?',
+    text: 'Do you really want to delete this student?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Yes, delete',
+  });
+
+  if (!result.isConfirmed) return;
+
+  const accessToken = getAccessToken();
+
+  try {
+    const response = await axios.delete(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentId}`,
+      {
+        headers: {
+          accept: '*/*',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    if (response.status === 200 || response.status === 204) {
+      Swal.fire('Deleted!', 'Student has been deleted.', 'success');
+      await fetchStudents(); // Refresh the list
+    } else {
+      Swal.fire('Failed!', 'Failed to delete student.', 'error');
+    }
+  } catch (error) {
+    console.error('Error deleting student:', error);
+    Swal.fire('Error!', 'An error occurred while deleting the student.', 'error');
+  }
+};
 
 const handleDeleteSelected = async () => {
   if (selectedStudents.length === 0) return;
@@ -203,7 +241,7 @@ const handleDeleteSelected = async () => {
             <EditIcon />
           </IconButton>
           {/* Optional: Replace below with delete confirmation dialog */}
-          <IconButton color="error" onClick={() => handleDeleteSelected(row)}>
+          <IconButton color="error"  onClick={() => handleDeleteStudent(row)}>
             <DeleteIcon />
           </IconButton>
         </Box>
