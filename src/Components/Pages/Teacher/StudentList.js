@@ -30,7 +30,6 @@ function TeacherStudentTable() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [formData, setFormData] = useState({});
 const [selectedStudents, setSelectedStudents] = useState([]);
-const [filteredStudents, setFilteredStudents] = useState([]);
   const teacherId = localStorage.getItem('teacherAccountId');
 const usStates = [
     "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
