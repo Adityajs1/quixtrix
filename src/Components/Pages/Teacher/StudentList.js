@@ -124,33 +124,49 @@ function TeacherStudentTable() {
     setSelectedStudents(state.selectedRows);
   };
 
-  const handleDeleteSelected = async () => {
-    const accessToken = getAccessToken();
-    const studentIds = selectedStudents.map((student) => student.studentId).join(',');
-    try {
-      const response = await axios.delete(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
-        {
-          headers: {
-            accept: '*/*',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
+const handleDeleteSelected = async () => {
+  if (selectedStudents.length === 0) return;
 
-      if (response.status === 200 || response.status === 204) {
-        Swal.fire('Deleted!', 'Selected students have been deleted.', 'success');
-        await fetchStudents(); // Refresh list
-        setSelectedStudents([]);
-      } else {
-        Swal.fire('Failed!', 'Failed to delete students.', 'error');
+  const result = await Swal.fire({
+    title: 'Are you sure?',
+    text: `Do you really want to delete ${selectedStudents.length} student(s)?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Yes, delete them!',
+  });
+
+  if (!result.isConfirmed) return;
+
+  const accessToken = getAccessToken();
+  const studentIds = selectedStudents.map((student) => student.studentId).join(',');
+
+  try {
+    const response = await axios.delete(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
+      {
+        headers: {
+          accept: '*/*',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
       }
-    } catch (error) {
-      console.error('Error deleting students:', error);
-      Swal.fire('Error!', 'An error occurred while deleting students.', 'error');
+    );
+
+    if (response.status === 200 || response.status === 204) {
+      Swal.fire('Deleted!', 'Selected students have been deleted.', 'success');
+      await fetchStudents(); // Refresh the list
+      setSelectedStudents([]); // Clear selection
+    } else {
+      Swal.fire('Failed!', 'Failed to delete students.', 'error');
     }
-  };
+  } catch (error) {
+    console.error('Error deleting students:', error);
+    Swal.fire('Error!', 'An error occurred while deleting students.', 'error');
+  }
+};
+
 
   const filteredStudents = students.filter((student) =>
     `${student.firstName} ${student.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -217,15 +233,17 @@ function TeacherStudentTable() {
         sx={{ mb: 2 }}
       />
 
-      <Button
-        variant="contained"
-        color="error"
-        onClick={handleDeleteSelected}
-        sx={{ mb: 2 }}
-        disabled={selectedStudents.length === 0}
-      >
-        Delete Selected
-      </Button>
+ {selectedStudents.length > 0 && (
+  <Button
+    variant="contained"
+    color="error"
+    onClick={handleDeleteSelected}
+    style={{ marginBottom: '1rem' }}
+  >
+    Delete Selected
+  </Button>
+)}
+
 
       {loading ? (
         <Typography>Loading students...</Typography>
