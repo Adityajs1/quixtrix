@@ -435,7 +435,7 @@ function TeacherDetails() {
           highlightOnHover
           striped
           responsive
-          // selectableRows
+          // selectableRows 
           onSelectedRowsChange={handleRowSelected}
         />
       </Paper>
