@@ -25,7 +25,8 @@ import ForgotPassword from "./Components/Pages/ForgotPassword";
 
 // Authentication check function
 const isAuthenticated = () => {
-  const token = localStorage.getItem("accessToken");
+  const token = localStorage.getItem("accessToken") ||
+  sessionStorage.getItem("accessToken");
   console.log("Token:", token); // Debug: check if the token exists
   return token;
 };

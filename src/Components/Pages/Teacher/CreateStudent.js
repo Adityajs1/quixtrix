@@ -31,7 +31,8 @@ function CreateStudentForm() {
   };
 
   const handleSubmit = async (e) => {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("accessToken") ||
+  sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
       return;

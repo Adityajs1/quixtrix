@@ -108,7 +108,8 @@ if (menuKey === "logout") {
     }
 
     try {
-      const accessToken = localStorage.getItem("accessToken");
+      const accessToken = localStorage.getItem("accessToken") ||
+  sessionStorage.getItem("accessToken");
       if (!accessToken) {
         console.error("Access token not found.");
         return;

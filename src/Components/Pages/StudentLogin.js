@@ -80,13 +80,16 @@ function StudentLogin() {
         return;
       }
 
-      localStorage.setItem("accessToken", data.accessToken);
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", email);
+        localStorage.setItem("rememberMe", "true");
+        localStorage.setItem("accessToken", data.accessToken);
       } else {
         localStorage.removeItem("rememberedEmail");
+        localStorage.removeItem("rememberedPassword");
+        localStorage.removeItem("rememberMe");
+        sessionStorage.setItem("accessToken", data.accessToken);
       }
-
       const authRes = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`,
         {

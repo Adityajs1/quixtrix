@@ -53,7 +53,8 @@ const customStyles = {
 };
   // Fetch Teachers
   const fetchTeachers = async () => {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("accessToken") ||
+  sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
       return;
@@ -87,7 +88,8 @@ const customStyles = {
 
   // Fetch Students
   const fetchStudents = async () => {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("accessToken") ||
+  sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
       return;
@@ -230,7 +232,8 @@ const customStyles = {
   };
 
   const handleUpdateTeacher = async () => {
-    const accessToken = localStorage.getItem('accessToken');
+    const accessToken = localStorage.getItem('accessToken') ||
+  sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
       setLoading(false);

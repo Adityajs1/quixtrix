@@ -25,13 +25,15 @@ function Login() {
   const location = useLocation();
 
   useEffect(() => {
-    const rememberedEmail = localStorage.getItem("rememberedEmail");
-    const rememberedPassword = localStorage.getItem("rememberedPassword");
     const remembered = localStorage.getItem("rememberMe") === "true";
+    if (remembered) {
+      const rememberedEmail = localStorage.getItem("rememberedEmail");
+      const rememberedPassword = localStorage.getItem("rememberedPassword");
 
-    if (rememberedEmail) setEmail(rememberedEmail);
-    if (rememberedPassword) setPassword(rememberedPassword);
-    setRememberMe(remembered);
+      if (rememberedEmail) setEmail(rememberedEmail);
+      if (rememberedPassword) setPassword(rememberedPassword);
+      setRememberMe(remembered);
+    }
   }, []);
 
   const handleLogin = async () => {
@@ -82,16 +84,17 @@ function Login() {
         return;
       }
 
-      localStorage.setItem("accessToken", data.accessToken);
+      //localStorage.setItem("accessToken", data.accessToken);
+      //sessionStorage.setItem("accessToken", data.accessToken);
 
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", email);
-        localStorage.setItem("rememberedPassword", password);
         localStorage.setItem("rememberMe", "true");
+        localStorage.setItem("accessToken", data.accessToken);
       } else {
         localStorage.removeItem("rememberedEmail");
-        localStorage.removeItem("rememberedPassword");
         localStorage.removeItem("rememberMe");
+        sessionStorage.setItem("accessToken", data.accessToken);
       }
 
       const authRes = await fetch(

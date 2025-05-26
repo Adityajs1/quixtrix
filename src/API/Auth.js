@@ -45,7 +45,8 @@ export const getUsername = () => {
 
 // Function to get the access token
 export const getAccessToken = () => {
-  const accessToken = localStorage.getItem('accessToken');
+  const accessToken = localStorage.getItem('accessToken') ||
+  sessionStorage.getItem("accessToken");
   console.log("accessToken", accessToken);
   return accessToken;
 };
@@ -69,7 +70,10 @@ export const logout = (redirectToLogin = true) => {
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userRole');
   localStorage.removeItem('username');
-
+  localStorage.removeItem("rememberedEmail");
+  localStorage.removeItem("rememberedPassword");
+  localStorage.removeItem("rememberMe");
+  sessionStorage.removeItem("accessToken");
   if (redirectToLogin) {
     window.location.href = '/teacher-login';
   }
@@ -98,6 +102,8 @@ export const refreshAccessToken = async () => {
 
     const { accessToken } = response.data;
     localStorage.setItem('accessToken', accessToken);
+    sessionStorage.getItem('accessToken', accessToken);
+    
     return accessToken;
   } catch (error) {
     console.error('Token Refresh Error:', error.response?.data || error.message);

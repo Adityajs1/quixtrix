@@ -53,7 +53,8 @@ function TeacherDetails() {
   };
   // Function to fetch teacher details
   const fetchTeacherDetails = async () => {
-    const accessToken = localStorage.getItem('accessToken');
+    const accessToken = localStorage.getItem('accessToken') ||
+  sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
       setLoading(false);
@@ -87,7 +88,8 @@ function TeacherDetails() {
 
   // Function to fetch students list for the teacher
   const fetchStudents = async () => {
-    const accessToken = localStorage.getItem('accessToken');
+    const accessToken = localStorage.getItem('accessToken') ||
+  sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
       setLoading(false);
@@ -131,7 +133,8 @@ function TeacherDetails() {
   }, [teacherId]);
 
   const handleCreateStudent = async () => {
-    const accessToken = localStorage.getItem('accessToken');
+    const accessToken = localStorage.getItem('accessToken') ||
+  sessionStorage.getItem("accessToken");
 
     // Validate input fields
     const errors = {};
@@ -229,7 +232,8 @@ function TeacherDetails() {
     
       // Handle delete of selected students
       const handleDeleteSelected = async () => {
-        const accessToken = localStorage.getItem('accessToken');
+        const accessToken = localStorage.getItem('accessToken') ||
+  sessionStorage.getItem("accessToken");
         const studentIds = selectedStudents.map((student) => student.studentId).join(',');
     
         try {
@@ -278,7 +282,8 @@ function TeacherDetails() {
 
   // Handle save after editing
   const handleEditSave = async () => {
-    const accessToken = localStorage.getItem('accessToken');
+    const accessToken = localStorage.getItem('accessToken') ||
+  sessionStorage.getItem("accessToken");
 
     try {
       const response = await axios.put(
