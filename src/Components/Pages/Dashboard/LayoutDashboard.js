@@ -16,6 +16,7 @@ import {
   Class as ClassIcon,
   MenuBook as SubjectsIcon,
   People as TeachersIcon,
+  Note as ExamsIcon,
   Group as StudentsIcon,
   Notifications as NoticesIcon,
   ReportProblem as ComplainsIcon,
@@ -197,6 +198,7 @@ if (menuKey === "logout") {
 
   const adminItems = [
     { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
+    { text: "Exams", icon: <ExamsIcon />, key: "exams" },
   ];
 
   const teacherItems = [
@@ -285,6 +287,10 @@ if (menuKey === "logout") {
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
 
+        {role === "ADMIN" && selectedMenu === "exams" && (
+          <AdminDashboard selectedMenu={selectedMenu} />
+        )}
+
         {role === "ADMIN" && selectedMenu === "students" && (
           <Paper elevation={3} sx={{ p: 4 }}>
             <Typography variant="h5" gutterBottom>
@@ -308,6 +314,7 @@ if (menuKey === "logout") {
           selectedMenu !== "students" &&
           selectedMenu !== "createStudent" &&
           selectedMenu !== "profile" &&
+          selectedMenu !== "exams" &&
           children}
       </Box>
     </Box>

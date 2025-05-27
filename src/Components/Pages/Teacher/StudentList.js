@@ -305,121 +305,87 @@ const handleDeleteSelected = async () => {
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>Edit Student</DialogTitle>
         <DialogContent>
-          <Box
-    component="form"
-    sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center', // horizontal center
-      justifyContent: 'center', // vertical if needed
-      padding: 2,
-    }}
-  >
-          <Grid container spacing={2}>
-  <Grid item xs={6}>
-    <TextField
-      label="First Name"
-      name="firstName"
-      value={formData.firstName || ''}
-      onChange={handleChange}
-      fullWidth
-    />
-  </Grid>
-  <Grid item xs={6}>
-    <TextField
-      label="Last Name"
-      name="lastName"
-      value={formData.lastName || ''}
-      onChange={handleChange}
-      fullWidth
-    />
-  </Grid>
-  <Grid item xs={6}>
-    <TextField
-      label="Email"
-      value={formData.emailAddress || ''}
-      fullWidth
-      disabled
-    />
-  </Grid>
-  <Grid item xs={6}>
-    <TextField
-      label="Phone Number"
-      name="phoneNumber"
-      value={formData.phoneNumber || ''}
-      onChange={handleChange}
-      fullWidth
-    />
-  </Grid>
-  <Grid item xs={6}>
-    <TextField
-      label="Gender"
-      value={formData.gender || ''}
-      fullWidth
-      disabled
-    />
-  </Grid>
-  <Grid item xs={6}>
-    <TextField
-      label="Grade Level"
-      name="gradeLevel"
-      value={formData.gradeLevel || ''}
-      onChange={handleChange}
-      fullWidth
-    />
-  </Grid>
-  <Grid item xs={6}>
-    <TextField
-      label="Street"
-      name="streetName"
-      value={formData.address?.streetName || ''}
-      onChange={handleChange}
-      fullWidth
-    />
-  </Grid>
-  <Grid item xs={6}>
-    <TextField
-      label="City"
-      name="city"
-      value={formData.address?.city || ''}
-      onChange={handleChange}
-      fullWidth
-    />
-  </Grid>
-  
-  <Grid item xs={6}>
-  <FormControl fullWidth sx={{ width: '226px' }}>
-    <InputLabel id="state-label">State</InputLabel>
-    <Select
-      fullWidth
-      labelId="state-label"
-      name="state"
-      value={formData.address?.state || ''}
-      onChange={handleChange}
-      label="State"
-    >
-      <MenuItem value="" disabled>Select State</MenuItem>
-      {usStates.map((state) => (
-        <MenuItem key={state} value={state}>
-          {state}
-        </MenuItem>
-      ))}
-    </Select>
-  </FormControl>
-</Grid>
-
-  <Grid item xs={6}>
-    <TextField
-      label="Zip Code"
-      name="zipCode"
-      value={formData.address?.zipCode || ''}
-      onChange={handleChange}
-      fullWidth
-    />
-  </Grid>
-  </Grid>
-</Box>
-        </DialogContent>
+                  <Box sx={{ mt: 2 }}>
+                    <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+                        <TextField
+                          label="First Name"
+                          value={formData.firstName || ''}
+                          onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                          fullWidth
+                        />
+                      
+                        <TextField
+                          label="Last Name"
+                          value={formData.lastName || ''}
+                          onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                          fullWidth
+                        />
+                        </Box>
+                      <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+                        <TextField label="Email" value={formData.emailAddress || ''} fullWidth disabled />
+                      
+                      
+                        <TextField
+                          label="Phone Number"
+                          value={formData.phoneNumber || ''}
+                          onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                          fullWidth
+                        />
+                      </Box>
+                      <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+                        <TextField label="Gender" value={formData.gender || ''} fullWidth disabled />
+                      
+                        <TextField
+                          label="Grade Level"
+                          value={formData.gradeLevel || ''}
+                          onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
+                          fullWidth
+                        />
+                      </Box>
+                    
+        
+                    <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+                      <TextField
+                        label="Street"
+                        name="streetName"
+                        value={formData.address?.streetName || ''}
+                        onChange={handleChange}
+                        fullWidth
+                      />
+                      <TextField
+                        label="City"
+                        name="city"
+                        value={formData.address?.city || ''}
+                        onChange={handleChange}
+                        fullWidth
+                      />
+                    </Box>
+                    <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+                      <FormControl fullWidth>
+                        <InputLabel id="state-label">State</InputLabel>
+                        <Select
+                          labelId="state-label"
+                          name="state"
+                          value={formData.address?.state || ''}
+                          onChange={handleChange}
+                          label="State"
+                        >
+                          <MenuItem value="">Select State</MenuItem>
+                          {usStates.map((state) => (
+                            <MenuItem key={state} value={state}>{state}</MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                      <TextField
+                        label="Zip Code"
+                        name="zipCode"
+                        value={formData.address?.zipCode || ''}
+                        onChange={handleChange}
+                        fullWidth
+                      />
+                    </Box>
+                  </Box>
+                </DialogContent>
         <DialogActions sx={{ justifyContent: 'center', pb: 2 }}>
           <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
           <Button onClick={handleEditSubmit} variant="contained">Save</Button>
