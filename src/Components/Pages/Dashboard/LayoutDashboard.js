@@ -71,11 +71,13 @@ if (menuKey === "logout") {
   if (role === "ADMIN") {
     console.log('i am here');
     localStorage.clear();
+    sessionStorage.clear();
     navigate("/login");
     window.location.reload();
   } else {
     console.log('i am there');
     localStorage.clear();
+    sessionStorage.clear();
     navigate("/");
     window.location.reload();
   }
