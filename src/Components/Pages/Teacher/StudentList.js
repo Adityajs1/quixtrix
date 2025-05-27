@@ -347,38 +347,50 @@ const handleDeleteSelected = async () => {
               </Grid>
             </Grid>
 
-            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-              <TextField
-                label="Street"
-                name="streetName"
-                value={formData.address?.streetName || ''}
-                onChange={handleChange}
-                fullWidth
-              />
-              <TextField
-                label="City"
-                name="city"
-                value={formData.address?.city || ''}
-                onChange={handleChange}
-                fullWidth
-              />
+            <Box sx={{ gap: 2, mt: 2 }}>
+              <Grid container spacing={2}>
+                <Grid item xs={6}>
+                  <TextField
+                    label="Street"
+                    name="streetName"
+                    value={formData.address?.streetName || ''}
+                    onChange={handleChange}
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={6}>
+                  <TextField
+                    label="City"
+                    name="city"
+                    value={formData.address?.city || ''}
+                    onChange={handleChange}
+                    fullWidth
+                  />
+                </Grid>
+              </Grid>
             </Box>
-            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-              <FormControl fullWidth>
-                <InputLabel id="state-label">State</InputLabel>
-                <Select
-                  labelId="state-label"
-                  name="state"
-                  value={formData.address?.state || ''}
-                  onChange={handleChange}
-                  label="State"
-                >
-                  <MenuItem value="">Select State</MenuItem>
-                  {usStates.map((state) => (
-                    <MenuItem key={state} value={state}>{state}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+            <Box sx={{ mt: 2 }}>
+              <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid item xs={6}>
+                  <FormControl fullWidth variant="outlined" size="small">
+                    <InputLabel id="state-label">State</InputLabel>
+                    <Select
+                      labelId="state-label"
+                      id="state"
+                      name="state"
+                      value={formData.address?.state || ''}
+                      onChange={handleChange}
+                      label="State"
+                      fullWidth
+                    >
+                      <MenuItem value="">Select State</MenuItem>
+                      {usStates.map((state) => (
+                        <MenuItem key={state} value={state}>{state}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+              </Grid>
+              <Grid item xs={6}>
               <TextField
                 label="Zip Code"
                 name="zipCode"
@@ -386,6 +398,8 @@ const handleDeleteSelected = async () => {
                 onChange={handleChange}
                 fullWidth
               />
+              </Grid>
+              </Grid>
             </Box>
           </Box>
         </DialogContent>
