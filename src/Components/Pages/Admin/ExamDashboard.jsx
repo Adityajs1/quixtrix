@@ -20,23 +20,27 @@ const ExamDashboard = () => {
   const fetchExams = async () => {
     setLoading(true);
     try {
-      const token = sessionStorage.getItem('accessToken'); // 🔐 sessionStorage used
+      const token = sessionStorage.getItem('accessToken');
 
       if (!token) {
         console.error('No token found in sessionStorage');
         return;
       }
 
+      // Build query params dynamically to avoid sending empty values
+      const params = {
+        pageNumber: 1,
+        pageSize: 50,
+      };
+
+      if (selectedState) params.state = selectedState;
+      if (selectedSubject) params.subject = selectedSubject;
+      if (selectedGrade) params.gradeLevelId = selectedGrade;
+
       const response = await axios.get(
         'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
         {
-          params: {
-            state: selectedState,
-            subject: selectedSubject,
-            gradeLevelId: selectedGrade,
-            pageNumber: 1,
-            pageSize: 50,
-          },
+          params,
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -52,12 +56,15 @@ const ExamDashboard = () => {
   };
 
   useEffect(() => {
-    fetchExams(); // Initial load (optional)
+    // Initial fetch only if filters are pre-filled (optional)
+    if (selectedState || selectedSubject || selectedGrade) {
+      fetchExams();
+    }
   }, []);
 
   useEffect(() => {
     if (selectedState || selectedSubject || selectedGrade) {
-      fetchExams(); // Trigger fetch when any filter changes
+      fetchExams();
     }
   }, [selectedState, selectedSubject, selectedGrade]);
 
@@ -122,8 +129,15 @@ const ExamDashboard = () => {
         </Box>
       ) : (
         <Box>
-          {/* You can map and render the exams list here */}
-          <Typography variant="body1">{exams.length} exams found.</Typography>
+          <Typography variant="body1" mb={2}>{exams.length} exams found.</Typography>
+          {exams.map((exam) => (
+            <Box key={exam.id} p={2} mb={2} border="1px solid #ddd" borderRadius={2}>
+              <Typography variant="h6">{exam.name || 'Unnamed Exam'}</Typography>
+              <Typography variant="body2">Subject: {exam.subject}</Typography>
+              <Typography variant="body2">State: {exam.state}</Typography>
+              <Typography variant="body2">Grade: {exam.gradeLevelId}</Typography>
+            </Box>
+          ))}
         </Box>
       )}
     </Box>
