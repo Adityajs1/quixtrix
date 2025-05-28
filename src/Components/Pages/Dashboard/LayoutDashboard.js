@@ -32,6 +32,8 @@ import CreateStudentForm from "../Teacher/CreateStudent";
 import StudentTableList from "../Teacher/StudentList";
 import AdminDashboard from "../Admin/AdminDashbaord";
 import Profile from "./Profile";
+import ExamDashboard from "../Admin/ExamDashboard";
+
 
 function Dashboard({ children }) {
   const navigate = useNavigate();
@@ -289,10 +291,9 @@ if (menuKey === "logout") {
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
 
-        {role === "ADMIN" && selectedMenu === "exams" && (
-          <AdminDashboard selectedMenu={selectedMenu} />
-        )}
-
+      {role === "ADMIN" && selectedMenu === "exams" && (
+  <ExamDashboard />
+)}
         {role === "ADMIN" && selectedMenu === "students" && (
           <Paper elevation={3} sx={{ p: 4 }}>
             <Typography variant="h5" gutterBottom>
