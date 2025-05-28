@@ -17,29 +17,35 @@ const ExamDashboard = () => {
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchExams = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
-        {
-          params: {
-            state,
-            subject,
-            gradeLevelId,
-            pageNumber: 1,
-            pageSize: 50,
-          },
-        }
-      );
-      setExams(response.data?.data || []);
-    } catch (error) {
-      console.error('Error fetching exams:', error);
-      setExams([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+const fetchExams = async () => {
+  setLoading(true);
+  try {
+    const token = localStorage.getItem('accessToken'); // or however you're storing it
+
+    const response = await axios.get(
+      'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
+      {
+        params: {
+          state,
+          subject,
+          gradeLevelId,
+          pageNumber: 1,
+          pageSize: 50,
+        },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    setExams(response.data?.data || []);
+  } catch (error) {
+    console.error('Error fetching exams:', error);
+    setExams([]);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     if (state || subject || gradeLevelId) {

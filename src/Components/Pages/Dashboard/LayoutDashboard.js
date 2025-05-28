@@ -32,7 +32,7 @@ import CreateStudentForm from "../Teacher/CreateStudent";
 import StudentTableList from "../Teacher/StudentList";
 import AdminDashboard from "../Admin/AdminDashbaord";
 import Profile from "./Profile";
-import ExamDashboard from "../Teacher/ExamDashboard";
+import ExamDashboard from "../Admin/ExamDashboard";
 
 
 function Dashboard({ children }) {
