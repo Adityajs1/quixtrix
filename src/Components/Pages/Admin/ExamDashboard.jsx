@@ -29,9 +29,9 @@ const ExamDashboard = () => {
         'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
         {
           params: {
-            state: '',
-            subject: '',
-            gradeLevelId: '',
+            state: 'Texas',
+            subject: 'Mathematics',
+            gradeLevelId: '3',
             pageNumber: 1,
             pageSize: 10
           },
