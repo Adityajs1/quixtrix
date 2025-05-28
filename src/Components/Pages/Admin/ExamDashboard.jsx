@@ -11,47 +11,49 @@ import SearchIcon from '@mui/icons-material/Search';
 import axios from 'axios';
 
 const ExamDashboard = () => {
-  const [state, setState] = useState('');
-  const [subject, setSubject] = useState('');
-  const [gradeLevelId, setGradeLevelId] = useState('');
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState('');
+  const [selectedGrade, setSelectedGrade] = useState('');
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
 
-const fetchExams = async () => {
-  setLoading(true);
-  try {
-    const token = localStorage.getItem('accessToken'); // ✅ Get the token
+  const fetchExams = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('accessToken');
 
-    if (!token) {
-      console.error('No token found in localStorage');
-      return;
-    }
-
-    const response = await axios.get(
-      'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
-      {
-        params: {
-          state: selectedState,
-          subject: selectedSubject,
-          gradeLevelId: selectedGrade,
-          pageNumber: 1,
-          pageSize: 50,
-        },
-        headers: {
-          Authorization: `Bearer ${token}`, // ✅ Add Authorization header
-        },
+      if (!token) {
+        console.error('No token found in localStorage');
+        return;
       }
-    );
 
-    setExams(response.data?.data || []);
-  } catch (error) {
-    console.error('Error fetching exams:', error);
-    setExams([]);
-  } finally {
-    setLoading(false);
-  }
-};
+      const response = await axios.get(
+        'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
+        {
+          params: {
+            state: selectedState,
+            subject: selectedSubject,
+            gradeLevelId: selectedGrade,
+            pageNumber: 1,
+            pageSize: 50,
+          },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
+      setExams(response.data?.data || []);
+    } catch (error) {
+      console.error('Error fetching exams:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchExams();
+  }, []);
 
   useEffect(() => {
     if (state || subject || gradeLevelId) {
