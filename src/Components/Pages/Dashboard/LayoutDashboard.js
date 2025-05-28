@@ -32,7 +32,7 @@ import CreateStudentForm from "../Teacher/CreateStudent";
 import StudentTableList from "../Teacher/StudentList";
 import AdminDashboard from "../Admin/AdminDashbaord";
 import Profile from "./Profile";
-import ExamDashboard from "../Admin/ExamDashboard";
+import ExamDashboard from "../Teacher/ExamDashboard";
 
 
 function Dashboard({ children }) {
@@ -202,12 +202,13 @@ if (menuKey === "logout") {
 
   const adminItems = [
     { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
-    { text: "Exams", icon: <ExamsIcon />, key: "exams" },
+    
   ];
 
   const teacherItems = [
     { text: "Create Student", icon: <StudentsIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
+    { text: "Exams", icon: <ExamsIcon />, key: "exams" },
   ];
 
   const roleItems = role === "ADMIN" ? adminItems : teacherItems;
@@ -291,7 +292,7 @@ if (menuKey === "logout") {
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
 
-      {role === "ADMIN" && selectedMenu === "exams" && (
+      {role === "TEACHER" && selectedMenu === "exams" && (
   <ExamDashboard />
 )}
         {role === "ADMIN" && selectedMenu === "students" && (
