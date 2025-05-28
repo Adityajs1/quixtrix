@@ -1,23 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  IconButton,
-  Tooltip,
-  CircularProgress,
   Button,
-  Paper
+  MenuItem,
+  Select,
+  Typography,
+  CircularProgress,
 } from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
+import SearchIcon from '@mui/icons-material/Search';
 import axios from 'axios';
 
 const ExamDashboard = () => {
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState('');
+  const [selectedGrade, setSelectedGrade] = useState('');
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -25,111 +21,125 @@ const ExamDashboard = () => {
     setLoading(true);
     try {
       const token = sessionStorage.getItem('accessToken');
+
+      if (!token) {
+        console.error('No token found in sessionStorage');
+        return;
+      }
+
+      // Build query params dynamically to avoid sending empty values
+      const params = {
+        pageNumber: 1,
+        pageSize: 50,
+      };
+
+      if (selectedState) params.state = selectedState;
+      if (selectedSubject) params.subject = selectedSubject;
+      if (selectedGrade) params.gradeLevelId = selectedGrade;
+
       const response = await axios.get(
         'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
         {
-          params: {
-            state: 'Texas',
-            subject: 'Mathematics',
-            gradeLevelId: '3',
-            pageNumber: 1,
-            pageSize: 10
-          },
+          params,
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
+
       setExams(response.data?.data || []);
     } catch (error) {
-      console.error('Failed to fetch exams:', error);
+      console.error('Error fetching exams:', error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchExams();
+    // Initial fetch only if filters are pre-filled (optional)
+    if (selectedState || selectedSubject || selectedGrade) {
+      fetchExams();
+    }
   }, []);
 
-  const handleEdit = (examId) => {
-    console.log('Edit Exam:', examId);
-    // TODO: Implement edit modal or navigate to edit page
-  };
-
-  const handleDelete = (examId) => {
-    console.log('Delete Exam:', examId);
-    // TODO: Implement delete logic
-  };
+  useEffect(() => {
+    if (selectedState || selectedSubject || selectedGrade) {
+      fetchExams();
+    }
+  }, [selectedState, selectedSubject, selectedGrade]);
 
   return (
     <Box p={4}>
-      <Typography variant="h5" mb={3} fontWeight="bold">
-        Exam Dashboard
-      </Typography>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
+        <Typography variant="h4" fontWeight="bold">Exam List</Typography>
+        <Button variant="contained" color="primary">Create Exam</Button>
+      </Box>
+
+      <Box display="flex" gap={2} mb={4}>
+        <Select
+          value={selectedState}
+          onChange={(e) => setSelectedState(e.target.value)}
+          displayEmpty
+          fullWidth
+        >
+          <MenuItem value="">State</MenuItem>
+          <MenuItem value="Texas">Texas</MenuItem>
+          <MenuItem value="California">California</MenuItem>
+          <MenuItem value="haryana">Haryana</MenuItem>
+        </Select>
+
+        <Select
+          value={selectedSubject}
+          onChange={(e) => setSelectedSubject(e.target.value)}
+          displayEmpty
+          fullWidth
+        >
+          <MenuItem value="">Subject</MenuItem>
+          <MenuItem value="Mathematics">Math</MenuItem>
+          <MenuItem value="Science">Science</MenuItem>
+          <MenuItem value="English">English</MenuItem>
+        </Select>
+
+        <Select
+          value={selectedGrade}
+          onChange={(e) => setSelectedGrade(e.target.value)}
+          displayEmpty
+          fullWidth
+        >
+          <MenuItem value="">Grade</MenuItem>
+          <MenuItem value={1}>Grade 1</MenuItem>
+          <MenuItem value={2}>Grade 2</MenuItem>
+          <MenuItem value={3}>Grade 3</MenuItem>
+        </Select>
+      </Box>
 
       {loading ? (
-        <CircularProgress />
+        <Box display="flex" justifyContent="center" mt={4}>
+          <CircularProgress />
+        </Box>
       ) : exams.length === 0 ? (
-        <Paper elevation={1} style={{ padding: '20px', textAlign: 'center' }}>
-          <Typography variant="h6" color="textSecondary">
+        <Box textAlign="center" mt={8}>
+          <SearchIcon style={{ fontSize: 80, color: '#ccc' }} />
+          <Typography variant="h6" mt={2} fontWeight="bold">
             No exams found
           </Typography>
-          <Typography variant="body2" color="textSecondary">
+          <Typography variant="body1" color="text.secondary">
             Please select filters to view exams
           </Typography>
-        </Paper>
+        </Box>
       ) : (
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Sno</TableCell>
-              <TableCell>Exam Name</TableCell>
-              <TableCell>Subject</TableCell>
-              <TableCell>Grade Level</TableCell>
-              <TableCell>State</TableCell>
-              <TableCell>Year</TableCell>
-              <TableCell>Created At</TableCell>
-              <TableCell>Created By</TableCell>
-              <TableCell>Options</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {exams.map((exam, index) => (
-              <TableRow key={exam.examId}>
-                <TableCell>{index + 1}</TableCell>
-                <TableCell>{exam.examName}</TableCell>
-                <TableCell>{exam.subject}</TableCell>
-                <TableCell>{exam.gradeLevelId}</TableCell>
-                <TableCell>{exam.state}</TableCell>
-                <TableCell>{exam.year}</TableCell>
-                <TableCell>
-                  {new Date(exam.createdAt).toLocaleString()}
-                </TableCell>
-                <TableCell>{exam.createdBy}</TableCell>
-                <TableCell>
-                  <Tooltip title="Edit">
-                    <IconButton onClick={() => handleEdit(exam.examId)}>
-                      <EditIcon />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Delete">
-                    <IconButton color="error" onClick={() => handleDelete(exam.examId)}>
-                      <DeleteIcon />
-                    </IconButton>
-                  </Tooltip>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <Box>
+          <Typography variant="body1" mb={2}>{exams.length} exams found.</Typography>
+          {exams.map((exam) => (
+            <Box key={exam.id} p={2} mb={2} border="1px solid #ddd" borderRadius={2}>
+              <Typography variant="h6">{exam.name || 'Unnamed Exam'}</Typography>
+              <Typography variant="body2">Subject: {exam.subject}</Typography>
+              <Typography variant="body2">State: {exam.state}</Typography>
+              <Typography variant="body2">Grade: {exam.gradeLevelId}</Typography>
+            </Box>
+          ))}
+        </Box>
       )}
-
-      <Box mt={4}>
-        <Button variant="contained" color="primary">
-          Create New Exam
-        </Button>
-      </Box>
     </Box>
   );
 };
