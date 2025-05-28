@@ -27,7 +27,7 @@ const ExamDashboard = () => {
         return;
       }
 
-      // Build query params
+      // Build query params dynamically to avoid sending empty values
       const params = {
         pageNumber: 1,
         pageSize: 50,
@@ -35,11 +35,7 @@ const ExamDashboard = () => {
 
       if (selectedState) params.state = selectedState;
       if (selectedSubject) params.subject = selectedSubject;
-      if (selectedGrade) params.gradeLevelId = Number(selectedGrade);
-
-      const queryString = new URLSearchParams(params).toString();
-      console.log('Request URL:', `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams?${queryString}`);
-      console.log('Query Params:', params);
+      if (selectedGrade) params.gradeLevelId = selectedGrade;
 
       const response = await axios.get(
         'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
@@ -54,16 +50,13 @@ const ExamDashboard = () => {
       setExams(response.data?.data || []);
     } catch (error) {
       console.error('Error fetching exams:', error);
-      if (error.response) {
-        console.error('API error response:', error.response.data);
-      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    // Initial fetch only if filters are pre-filled
+    // Initial fetch only if filters are pre-filled (optional)
     if (selectedState || selectedSubject || selectedGrade) {
       fetchExams();
     }
@@ -92,7 +85,7 @@ const ExamDashboard = () => {
           <MenuItem value="">State</MenuItem>
           <MenuItem value="Texas">Texas</MenuItem>
           <MenuItem value="California">California</MenuItem>
-          <MenuItem value="Haryana">Haryana</MenuItem>
+          <MenuItem value="haryana">Haryana</MenuItem>
         </Select>
 
         <Select
@@ -102,14 +95,14 @@ const ExamDashboard = () => {
           fullWidth
         >
           <MenuItem value="">Subject</MenuItem>
-          <MenuItem value="Mathematics">Mathematics</MenuItem>
+          <MenuItem value="Mathematics">Math</MenuItem>
           <MenuItem value="Science">Science</MenuItem>
           <MenuItem value="English">English</MenuItem>
         </Select>
 
         <Select
           value={selectedGrade}
-          onChange={(e) => setSelectedGrade(Number(e.target.value))}
+          onChange={(e) => setSelectedGrade(e.target.value)}
           displayEmpty
           fullWidth
         >
