@@ -20,10 +20,10 @@ const ExamDashboard = () => {
   const fetchExams = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('accessToken');
+      const token = sessionStorage.getItem('accessToken'); // 🔐 sessionStorage used
 
       if (!token) {
-        console.error('No token found in localStorage');
+        console.error('No token found in sessionStorage');
         return;
       }
 
@@ -52,14 +52,14 @@ const ExamDashboard = () => {
   };
 
   useEffect(() => {
-    fetchExams();
+    fetchExams(); // Initial load (optional)
   }, []);
 
   useEffect(() => {
-    if (state || subject || gradeLevelId) {
-      fetchExams();
+    if (selectedState || selectedSubject || selectedGrade) {
+      fetchExams(); // Trigger fetch when any filter changes
     }
-  }, [state, subject, gradeLevelId]);
+  }, [selectedState, selectedSubject, selectedGrade]);
 
   return (
     <Box p={4}>
@@ -70,8 +70,8 @@ const ExamDashboard = () => {
 
       <Box display="flex" gap={2} mb={4}>
         <Select
-          value={state}
-          onChange={(e) => setState(e.target.value)}
+          value={selectedState}
+          onChange={(e) => setSelectedState(e.target.value)}
           displayEmpty
           fullWidth
         >
@@ -82,8 +82,8 @@ const ExamDashboard = () => {
         </Select>
 
         <Select
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
+          value={selectedSubject}
+          onChange={(e) => setSelectedSubject(e.target.value)}
           displayEmpty
           fullWidth
         >
@@ -94,8 +94,8 @@ const ExamDashboard = () => {
         </Select>
 
         <Select
-          value={gradeLevelId}
-          onChange={(e) => setGradeLevelId(e.target.value)}
+          value={selectedGrade}
+          onChange={(e) => setSelectedGrade(e.target.value)}
           displayEmpty
           fullWidth
         >
@@ -122,7 +122,7 @@ const ExamDashboard = () => {
         </Box>
       ) : (
         <Box>
-          {/* You can show the exam list here */}
+          {/* You can map and render the exams list here */}
           <Typography variant="body1">{exams.length} exams found.</Typography>
         </Box>
       )}
