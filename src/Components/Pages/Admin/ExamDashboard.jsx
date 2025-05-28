@@ -20,20 +20,25 @@ const ExamDashboard = () => {
 const fetchExams = async () => {
   setLoading(true);
   try {
-    const token = localStorage.getItem('accessToken'); // or however you're storing it
+    const token = localStorage.getItem('accessToken'); // ✅ Get the token
+
+    if (!token) {
+      console.error('No token found in localStorage');
+      return;
+    }
 
     const response = await axios.get(
       'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
       {
         params: {
-          state,
-          subject,
-          gradeLevelId,
+          state: selectedState,
+          subject: selectedSubject,
+          gradeLevelId: selectedGrade,
           pageNumber: 1,
           pageSize: 50,
         },
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`, // ✅ Add Authorization header
         },
       }
     );
@@ -46,6 +51,7 @@ const fetchExams = async () => {
     setLoading(false);
   }
 };
+
 
   useEffect(() => {
     if (state || subject || gradeLevelId) {
