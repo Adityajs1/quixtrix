@@ -78,7 +78,7 @@ const ExamDashboard = () => {
           <MenuItem value="">State</MenuItem>
           <MenuItem value="Texas">Texas</MenuItem>
           <MenuItem value="California">California</MenuItem>
-          <MenuItem value="Florida">Florida</MenuItem>
+          <MenuItem value="haryana">Haryana</MenuItem>
         </Select>
 
         <Select
@@ -88,7 +88,7 @@ const ExamDashboard = () => {
           fullWidth
         >
           <MenuItem value="">Subject</MenuItem>
-          <MenuItem value="Math">Math</MenuItem>
+          <MenuItem value="Mathematics">Math</MenuItem>
           <MenuItem value="Science">Science</MenuItem>
           <MenuItem value="English">English</MenuItem>
         </Select>
