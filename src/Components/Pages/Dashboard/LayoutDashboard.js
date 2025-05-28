@@ -202,13 +202,13 @@ if (menuKey === "logout") {
 
   const adminItems = [
     { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
-    
+    { text: "Exams", icon: <ExamsIcon />, key: "exams" },
   ];
 
   const teacherItems = [
     { text: "Create Student", icon: <StudentsIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
-    { text: "Exams", icon: <ExamsIcon />, key: "exams" },
+    
   ];
 
   const roleItems = role === "ADMIN" ? adminItems : teacherItems;
