@@ -292,7 +292,7 @@ if (menuKey === "logout") {
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
 
-      {role === "TEACHER" && selectedMenu === "exams" && (
+      {role === "ADMIN" && selectedMenu === "exams" && (
   <ExamDashboard />
 )}
         {role === "ADMIN" && selectedMenu === "students" && (
