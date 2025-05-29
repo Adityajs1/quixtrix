@@ -14,11 +14,18 @@ import {
   TableRow,
   IconButton,
   Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Grid,
+  TextField,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import axios from 'axios';
+import Swal from "sweetalert2";
 
 const ExamDashboard = () => {
   const [selectedState, setSelectedState] = useState('');
@@ -26,6 +33,22 @@ const ExamDashboard = () => {
   const [selectedGrade, setSelectedGrade] = useState('');
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [newExam, setNewExam] = useState({
+    examName: '',
+    state: '',
+    subject: '',
+    gradeLevelId: '',
+    year: ''
+  });
+
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editExam, setEditExam] = useState({examName: '',
+  state: '',
+  subject: '',
+  gradeLevelId: '',
+  year: '',});
 
   const fetchExams = async () => {
     setLoading(true);
@@ -63,11 +86,111 @@ const ExamDashboard = () => {
     }
   };
 
+  const handleEditClick = (exam) => {
+    setEditExam({ ...exam });
+    setEditDialogOpen(true);
+  };
+
+  const handleDialogClose = () => {
+    setEditDialogOpen(false);
+    setEditExam(null);
+  };
+
+  const handleUpdate = async () => {
+    try {
+      const token = sessionStorage.getItem('accessToken');
+      if (!token) {
+        console.error('No token found in sessionStorage');
+        return;
+      }
+
+      await axios.put(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${editExam.examId}`,
+        editExam,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Refetch updated exams
+      fetchExams();
+      handleDialogClose();
+      Swal.fire({
+        icon: 'success',
+        title: 'Exam updated successfully!',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+      });
+    } catch (error) {
+      console.error('Error updating exam:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to update exam',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+      });
+    }
+  };
+
+  const handleCreateExam = async () => {
+    try {
+      const token = sessionStorage.getItem('accessToken');
+      if (!token) {
+        console.error('No token found');
+        return;
+      }
+
+      await axios.post(
+        'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
+        newExam,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Exam created successfully!',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+      });
+
+      setCreateDialogOpen(false);
+      fetchExams(); // Refresh the list
+      setNewExam({ examName: '', state: '', subject: '', gradeLevelId: '', year: '' });
+    } catch (error) {
+      console.error('Error creating exam:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to create exam',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+      });
+    }
+  };
+
+
   return (
     <Box p={4}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
         <Typography variant="h4" fontWeight="bold">Exam List</Typography>
-        <Button variant="contained" color="primary">Create Exam</Button>
+        <Button variant="contained" color="primary" onClick={() => setCreateDialogOpen(true)}>Create Exam</Button>
       </Box>
 
       {/* Filters */}
@@ -118,7 +241,7 @@ const ExamDashboard = () => {
         </Button>
       </Box>
 
-      {/* Loader */}
+      {/* Loader and Table */}
       {loading ? (
         <Box display="flex" justifyContent="center" mt={4}>
           <CircularProgress />
@@ -134,7 +257,6 @@ const ExamDashboard = () => {
           </Typography>
         </Box>
       ) : (
-        // Table view for exam list
         <TableContainer component={Paper} sx={{ mt: 2, borderRadius: 2 }}>
           <Table>
             <TableHead>
@@ -158,11 +280,9 @@ const ExamDashboard = () => {
                   <TableCell>{exam.subject}</TableCell>
                   <TableCell>{exam.gradeLevelId}</TableCell>
                   <TableCell>{exam.year}</TableCell>
-                  <TableCell>
-                    {new Date(exam.createdAt).toLocaleDateString()}
-                  </TableCell>
+                  <TableCell>{new Date(exam.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell align="center">
-                    <IconButton size="small" color="primary">
+                    <IconButton size="small" color="primary" onClick={() => handleEditClick(exam)}>
                       <EditIcon />
                     </IconButton>
                     <IconButton size="small" color="error">
@@ -175,6 +295,130 @@ const ExamDashboard = () => {
           </Table>
         </TableContainer>
       )}
+
+      {/* Edit Dialog */}
+      <Dialog open={editDialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
+  <DialogTitle>Edit Exam</DialogTitle>
+  <DialogContent>
+    <Box mt={1}>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <TextField
+            label="Exam Name"
+            value={editExam?.examName || ''}
+            onChange={(e) => setEditExam({ ...editExam, examName: e.target.value })}
+            fullWidth
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="State"
+            value={editExam?.state || ''}
+            onChange={(e) => setEditExam({ ...editExam, state: e.target.value })}
+            fullWidth
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Subject"
+            value={editExam?.subject || ''}
+            onChange={(e) => setEditExam({ ...editExam, subject: e.target.value })}
+            fullWidth
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Grade Level ID"
+            type="number"
+            value={editExam?.gradeLevelId || ''}
+            onChange={(e) => setEditExam({ ...editExam, gradeLevelId: e.target.value })}
+            fullWidth
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Year"
+            type="number"
+            value={editExam?.year || ''}
+            onChange={(e) => setEditExam({ ...editExam, year: e.target.value })}
+            fullWidth
+          />
+        </Grid>
+      </Grid>
+    </Box>
+  </DialogContent>
+
+  <DialogActions sx={{ px: 3, pb: 2 }}>
+    <Button onClick={handleDialogClose} color="secondary" variant="outlined">
+      Cancel
+    </Button>
+    <Button onClick={handleUpdate} color="primary" variant="contained">
+      Update
+    </Button>
+  </DialogActions>
+</Dialog>
+
+{/* Create Exam Dialog */}
+<Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
+  <DialogTitle>Create New Exam</DialogTitle>
+  <DialogContent>
+    <Box mt={1}>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <TextField
+            label="Exam Name"
+            fullWidth
+            value={newExam.examName}
+            onChange={(e) => setNewExam({ ...newExam, examName: e.target.value })}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="State"
+            fullWidth
+            value={newExam.state}
+            onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Subject"
+            fullWidth
+            value={newExam.subject}
+            onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Grade Level ID"
+            type="number"
+            fullWidth
+            value={newExam.gradeLevelId}
+            onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Year"
+            type="number"
+            fullWidth
+            value={newExam.year}
+            onChange={(e) => setNewExam({ ...newExam, year: e.target.value })}
+          />
+        </Grid>
+      </Grid>
+    </Box>
+  </DialogContent>
+  <DialogActions sx={{ px: 3, pb: 2 }}>
+    <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
+      Cancel
+    </Button>
+    <Button onClick={handleCreateExam} color="primary" variant="contained">
+      Create
+    </Button>
+  </DialogActions>
+</Dialog>
+
     </Box>
   );
 };
