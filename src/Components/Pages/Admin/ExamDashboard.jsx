@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Box,
   Button,
@@ -6,8 +6,18 @@ import {
   Select,
   Typography,
   CircularProgress,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Paper,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import axios from 'axios';
 
 const ExamDashboard = () => {
@@ -21,13 +31,11 @@ const ExamDashboard = () => {
     setLoading(true);
     try {
       const token = sessionStorage.getItem('accessToken');
-
       if (!token) {
         console.error('No token found in sessionStorage');
         return;
       }
 
-      // Build query params dynamically to avoid sending empty values
       const params = {
         pageNumber: 1,
         pageSize: 50,
@@ -47,26 +55,13 @@ const ExamDashboard = () => {
         }
       );
 
-      setExams(response.data?.data || []);
+      setExams(response.data || []);
     } catch (error) {
       console.error('Error fetching exams:', error);
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    // Initial fetch only if filters are pre-filled (optional)
-    if (selectedState || selectedSubject || selectedGrade) {
-      fetchExams();
-    }
-  }, []);
-
-  useEffect(() => {
-    if (selectedState || selectedSubject || selectedGrade) {
-      fetchExams();
-    }
-  }, [selectedState, selectedSubject, selectedGrade]);
 
   return (
     <Box p={4}>
@@ -75,7 +70,8 @@ const ExamDashboard = () => {
         <Button variant="contained" color="primary">Create Exam</Button>
       </Box>
 
-      <Box display="flex" gap={2} mb={4}>
+      {/* Filters */}
+      <Box display="flex" gap={2} mb={2}>
         <Select
           value={selectedState}
           onChange={(e) => setSelectedState(e.target.value)}
@@ -111,8 +107,18 @@ const ExamDashboard = () => {
           <MenuItem value={2}>Grade 2</MenuItem>
           <MenuItem value={3}>Grade 3</MenuItem>
         </Select>
+
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={fetchExams}
+          sx={{ minWidth: 120 }}
+        >
+          Apply
+        </Button>
       </Box>
 
+      {/* Loader */}
       {loading ? (
         <Box display="flex" justifyContent="center" mt={4}>
           <CircularProgress />
@@ -124,21 +130,50 @@ const ExamDashboard = () => {
             No exams found
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Please select filters to view exams
+            Please apply filters to view exams
           </Typography>
         </Box>
       ) : (
-        <Box>
-          <Typography variant="body1" mb={2}>{exams.length} exams found.</Typography>
-          {exams.map((exam) => (
-            <Box key={exam.id} p={2} mb={2} border="1px solid #ddd" borderRadius={2}>
-              <Typography variant="h6">{exam.name || 'Unnamed Exam'}</Typography>
-              <Typography variant="body2">Subject: {exam.subject}</Typography>
-              <Typography variant="body2">State: {exam.state}</Typography>
-              <Typography variant="body2">Grade: {exam.gradeLevelId}</Typography>
-            </Box>
-          ))}
-        </Box>
+        // Table view for exam list
+        <TableContainer component={Paper} sx={{ mt: 2, borderRadius: 2 }}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 'bold' }}>S.No</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Exam Name</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>State</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Subject</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Grade</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Year</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>Created</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }} align="center">Options</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {exams.map((exam, index) => (
+                <TableRow key={exam.examId}>
+                  <TableCell>{index + 1}</TableCell>
+                  <TableCell>{exam.examName}</TableCell>
+                  <TableCell>{exam.state}</TableCell>
+                  <TableCell>{exam.subject}</TableCell>
+                  <TableCell>{exam.gradeLevelId}</TableCell>
+                  <TableCell>{exam.year}</TableCell>
+                  <TableCell>
+                    {new Date(exam.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell align="center">
+                    <IconButton size="small" color="primary">
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton size="small" color="error">
+                      <DeleteIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
     </Box>
   );
