@@ -318,7 +318,7 @@ const ExamDashboard = () => {
           />
         </Grid>
 
-        <Grid item xs={12}>
+        <Grid item xs={4}>
           <FormControl fullWidth>
             <InputLabel id="state-label">State</InputLabel>
             <Select
@@ -341,7 +341,7 @@ const ExamDashboard = () => {
           </FormControl>
         </Grid>
 
-        <Grid item xs={12}>
+        <Grid item xs={4}>
           <FormControl fullWidth>
             <InputLabel id="subject-label">Subject</InputLabel>
             <Select
