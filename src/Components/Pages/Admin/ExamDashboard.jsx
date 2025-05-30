@@ -503,12 +503,13 @@ const ExamDashboard = () => {
     </Box>
     
   );
-};
-<style>
+  <style>
     {`
       .custom-padding-right {
         padding-right: 100px;
       }
     `}
   </style>
+};
+
 export default ExamDashboard;
