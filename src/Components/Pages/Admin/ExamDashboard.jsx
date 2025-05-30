@@ -297,7 +297,7 @@ const ExamDashboard = () => {
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={editDialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
+     <Dialog open={editDialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
   <DialogTitle>Edit Exam</DialogTitle>
   <DialogContent>
     <Box mt={1}>
@@ -310,31 +310,65 @@ const ExamDashboard = () => {
             fullWidth
           />
         </Grid>
+
         <Grid item xs={12}>
-          <TextField
-            label="State"
-            value={editExam?.state || ''}
-            onChange={(e) => setEditExam({ ...editExam, state: e.target.value })}
-            fullWidth
-          />
+          <FormControl fullWidth>
+            <InputLabel id="state-label">State</InputLabel>
+            <Select
+              labelId="state-label"
+              value={editExam?.state || ''}
+              label="State"
+              onChange={(e) => setEditExam({ ...editExam, state: e.target.value })}
+            >
+              {[
+                "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
+                "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+                "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+                "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+                "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+              ].map((state) => (
+                <MenuItem key={state} value={state}>{state}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </Grid>
+
         <Grid item xs={12}>
-          <TextField
-            label="Subject"
-            value={editExam?.subject || ''}
-            onChange={(e) => setEditExam({ ...editExam, subject: e.target.value })}
-            fullWidth
-          />
+          <FormControl fullWidth>
+            <InputLabel id="subject-label">Subject</InputLabel>
+            <Select
+              labelId="subject-label"
+              value={editExam?.subject || ''}
+              label="Subject"
+              onChange={(e) => setEditExam({ ...editExam, subject: e.target.value })}
+            >
+              {[
+                "Mathematics", "Reading", "Writing", "Science", "Social Studies",
+                "Algebra I", "English I", "English II", "Biology", "U.S.History"
+              ].map((subject) => (
+                <MenuItem key={subject} value={subject}>{subject}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </Grid>
+
         <Grid item xs={12}>
-          <TextField
-            label="Grade Level ID"
-            type="number"
-            value={editExam?.gradeLevelId || ''}
-            onChange={(e) => setEditExam({ ...editExam, gradeLevelId: e.target.value })}
-            fullWidth
-          />
+          <FormControl fullWidth>
+            <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
+            <Select
+              labelId="gradeLevel-label"
+              value={editExam?.gradeLevelId || ''}
+              label="Grade Level"
+              onChange={(e) => setEditExam({ ...editExam, gradeLevelId: e.target.value })}
+            >
+              <MenuItem value="">Select Grade</MenuItem>
+              {[...Array(11)].map((_, i) => (
+                <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </Grid>
+
         <Grid item xs={12}>
           <TextField
             label="Year"
@@ -358,6 +392,7 @@ const ExamDashboard = () => {
   </DialogActions>
 </Dialog>
 
+
 {/* Create Exam Dialog */}
 <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
   <DialogTitle>Create New Exam</DialogTitle>
@@ -372,31 +407,65 @@ const ExamDashboard = () => {
             onChange={(e) => setNewExam({ ...newExam, examName: e.target.value })}
           />
         </Grid>
+
         <Grid item xs={12}>
-          <TextField
-            label="State"
-            fullWidth
-            value={newExam.state}
-            onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
-          />
+          <FormControl fullWidth>
+            <InputLabel id="state-label">State</InputLabel>
+            <Select
+              labelId="state-label"
+              value={newExam.state || ''}
+              label="State"
+              onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
+            >
+              {[
+                "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
+                "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+                "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+                "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+                "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+              ].map((state) => (
+                <MenuItem key={state} value={state}>{state}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </Grid>
+
         <Grid item xs={12}>
-          <TextField
-            label="Subject"
-            fullWidth
-            value={newExam.subject}
-            onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
-          />
+          <FormControl fullWidth>
+            <InputLabel id="subject-label">Subject</InputLabel>
+            <Select
+              labelId="subject-label"
+              value={newExam.subject || ''}
+              label="Subject"
+              onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
+            >
+              {[
+                "Mathematics", "Reading", "Writing", "Science", "Social Studies",
+                "Algebra I", "English I", "English II", "Biology", "U.S.History"
+              ].map((subject) => (
+                <MenuItem key={subject} value={subject}>{subject}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </Grid>
+
         <Grid item xs={12}>
-          <TextField
-            label="Grade Level ID"
-            type="number"
-            fullWidth
-            value={newExam.gradeLevelId}
-            onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
-          />
+          <FormControl fullWidth>
+            <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
+            <Select
+              labelId="gradeLevel-label"
+              value={newExam.gradeLevelId || ''}
+              label="Grade Level"
+              onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
+            >
+              <MenuItem value="">Select Grade</MenuItem>
+              {[...Array(11)].map((_, i) => (
+                <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </Grid>
+
         <Grid item xs={12}>
           <TextField
             label="Year"
@@ -418,6 +487,7 @@ const ExamDashboard = () => {
     </Button>
   </DialogActions>
 </Dialog>
+
 
     </Box>
   );
