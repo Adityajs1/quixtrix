@@ -308,8 +308,8 @@ const ExamDashboard = () => {
   <DialogTitle>Edit Exam</DialogTitle>
   <DialogContent>
     <Box mt={1}>
-      <Grid container spacing={2}>
-  <Grid item xs={12}>
+      <Grid container spacing={12}>
+  <Grid item xs={4}>
     <TextField
       label="Exam Name"
       value={editExam?.examName || ''}
