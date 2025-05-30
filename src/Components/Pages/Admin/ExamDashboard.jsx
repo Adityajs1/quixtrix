@@ -417,12 +417,13 @@ const ExamDashboard = () => {
         </Grid>
 
         <Grid item xs={12}>
-          <FormControl fullWidth label="State">
-            {/* <InputLabel id="state-label">State</InputLabel> */}
+          <FormControl fullWidth >
+            <InputLabel id="state-label">State</InputLabel>
             <Select
               labelId="state-label"
               value={newExam.state || ''}
               label="State"
+               className="custom-padding-right"
               onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
             >
               {[
@@ -445,6 +446,7 @@ const ExamDashboard = () => {
               labelId="subject-label"
               value={newExam.subject || ''}
               label="Subject"
+               className="custom-padding-right"
               onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
             >
               {[
@@ -464,6 +466,7 @@ const ExamDashboard = () => {
               labelId="gradeLevel-label"
               value={newExam.gradeLevelId || ''}
               label="Grade Level"
+               className="custom-padding-right"
               onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
             >
               <MenuItem value="">Select Grade</MenuItem>
@@ -498,7 +501,14 @@ const ExamDashboard = () => {
 
 
     </Box>
+    
   );
 };
-
+<style>
+    {`
+      .custom-padding-right {
+        padding-right: 100px;
+      }
+    `}
+  </style>
 export default ExamDashboard;
