@@ -502,10 +502,10 @@ const ExamDashboard = () => {
       {/* Create Exam Dialog */}
       <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Create New Exam</DialogTitle>
-       <DialogContent>
+      <DialogContent>
   <Box mt={1}>
     <Grid container spacing={2}>
-      {/* First Row */}
+      {/* Row 1: Exam Name & State */}
       <Grid item xs={12} sm={6}>
         <TextField
           label="Exam Name"
@@ -521,25 +521,15 @@ const ExamDashboard = () => {
             labelId="state-label"
             value={newExam.state || ''}
             onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
-            displayEmpty
-            renderValue={(selected) =>
-              selected ? selected : <span style={{ color: '#ff940500' }}>Select State</span>
-            }
           >
-            {/* States */}
-            {["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
-              "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
-              "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-              "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-              "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
-            ].map((state) => (
-              <MenuItem key={state} value={state}>{state}</MenuItem>
-            ))}
+            {/* Replace with your list of states */}
+            <MenuItem value="Texas">Texas</MenuItem>
+            <MenuItem value="California">California</MenuItem>
           </Select>
         </FormControl>
       </Grid>
 
-      {/* Second Row */}
+      {/* Row 2: Subject & Grade Level */}
       <Grid item xs={12} sm={6}>
         <FormControl fullWidth>
           <InputLabel id="subject-label">Subject</InputLabel>
@@ -547,30 +537,19 @@ const ExamDashboard = () => {
             labelId="subject-label"
             value={newExam.subject || ''}
             onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
-            displayEmpty
-            renderValue={(selected) =>
-              selected ? selected : <span style={{ color: '#ff940500' }}>Select Subject</span>
-            }
           >
-            {["Mathematics", "Reading", "Writing", "Science", "Social Studies",
-              "Algebra I", "English I", "English II", "Biology", "U.S.History"
-            ].map((subject) => (
-              <MenuItem key={subject} value={subject}>{subject}</MenuItem>
-            ))}
+            <MenuItem value="Math">Math</MenuItem>
+            <MenuItem value="Science">Science</MenuItem>
           </Select>
         </FormControl>
       </Grid>
       <Grid item xs={12} sm={6}>
         <FormControl fullWidth>
-          <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
+          <InputLabel id="grade-label">Grade Level</InputLabel>
           <Select
-            labelId="gradeLevel-label"
+            labelId="grade-label"
             value={newExam.gradeLevelId || ''}
             onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
-            displayEmpty
-            renderValue={(selected) =>
-              selected ? selected : <span style={{ color: '#ff940500' }}>Select Grade</span>
-            }
           >
             {[...Array(11)].map((_, i) => (
               <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
@@ -579,8 +558,8 @@ const ExamDashboard = () => {
         </FormControl>
       </Grid>
 
-      {/* Third Row */}
-      <Grid item xs={12}>
+      {/* Row 3: Year */}
+      <Grid item xs={12} sm={6}>
         <TextField
           label="Year"
           type="number"
@@ -592,6 +571,7 @@ const ExamDashboard = () => {
     </Grid>
   </Box>
 </DialogContent>
+
 
 
         <DialogActions sx={{ px: 3, pb: 2 }}>
