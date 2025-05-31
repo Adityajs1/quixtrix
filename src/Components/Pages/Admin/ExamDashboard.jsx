@@ -320,7 +320,7 @@ const ExamDashboard = () => {
 
         <Grid item xs={4}>
           <FormControl fullWidth>
-            <InputLabel id="state-label">State</InputLabel>
+            <InputLabel id="state-label" fullWidth >State</InputLabel>
             <Select
               labelId="state-label"
               value={editExam?.state || ''}
