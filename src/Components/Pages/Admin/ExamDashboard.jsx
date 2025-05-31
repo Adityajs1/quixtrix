@@ -164,18 +164,12 @@ const ExamDashboard = () => {
     }
   };
 
-  const handleCreateExam = async () => {
+ const handleCreateExam = async () => {
+  const { examName, year, state, subject, gradeLevelId } = newExam;
 
-    try {
-      const token = sessionStorage.getItem('accessToken');
-      if (!token) {
-        console.error('No token found');
-        return;
-      }
-      const { examName, year, state, subject, gradeLevelId } = newExam;
-
-      if (!examName || !year || !state || !subject || !gradeLevelId) {
-          Swal.fire({
+  // Validate required fields
+  if (!examName || !year || !state || !subject || !gradeLevelId) {
+    Swal.fire({
       icon: 'warning',
       title: 'All fields are required!',
       toast: true,
@@ -184,46 +178,57 @@ const ExamDashboard = () => {
       timer: 3000,
       timerProgressBar: true,
     });
-        return;
-      }
-      setIsCreating(true);
-      await axios.post(
-        'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
-        newExam,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+    return;
+  }
 
-      Swal.fire({
-        icon: 'success',
-        title: 'Exam created successfully!',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-      });
+  setIsCreating(true); // Show loader
 
-      setCreateDialogOpen(false);
-      fetchExams(); // Refresh the list
-      setNewExam({ examName: '', state: '', subject: '', gradeLevelId: '', year: '' });
-    } catch (error) {
-      console.error('Error creating exam:', error);
-      Swal.fire({
-        icon: 'error',
-        title: 'Failed to create exam',
-        toast: true,
-        position: 'top-end',
-        showConfirmButton: false,
-        timer: 3000,
-        timerProgressBar: true,
-      });
+  try {
+    const token = sessionStorage.getItem('accessToken');
+    if (!token) {
+      console.error('No token found');
+      return;
     }
-  };
 
+    await axios.post(
+      'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
+      newExam,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    Swal.fire({
+      icon: 'success',
+      title: 'Exam created successfully!',
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
+
+    setCreateDialogOpen(false);
+    fetchExams(); // Refresh the exam list
+    setNewExam({ examName: '', state: '', subject: '', gradeLevelId: '', year: '' });
+
+  } catch (error) {
+    console.error('Error creating exam:', error);
+    Swal.fire({
+      icon: 'error',
+      title: 'Failed to create exam',
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
+  } finally {
+    setIsCreating(false); // Hide loader
+  }
+};
 
   return (
     <Box p={4}>
@@ -437,9 +442,15 @@ const ExamDashboard = () => {
           <Button onClick={handleDialogClose} color="secondary" variant="outlined">
             Cancel
           </Button>
-          <Button onClick={handleUpdate} color="primary" variant="contained">
-            Update
-          </Button>
+          <Button
+  onClick={handleUpdate}
+  color="primary"
+  variant="contained"
+  disabled={isUpdating}
+  startIcon={isUpdating ? <CircularProgress size={20} color="inherit" /> : null}
+>
+  {isUpdating ? 'Updating...' : 'Update'}
+</Button>
         </DialogActions>
       </Dialog>
 
@@ -535,9 +546,18 @@ const ExamDashboard = () => {
           <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
             Cancel
           </Button>
-          <Button onClick={handleCreateExam} color="primary" variant="contained">
-            Create
-          </Button>
+         <Button
+  onClick={handleCreateExam}
+  color="primary"
+  variant="contained"
+  disabled={isCreating}
+>
+  {isCreating ? (
+    <CircularProgress size={24} color="inherit" />
+  ) : (
+    'Create'
+  )}
+</Button>
         </DialogActions>
       </Dialog>
 
