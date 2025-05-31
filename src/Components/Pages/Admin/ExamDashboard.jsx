@@ -21,6 +21,7 @@ import {
   Grid,
   TextField,
 } from '@mui/material';
+
 import SearchIcon from '@mui/icons-material/Search';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -34,7 +35,8 @@ const ExamDashboard = () => {
   const [selectedGrade, setSelectedGrade] = useState('');
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
-
+  const [isCreating, setIsCreating] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newExam, setNewExam] = useState({
     examName: '',
@@ -101,17 +103,30 @@ const ExamDashboard = () => {
 
   const handleUpdate = async () => {
     try {
-      const token = sessionStorage.getItem('accessToken');
-      if (!token) {
-        console.error('No token found in sessionStorage');
-        return;
-      }
-      const { examName, year, state, subject, gradeLevelId } = newExam;
+     const { examName, year, state, subject, gradeLevelId } = editExam;
 
-      if (!examName || !year || !state || !subject || !gradeLevelId) {
-        alert("All fields are required.");
-        return;
-      }
+  // === Validate All Fields ===
+  if (!examName || !year || !state || !subject || !gradeLevelId) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'All fields are required!',
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
+    return;
+  }
+
+  const token = sessionStorage.getItem('accessToken');
+  if (!token) {
+    console.error('No token found in sessionStorage');
+    return;
+  }
+
+  setIsUpdating(true); // Show loader
+
 
       await axios.put(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${editExam.examId}`,
@@ -160,10 +175,18 @@ const ExamDashboard = () => {
       const { examName, year, state, subject, gradeLevelId } = newExam;
 
       if (!examName || !year || !state || !subject || !gradeLevelId) {
-        alert("All fields are required.");
+          Swal.fire({
+      icon: 'warning',
+      title: 'All fields are required!',
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
         return;
       }
-
+      setIsCreating(true);
       await axios.post(
         'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
         newExam,
@@ -422,101 +445,101 @@ const ExamDashboard = () => {
 
 
       {/* Create Exam Dialog */}
-    <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
-  <DialogTitle>Create New Exam</DialogTitle>
-  <DialogContent>
-    <Box mt={1}>
-      <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <TextField
-            label="Exam Name"
-            fullWidth
-            value={newExam.examName}
-            onChange={(e) => setNewExam({ ...newExam, examName: e.target.value })}
-          />
-        </Grid>
+      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Create New Exam</DialogTitle>
+        <DialogContent>
+          <Box mt={1}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <TextField
+                  label="Exam Name"
+                  fullWidth
+                  value={newExam.examName}
+                  onChange={(e) => setNewExam({ ...newExam, examName: e.target.value })}
+                />
+              </Grid>
 
-        <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="state-label">State</InputLabel>
-            <Select
-              labelId="state-label"
-              value={newExam.state || ''}
-              onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
-              displayEmpty
-              renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}>Select State</span>}
-            >
-              {[ "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
-                "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
-                "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-                "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-                "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
-              ].map((state) => (
-                <MenuItem key={state} value={state}>{state}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+              <Grid item xs={12}>
+                <FormControl fullWidth>
+                  <InputLabel id="state-label">State</InputLabel>
+                  <Select
+                    labelId="state-label"
+                    value={newExam.state || ''}
+                    onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
+                    displayEmpty
+                    renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}>Select State</span>}
+                  >
+                    {["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
+                      "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+                      "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
+                      "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+                      "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+                    ].map((state) => (
+                      <MenuItem key={state} value={state}>{state}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
 
-        <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="subject-label">Subject</InputLabel>
-            <Select
-              labelId="subject-label"
-              value={newExam.subject || ''}
-              onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
-              displayEmpty
-              renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}>Select Subject</span>}
-            >
-              {[
-                "Mathematics", "Reading", "Writing", "Science", "Social Studies",
-                "Algebra I", "English I", "English II", "Biology", "U.S.History"
-              ].map((subject) => (
-                <MenuItem key={subject} value={subject}>{subject}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+              <Grid item xs={12}>
+                <FormControl fullWidth>
+                  <InputLabel id="subject-label">Subject</InputLabel>
+                  <Select
+                    labelId="subject-label"
+                    value={newExam.subject || ''}
+                    onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
+                    displayEmpty
+                    renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}>Select Subject</span>}
+                  >
+                    {[
+                      "Mathematics", "Reading", "Writing", "Science", "Social Studies",
+                      "Algebra I", "English I", "English II", "Biology", "U.S.History"
+                    ].map((subject) => (
+                      <MenuItem key={subject} value={subject}>{subject}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
 
-        <Grid item xs={12}>
-          <FormControl fullWidth>
-            <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
-            <Select
-              labelId="gradeLevel-label"
-              value={newExam.gradeLevelId || ''}
-              onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
-              displayEmpty
-              renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}>Select Grade</span>}
-            >
-              {[...Array(11)].map((_, i) => (
-                <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+              <Grid item xs={12}>
+                <FormControl fullWidth>
+                  <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
+                  <Select
+                    labelId="gradeLevel-label"
+                    value={newExam.gradeLevelId || ''}
+                    onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
+                    displayEmpty
+                    renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}>Select Grade</span>}
+                  >
+                    {[...Array(11)].map((_, i) => (
+                      <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
 
-        <Grid item xs={12}>
-          <TextField
-            label="Year"
-            type="number"
-            fullWidth
-            value={newExam.year}
-            onChange={(e) => setNewExam({ ...newExam, year: e.target.value })}
-          />
-        </Grid>
-      </Grid>
-    </Box>
-  </DialogContent>
+              <Grid item xs={12}>
+                <TextField
+                  label="Year"
+                  type="number"
+                  fullWidth
+                  value={newExam.year}
+                  onChange={(e) => setNewExam({ ...newExam, year: e.target.value })}
+                />
+              </Grid>
+            </Grid>
+          </Box>
+        </DialogContent>
 
-  <DialogActions sx={{ px: 3, pb: 2 }}>
-    <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
-      Cancel
-    </Button>
-    <Button onClick={handleCreateExam} color="primary" variant="contained">
-      Create
-    </Button>
-  </DialogActions>
-</Dialog>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
+            Cancel
+          </Button>
+          <Button onClick={handleCreateExam} color="primary" variant="contained">
+            Create
+          </Button>
+        </DialogActions>
+      </Dialog>
 
 
 
