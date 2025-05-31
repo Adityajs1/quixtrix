@@ -220,10 +220,13 @@ const ExamDashboard = () => {
           displayEmpty
           fullWidth
         >
-          <MenuItem value="">Subject</MenuItem>
-          <MenuItem value="Mathematics">Math</MenuItem>
-          <MenuItem value="Science">Science</MenuItem>
-          <MenuItem value="English">English</MenuItem>
+   <MenuItem value="">Select Subject</MenuItem>
+              {[
+                "Mathematics", "Reading", "Writing", "Science", "Social Studies",
+                "Algebra I", "English I", "English II", "Biology", "U.S.History"
+              ].map((subject) => (
+                <MenuItem key={subject} value={subject}>{subject}</MenuItem>
+              ))}
         </Select>
 
         <Select
@@ -232,10 +235,10 @@ const ExamDashboard = () => {
           displayEmpty
           fullWidth
         >
-          <MenuItem value="">Grade</MenuItem>
-          <MenuItem value={1}>Grade 1</MenuItem>
-          <MenuItem value={2}>Grade 2</MenuItem>
-          <MenuItem value={3}>Grade 3</MenuItem>
+          <MenuItem value=""> Select Grade</MenuItem>
+            {[...Array(11)].map((_, i) => (
+                <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+              ))}
         </Select>
 
         <Button
@@ -351,6 +354,7 @@ const ExamDashboard = () => {
               label="Subject"
               onChange={(e) => setEditExam({ ...editExam, subject: e.target.value })}
             >
+                 <MenuItem value="">Select Subject</MenuItem>
               {[
                 "Mathematics", "Reading", "Writing", "Science", "Social Studies",
                 "Algebra I", "English I", "English II", "Biology", "U.S.History"
@@ -427,6 +431,7 @@ const ExamDashboard = () => {
                className="custom-padding-right"
               onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
             >
+              <MenuItem value="">Select State</MenuItem>
               {[
                 "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
                 "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
@@ -450,6 +455,7 @@ const ExamDashboard = () => {
                className="custom-padding-right"
               onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
             >
+              <MenuItem value="">Select Subject</MenuItem>
               {[
                 "Mathematics", "Reading", "Writing", "Science", "Social Studies",
                 "Algebra I", "English I", "English II", "Biology", "U.S.History"
