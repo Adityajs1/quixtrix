@@ -500,7 +500,7 @@ const ExamDashboard = () => {
 
 
       {/* Create Exam Dialog */}
-      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)}  fullWidth>
+      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Create New Exam</DialogTitle>
         <DialogContent>
           <Box mt={1}>
@@ -516,8 +516,9 @@ const ExamDashboard = () => {
 
               <Grid item xs={12}>
                 <FormControl fullWidth>
-                  <InputLabel id="state-label">State</InputLabel>
+                  <InputLabel fullWidth id="state-label">State</InputLabel>
                   <Select
+                  fullWidth
                     labelId="state-label"
                     value={newExam.state || ''}
                     onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
@@ -538,12 +539,13 @@ const ExamDashboard = () => {
 
               <Grid item xs={12}>
                 <FormControl fullWidth>
-                  <InputLabel id="subject-label">Subject</InputLabel>
+                  <InputLabel fullWidth id="subject-label">Subject</InputLabel>
                   <Select
                     labelId="subject-label"
                     value={newExam.subject || ''}
                     onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
                     displayEmpty
+                    fullWidth
                     renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select Subject</span>}
                   >
                     {[
@@ -558,12 +560,13 @@ const ExamDashboard = () => {
 
               <Grid item xs={12}>
                 <FormControl fullWidth>
-                  <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
+                  <InputLabel fullWidth id="gradeLevel-label">Grade Level</InputLabel>
                   <Select
                     labelId="gradeLevel-label"
                     value={newExam.gradeLevelId || ''}
                     onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
                     displayEmpty
+                    fullWidth
                     renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select Grade</span>}
                   >
                     {[...Array(11)].map((_, i) => (
