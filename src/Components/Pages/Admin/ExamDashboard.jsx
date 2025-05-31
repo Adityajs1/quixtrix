@@ -500,7 +500,9 @@ const ExamDashboard = () => {
 
 
       {/* Create Exam Dialog */}
-      <DialogContent>
+      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Create New Exam</DialogTitle>
+       <DialogContent>
   <Box mt={1}>
     <Grid container spacing={2}>
       {/* First Row */}
@@ -591,6 +593,25 @@ const ExamDashboard = () => {
   </Box>
 </DialogContent>
 
+
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
+            Cancel
+          </Button>
+          <Button
+            onClick={handleCreateExam}
+            color="primary"
+            variant="contained"
+            disabled={isCreating}
+          >
+            {isCreating ? (
+              <CircularProgress size={24} color="inherit" />
+            ) : (
+              'Create'
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
 
 
