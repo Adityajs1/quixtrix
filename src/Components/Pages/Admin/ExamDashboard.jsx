@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Box,
   Button,
@@ -20,47 +20,47 @@ import {
   DialogActions,
   Grid,
   TextField,
-} from '@mui/material';
+} from "@mui/material";
 
-import SearchIcon from '@mui/icons-material/Search';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { FormControl, InputLabel } from '@mui/material';
-import axios from 'axios';
+import SearchIcon from "@mui/icons-material/Search";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import { FormControl, InputLabel } from "@mui/material";
+import axios from "axios";
 import Swal from "sweetalert2";
 
 const ExamDashboard = () => {
-  const [selectedState, setSelectedState] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('');
-  const [selectedGrade, setSelectedGrade] = useState('');
+  const [selectedState, setSelectedState] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("");
+  const [selectedGrade, setSelectedGrade] = useState("");
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newExam, setNewExam] = useState({
-    examName: '',
-    state: '',
-    subject: '',
-    gradeLevelId: '',
-    year: ''
+    examName: "",
+    state: "",
+    subject: "",
+    gradeLevelId: "",
+    year: "",
   });
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editExam, setEditExam] = useState({
-    examName: '',
-    state: '',
-    subject: '',
-    gradeLevelId: '',
-    year: '',
+    examName: "",
+    state: "",
+    subject: "",
+    gradeLevelId: "",
+    year: "",
   });
 
   const fetchExams = async () => {
     setLoading(true);
     try {
-      const token = sessionStorage.getItem('accessToken');
+      const token = sessionStorage.getItem("accessToken");
       if (!token) {
-        console.error('No token found in sessionStorage');
+        console.error("No token found in sessionStorage");
         return;
       }
 
@@ -74,7 +74,7 @@ const ExamDashboard = () => {
       if (selectedGrade) params.gradeLevelId = selectedGrade;
 
       const response = await axios.get(
-        'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
+        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams",
         {
           params,
           headers: {
@@ -85,7 +85,7 @@ const ExamDashboard = () => {
 
       setExams(response.data || []);
     } catch (error) {
-      console.error('Error fetching exams:', error);
+      console.error("Error fetching exams:", error);
     } finally {
       setLoading(false);
     }
@@ -93,43 +93,47 @@ const ExamDashboard = () => {
 
   const handleDeleteClick = (examId) => {
     Swal.fire({
-      title: 'Are you sure?',
-      text: 'This action cannot be undone!',
-      icon: 'warning',
+      title: "Are you sure?",
+      text: "This action cannot be undone!",
+      icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, delete it!',
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        const token = sessionStorage.getItem('accessToken');
+        const token = sessionStorage.getItem("accessToken");
         if (!token) {
-          console.error('No token found in sessionStorage');
+          console.error("No token found in sessionStorage");
           return;
         }
 
-        fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`, {
-          method: 'DELETE',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
+        fetch(
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
           .then((response) => {
             if (!response.ok) {
-              throw new Error('Failed to delete exam');
+              throw new Error("Failed to delete exam");
             }
-            Swal.fire('Deleted!', 'The exam has been deleted.', 'success');
+            Swal.fire("Deleted!", "The exam has been deleted.", "success");
             // Optionally refetch data or remove item from state
-            setExams((prevExams) => prevExams.filter((exam) => exam.examId !== examId));
+            setExams((prevExams) =>
+              prevExams.filter((exam) => exam.examId !== examId)
+            );
           })
           .catch((error) => {
             console.error(error);
-            Swal.fire('Error', 'Something went wrong!', 'error');
+            Swal.fire("Error", "Something went wrong!", "error");
           });
       }
     });
   };
-
 
   const handleEditClick = (exam) => {
     setEditExam({ ...exam });
@@ -148,10 +152,10 @@ const ExamDashboard = () => {
       // === Validate All Fields ===
       if (!examName || !year || !state || !subject || !gradeLevelId) {
         Swal.fire({
-          icon: 'warning',
-          title: 'All fields are required!',
+          icon: "warning",
+          title: "All fields are required!",
           toast: true,
-          position: 'top-end',
+          position: "top-end",
           showConfirmButton: false,
           timer: 3000,
           timerProgressBar: true,
@@ -159,14 +163,13 @@ const ExamDashboard = () => {
         return;
       }
 
-      const token = sessionStorage.getItem('accessToken');
+      const token = sessionStorage.getItem("accessToken");
       if (!token) {
-        console.error('No token found in sessionStorage');
+        console.error("No token found in sessionStorage");
         return;
       }
 
       setIsUpdating(true); // Show loader
-
 
       await axios.put(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${editExam.examId}`,
@@ -182,21 +185,21 @@ const ExamDashboard = () => {
       fetchExams();
       handleDialogClose();
       Swal.fire({
-        icon: 'success',
-        title: 'Exam updated successfully!',
+        icon: "success",
+        title: "Exam updated successfully!",
         toast: true,
-        position: 'top-end',
+        position: "top-end",
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
       });
     } catch (error) {
-      console.error('Error updating exam:', error);
+      console.error("Error updating exam:", error);
       Swal.fire({
-        icon: 'error',
-        title: 'Failed to update exam',
+        icon: "error",
+        title: "Failed to update exam",
         toast: true,
-        position: 'top-end',
+        position: "top-end",
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
@@ -210,10 +213,10 @@ const ExamDashboard = () => {
     // Validate required fields
     if (!examName || !year || !state || !subject || !gradeLevelId) {
       Swal.fire({
-        icon: 'warning',
-        title: 'All fields are required!',
+        icon: "warning",
+        title: "All fields are required!",
         toast: true,
-        position: 'top-end',
+        position: "top-end",
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
@@ -224,14 +227,14 @@ const ExamDashboard = () => {
     setIsCreating(true); // Show loader
 
     try {
-      const token = sessionStorage.getItem('accessToken');
+      const token = sessionStorage.getItem("accessToken");
       if (!token) {
-        console.error('No token found');
+        console.error("No token found");
         return;
       }
 
       await axios.post(
-        'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
+        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams",
         newExam,
         {
           headers: {
@@ -241,10 +244,10 @@ const ExamDashboard = () => {
       );
 
       Swal.fire({
-        icon: 'success',
-        title: 'Exam created successfully!',
+        icon: "success",
+        title: "Exam created successfully!",
         toast: true,
-        position: 'top-end',
+        position: "top-end",
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
@@ -252,15 +255,20 @@ const ExamDashboard = () => {
 
       setCreateDialogOpen(false);
       fetchExams(); // Refresh the exam list
-      setNewExam({ examName: '', state: '', subject: '', gradeLevelId: '', year: '' });
-
+      setNewExam({
+        examName: "",
+        state: "",
+        subject: "",
+        gradeLevelId: "",
+        year: "",
+      });
     } catch (error) {
-      console.error('Error creating exam:', error);
+      console.error("Error creating exam:", error);
       Swal.fire({
-        icon: 'error',
-        title: 'Failed to create exam',
+        icon: "error",
+        title: "Failed to create exam",
         toast: true,
-        position: 'top-end',
+        position: "top-end",
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
@@ -271,10 +279,23 @@ const ExamDashboard = () => {
   };
 
   return (
-    <Box p={4}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
-        <Typography variant="h4" fontWeight="bold">Exam List</Typography>
-        <Button variant="contained" color="primary" onClick={() => setCreateDialogOpen(true)}>Create Exam</Button>
+    <Box p={2}>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={4}
+      >
+        <Typography variant="h4" fontWeight="bold">
+          Exam List
+        </Typography>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => setCreateDialogOpen(true)}
+        >
+          Create Exam
+        </Button>
       </Box>
 
       {/* Filters */}
@@ -287,13 +308,60 @@ const ExamDashboard = () => {
         >
           <MenuItem value="">State</MenuItem>
           {[
-            "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
-            "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
-            "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-            "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-            "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+            "Alabama",
+            "Alaska",
+            "Arizona",
+            "Arkansas",
+            "California",
+            "Colorado",
+            "Connecticut",
+            "Delaware",
+            "Florida",
+            "Georgia",
+            "Hawaii",
+            "Idaho",
+            "Illinois",
+            "Indiana",
+            "Iowa",
+            "Kansas",
+            "Kentucky",
+            "Louisiana",
+            "Maine",
+            "Maryland",
+            "Massachusetts",
+            "Michigan",
+            "Minnesota",
+            "Mississippi",
+            "Missouri",
+            "Montana",
+            "Nebraska",
+            "Nevada",
+            "New Hampshire",
+            "New Jersey",
+            "New Mexico",
+            "New York",
+            "North Carolina",
+            "North Dakota",
+            "Ohio",
+            "Oklahoma",
+            "Oregon",
+            "Pennsylvania",
+            "Rhode Island",
+            "South Carolina",
+            "South Dakota",
+            "Tennessee",
+            "Texas",
+            "Utah",
+            "Vermont",
+            "Virginia",
+            "Washington",
+            "West Virginia",
+            "Wisconsin",
+            "Wyoming",
           ].map((state) => (
-            <MenuItem key={state} value={state}>{state}</MenuItem>
+            <MenuItem key={state} value={state}>
+              {state}
+            </MenuItem>
           ))}
         </Select>
 
@@ -305,10 +373,20 @@ const ExamDashboard = () => {
         >
           <MenuItem value="">Select Subject</MenuItem>
           {[
-            "Mathematics", "Reading", "Writing", "Science", "Social Studies",
-            "Algebra I", "English I", "English II", "Biology", "U.S.History"
+            "Mathematics",
+            "Reading",
+            "Writing",
+            "Science",
+            "Social Studies",
+            "Algebra I",
+            "English I",
+            "English II",
+            "Biology",
+            "U.S.History",
           ].map((subject) => (
-            <MenuItem key={subject} value={subject}>{subject}</MenuItem>
+            <MenuItem key={subject} value={subject}>
+              {subject}
+            </MenuItem>
           ))}
         </Select>
 
@@ -320,7 +398,9 @@ const ExamDashboard = () => {
         >
           <MenuItem value=""> Select Grade</MenuItem>
           {[...Array(11)].map((_, i) => (
-            <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+            <MenuItem key={i + 2} value={i + 2}>
+              {i + 2}
+            </MenuItem>
           ))}
         </Select>
 
@@ -341,7 +421,7 @@ const ExamDashboard = () => {
         </Box>
       ) : exams.length === 0 ? (
         <Box textAlign="center" mt={8}>
-          <SearchIcon style={{ fontSize: 80, color: '#ccc' }} />
+          <SearchIcon style={{ fontSize: 80, color: "#ccc" }} />
           <Typography variant="h6" mt={2} fontWeight="bold">
             No exams found
           </Typography>
@@ -354,14 +434,16 @@ const ExamDashboard = () => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 'bold' }}>S.No</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Exam Name</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>State</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Subject</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Grade</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Year</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }}>Created</TableCell>
-                <TableCell sx={{ fontWeight: 'bold' }} align="center">Options</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>S.No</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Exam Name</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>State</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Subject</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Grade</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Year</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Created</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }} align="center">
+                  Options
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -373,9 +455,15 @@ const ExamDashboard = () => {
                   <TableCell>{exam.subject}</TableCell>
                   <TableCell>{exam.gradeLevelId}</TableCell>
                   <TableCell>{exam.year}</TableCell>
-                  <TableCell>{new Date(exam.createdAt).toLocaleDateString()}</TableCell>
+                  <TableCell>
+                    {new Date(exam.createdAt).toLocaleDateString()}
+                  </TableCell>
                   <TableCell align="center">
-                    <IconButton size="small" color="primary" onClick={() => handleEditClick(exam)}>
+                    <IconButton
+                      size="small"
+                      color="primary"
+                      onClick={() => handleEditClick(exam)}
+                    >
                       <EditIcon />
                     </IconButton>
                     <IconButton
@@ -394,7 +482,12 @@ const ExamDashboard = () => {
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={editDialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
+      <Dialog
+        open={editDialogOpen}
+        onClose={handleDialogClose}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle>Edit Exam</DialogTitle>
         <DialogContent>
           <Box mt={1}>
@@ -402,51 +495,116 @@ const ExamDashboard = () => {
               <Grid item xs={12}>
                 <TextField
                   label="Exam Name"
-                  value={editExam?.examName || ''}
-                  onChange={(e) => setEditExam({ ...editExam, examName: e.target.value })}
+                  value={editExam?.examName || ""}
+                  onChange={(e) =>
+                    setEditExam({ ...editExam, examName: e.target.value })
+                  }
                   fullWidth
                 />
               </Grid>
 
-              <Grid item xs={4}>
+              <Grid item xs={6}>
                 <FormControl fullWidth>
-                  <InputLabel id="state-label" fullWidth >State</InputLabel>
+                  <InputLabel id="state-label" fullWidth>
+                    State
+                  </InputLabel>
                   <Select
                     labelId="state-label"
-                    value={editExam?.state || ''}
+                    value={editExam?.state || ""}
                     label="State"
                     fullWidth
-                    onChange={(e) => setEditExam({ ...editExam, state: e.target.value })}
+                    onChange={(e) =>
+                      setEditExam({ ...editExam, state: e.target.value })
+                    }
                   >
                     {/* <MenuItem value="">Select State</MenuItem> */}
                     {[
-                      "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
-                      "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
-                      "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-                      "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-                      "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+                      "Alabama",
+                      "Alaska",
+                      "Arizona",
+                      "Arkansas",
+                      "California",
+                      "Colorado",
+                      "Connecticut",
+                      "Delaware",
+                      "Florida",
+                      "Georgia",
+                      "Hawaii",
+                      "Idaho",
+                      "Illinois",
+                      "Indiana",
+                      "Iowa",
+                      "Kansas",
+                      "Kentucky",
+                      "Louisiana",
+                      "Maine",
+                      "Maryland",
+                      "Massachusetts",
+                      "Michigan",
+                      "Minnesota",
+                      "Mississippi",
+                      "Missouri",
+                      "Montana",
+                      "Nebraska",
+                      "Nevada",
+                      "New Hampshire",
+                      "New Jersey",
+                      "New Mexico",
+                      "New York",
+                      "North Carolina",
+                      "North Dakota",
+                      "Ohio",
+                      "Oklahoma",
+                      "Oregon",
+                      "Pennsylvania",
+                      "Rhode Island",
+                      "South Carolina",
+                      "South Dakota",
+                      "Tennessee",
+                      "Texas",
+                      "Utah",
+                      "Vermont",
+                      "Virginia",
+                      "Washington",
+                      "West Virginia",
+                      "Wisconsin",
+                      "Wyoming",
                     ].map((state) => (
-                      <MenuItem key={state} value={state}>{state}</MenuItem>
+                      <MenuItem key={state} value={state}>
+                        {state}
+                      </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
               </Grid>
 
-              <Grid item xs={4}>
+              <Grid item xs={6}>
                 <FormControl fullWidth>
                   <InputLabel id="subject-label">Subject</InputLabel>
                   <Select
                     labelId="subject-label"
-                    value={editExam?.subject || ''}
+                    value={editExam?.subject || ""}
                     label="Subject"
-                    onChange={(e) => setEditExam({ ...editExam, subject: e.target.value })}
+                    onChange={(e) =>
+                      setEditExam({ ...editExam, subject: e.target.value })
+                    }
                   >
                     {/* <MenuItem value="">Select Subject</MenuItem> */}
                     {[
-                      "Mathematics", "Reading", "Writing", "Science", "Social Studies",
-                      "Algebra I", "English I", "English II", "Biology", "U.S.History"
+                      "Mathematics",
+                      "Reading",
+                      "Writing",
+                      "Science",
+                      "Social Studies",
+                      "Algebra I",
+                      "English I",
+                      "English II",
+                      "Biology",
+                      "U.S.History",
                     ].map((subject) => (
-                      <MenuItem key={subject} value={subject}>{subject}</MenuItem>
+                      <MenuItem key={subject} value={subject}>
+                        {subject}
+                      </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
@@ -457,13 +615,17 @@ const ExamDashboard = () => {
                   <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
                   <Select
                     labelId="gradeLevel-label"
-                    value={editExam?.gradeLevelId || ''}
+                    value={editExam?.gradeLevelId || ""}
                     label="Grade Level"
-                    onChange={(e) => setEditExam({ ...editExam, gradeLevelId: e.target.value })}
+                    onChange={(e) =>
+                      setEditExam({ ...editExam, gradeLevelId: e.target.value })
+                    }
                   >
                     {/* <MenuItem value="">Select Grade</MenuItem> */}
                     {[...Array(11)].map((_, i) => (
-                      <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
+                      <MenuItem key={i + 2} value={i + 2}>
+                        {i + 2}
+                      </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
@@ -473,8 +635,10 @@ const ExamDashboard = () => {
                 <TextField
                   label="Year"
                   type="number"
-                  value={editExam?.year || ''}
-                  onChange={(e) => setEditExam({ ...editExam, year: e.target.value })}
+                  value={editExam?.year || ""}
+                  onChange={(e) =>
+                    setEditExam({ ...editExam, year: e.target.value })
+                  }
                   fullWidth
                 />
               </Grid>
@@ -483,7 +647,11 @@ const ExamDashboard = () => {
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={handleDialogClose} color="secondary" variant="outlined">
+          <Button
+            onClick={handleDialogClose}
+            color="secondary"
+            variant="outlined"
+          >
             Cancel
           </Button>
           <Button
@@ -491,131 +659,229 @@ const ExamDashboard = () => {
             color="primary"
             variant="contained"
             disabled={isUpdating}
-            startIcon={isUpdating ? <CircularProgress size={20} color="inherit" /> : null}
+            startIcon={
+              isUpdating ? <CircularProgress size={20} color="inherit" /> : null
+            }
           >
-            {isUpdating ? 'Updating...' : 'Update'}
+            {isUpdating ? "Updating..." : "Update"}
           </Button>
         </DialogActions>
       </Dialog>
 
-
       {/* Create Exam Dialog */}
-     <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
-  <DialogTitle>Create New Exam</DialogTitle>
-  <DialogContent>
-    <Box mt={1}>
-      <Grid container spacing={2}>
-        {/* Row 1 */}
-        <Grid item xs={6}>
-          <TextField
-            label="Exam Name"
-            fullWidth
-            value={newExam.examName}
-            onChange={(e) => setNewExam({ ...newExam, examName: e.target.value })}
-          />
-        </Grid>
-        <Grid item xs={6}>
-          <FormControl fullWidth>
-            <InputLabel id="state-label">State</InputLabel>
-            <Select
-              labelId="state-label"
-              value={newExam.state || ''}
-              onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
-              displayEmpty
-              renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select State</span>}
-            >
-              {[
-                "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
-                "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
-                "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-                "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-                "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
-              ].map((state) => (
-                <MenuItem key={state} value={state}>{state}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+      <Dialog
+        open={createDialogOpen}
+        onClose={() => setCreateDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Create New Exam</DialogTitle>
+        <DialogContent>
+          <Box mt={1}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <TextField
+                  label="Exam Name"
+                  fullWidth
+                  value={newExam.examName}
+                  onChange={(e) =>
+                    setNewExam({ ...newExam, examName: e.target.value })
+                  }
+                />
+              </Grid>
 
-        {/* Row 2 */}
-        <Grid item xs={6}>
-          <FormControl fullWidth>
-            <InputLabel id="subject-label">Subject</InputLabel>
-            <Select
-              labelId="subject-label"
-              value={newExam.subject || ''}
-              onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
-              displayEmpty
-              renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select Subject</span>}
-            >
-              {[
-                "Mathematics", "Reading", "Writing", "Science", "Social Studies",
-                "Algebra I", "English I", "English II", "Biology", "U.S.History"
-              ].map((subject) => (
-                <MenuItem key={subject} value={subject}>{subject}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+              <Grid item xs={6}>
+                <FormControl fullWidth>
+                  <InputLabel fullWidth id="state-label">
+                    State
+                  </InputLabel>
+                  <Select
+                    fullWidth
+                    labelId="state-label"
+                    value={newExam.state || ""}
+                    onChange={(e) =>
+                      setNewExam({ ...newExam, state: e.target.value })
+                    }
+                    displayEmpty
+                    renderValue={(selected) =>
+                      selected ? (
+                        selected
+                      ) : (
+                        <span style={{ color: "#ff940500" }}>Select State</span>
+                      )
+                    }
+                  >
+                    {[
+                      "Alabama",
+                      "Alaska",
+                      "Arizona",
+                      "Arkansas",
+                      "California",
+                      "Colorado",
+                      "Connecticut",
+                      "Delaware",
+                      "Florida",
+                      "Georgia",
+                      "Hawaii",
+                      "Idaho",
+                      "Illinois",
+                      "Indiana",
+                      "Iowa",
+                      "Kansas",
+                      "Kentucky",
+                      "Louisiana",
+                      "Maine",
+                      "Maryland",
+                      "Massachusetts",
+                      "Michigan",
+                      "Minnesota",
+                      "Mississippi",
+                      "Missouri",
+                      "Montana",
+                      "Nebraska",
+                      "Nevada",
+                      "New Hampshire",
+                      "New Jersey",
+                      "New Mexico",
+                      "New York",
+                      "North Carolina",
+                      "North Dakota",
+                      "Ohio",
+                      "Oklahoma",
+                      "Oregon",
+                      "Pennsylvania",
+                      "Rhode Island",
+                      "South Carolina",
+                      "South Dakota",
+                      "Tennessee",
+                      "Texas",
+                      "Utah",
+                      "Vermont",
+                      "Virginia",
+                      "Washington",
+                      "West Virginia",
+                      "Wisconsin",
+                      "Wyoming",
+                    ].map((state) => (
+                      <MenuItem key={state} value={state}>
+                        {state}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
 
-        <Grid item xs={6}>
-          <FormControl fullWidth>
-            <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
-            <Select
-              labelId="gradeLevel-label"
-              value={newExam.gradeLevelId || ''}
-              onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
-              displayEmpty
-              renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select Grade</span>}
-            >
-              {[...Array(11)].map((_, i) => (
-                <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
+              <Grid item xs={6}>
+                <FormControl fullWidth>
+                  <InputLabel fullWidth id="subject-label">
+                    Subject
+                  </InputLabel>
+                  <Select
+                    labelId="subject-label"
+                    value={newExam.subject || ""}
+                    onChange={(e) =>
+                      setNewExam({ ...newExam, subject: e.target.value })
+                    }
+                    displayEmpty
+                    fullWidth
+                    renderValue={(selected) =>
+                      selected ? (
+                        selected
+                      ) : (
+                        <span style={{ color: "#ff940500" }}>
+                          Select Subject
+                        </span>
+                      )
+                    }
+                  >
+                    {[
+                      "Mathematics",
+                      "Reading",
+                      "Writing",
+                      "Science",
+                      "Social Studies",
+                      "Algebra I",
+                      "English I",
+                      "English II",
+                      "Biology",
+                      "U.S.History",
+                    ].map((subject) => (
+                      <MenuItem key={subject} value={subject}>
+                        {subject}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
 
-        {/* Row 3 */}
-        <Grid item xs={6}>
-          <TextField
-            label="Year"
-            type="number"
-            fullWidth
-            value={newExam.year}
-            onChange={(e) => setNewExam({ ...newExam, year: e.target.value })}
-          />
-        </Grid>
-        <Grid item xs={6}>
-          {/* Leave empty to match layout */}
-        </Grid>
-      </Grid>
+              <Grid item xs={12}>
+                <FormControl fullWidth>
+                  <InputLabel fullWidth id="gradeLevel-label">
+                    Grade Level
+                  </InputLabel>
+                  <Select
+                    labelId="gradeLevel-label"
+                    value={newExam.gradeLevelId || ""}
+                    onChange={(e) =>
+                      setNewExam({ ...newExam, gradeLevelId: e.target.value })
+                    }
+                    displayEmpty
+                    fullWidth
+                    renderValue={(selected) =>
+                      selected ? (
+                        selected
+                      ) : (
+                        <span style={{ color: "#ff940500" }}>Select Grade</span>
+                      )
+                    }
+                  >
+                    {[...Array(11)].map((_, i) => (
+                      <MenuItem key={i + 2} value={i + 2}>
+                        {i + 2}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              <Grid item xs={12}>
+                <TextField
+                  label="Year"
+                  type="number"
+                  fullWidth
+                  value={newExam.year}
+                  onChange={(e) =>
+                    setNewExam({ ...newExam, year: e.target.value })
+                  }
+                />
+              </Grid>
+            </Grid>
+          </Box>
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setCreateDialogOpen(false)}
+            color="secondary"
+            variant="outlined"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleCreateExam}
+            color="primary"
+            variant="contained"
+            disabled={isCreating}
+          >
+            {isCreating ? (
+              <CircularProgress size={24} color="inherit" />
+            ) : (
+              "Create"
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
-  </DialogContent>
-
-  <DialogActions sx={{ px: 3, pb: 2 }}>
-    <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
-      Cancel
-    </Button>
-    <Button
-      onClick={handleCreateExam}
-      color="primary"
-      variant="contained"
-      disabled={isCreating}
-    >
-      {isCreating ? (
-        <CircularProgress size={24} color="inherit" />
-      ) : (
-        'Create'
-      )}
-    </Button>
-  </DialogActions>
-</Dialog>
-
-
-
-
-    </Box>
-
   );
   <style>
     {`
@@ -623,7 +889,7 @@ const ExamDashboard = () => {
         padding-right: 100px;
       }
     `}
-  </style>
+  </style>;
 };
 
 export default ExamDashboard;
