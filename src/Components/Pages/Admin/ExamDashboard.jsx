@@ -137,7 +137,7 @@ const ExamDashboard = () => {
           },
         }
       );
-
+setIsUpdating(false);
       // Refetch updated exams
       fetchExams();
       handleDialogClose();
