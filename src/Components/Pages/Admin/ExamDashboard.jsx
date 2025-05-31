@@ -91,6 +91,46 @@ const ExamDashboard = () => {
     }
   };
 
+  const handleDeleteClick = (examId) => {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'This action cannot be undone!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const token = sessionStorage.getItem('accessToken');
+        if (!token) {
+          console.error('No token found in sessionStorage');
+          return;
+        }
+
+        fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`, {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error('Failed to delete exam');
+            }
+            Swal.fire('Deleted!', 'The exam has been deleted.', 'success');
+            // Optionally refetch data or remove item from state
+            setExams((prevExams) => prevExams.filter((exam) => exam.examId !== examId));
+          })
+          .catch((error) => {
+            console.error(error);
+            Swal.fire('Error', 'Something went wrong!', 'error');
+          });
+      }
+    });
+  };
+
+
   const handleEditClick = (exam) => {
     setEditExam({ ...exam });
     setEditDialogOpen(true);
@@ -103,29 +143,29 @@ const ExamDashboard = () => {
 
   const handleUpdate = async () => {
     try {
-     const { examName, year, state, subject, gradeLevelId } = editExam;
+      const { examName, year, state, subject, gradeLevelId } = editExam;
 
-  // === Validate All Fields ===
-  if (!examName || !year || !state || !subject || !gradeLevelId) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'All fields are required!',
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 3000,
-      timerProgressBar: true,
-    });
-    return;
-  }
+      // === Validate All Fields ===
+      if (!examName || !year || !state || !subject || !gradeLevelId) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'All fields are required!',
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 3000,
+          timerProgressBar: true,
+        });
+        return;
+      }
 
-  const token = sessionStorage.getItem('accessToken');
-  if (!token) {
-    console.error('No token found in sessionStorage');
-    return;
-  }
+      const token = sessionStorage.getItem('accessToken');
+      if (!token) {
+        console.error('No token found in sessionStorage');
+        return;
+      }
 
-  setIsUpdating(true); // Show loader
+      setIsUpdating(true); // Show loader
 
 
       await axios.put(
@@ -137,7 +177,7 @@ const ExamDashboard = () => {
           },
         }
       );
-setIsUpdating(false);
+      setIsUpdating(false);
       // Refetch updated exams
       fetchExams();
       handleDialogClose();
@@ -164,71 +204,71 @@ setIsUpdating(false);
     }
   };
 
- const handleCreateExam = async () => {
-  const { examName, year, state, subject, gradeLevelId } = newExam;
+  const handleCreateExam = async () => {
+    const { examName, year, state, subject, gradeLevelId } = newExam;
 
-  // Validate required fields
-  if (!examName || !year || !state || !subject || !gradeLevelId) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'All fields are required!',
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 3000,
-      timerProgressBar: true,
-    });
-    return;
-  }
-
-  setIsCreating(true); // Show loader
-
-  try {
-    const token = sessionStorage.getItem('accessToken');
-    if (!token) {
-      console.error('No token found');
+    // Validate required fields
+    if (!examName || !year || !state || !subject || !gradeLevelId) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'All fields are required!',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+      });
       return;
     }
 
-    await axios.post(
-      'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
-      newExam,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+    setIsCreating(true); // Show loader
+
+    try {
+      const token = sessionStorage.getItem('accessToken');
+      if (!token) {
+        console.error('No token found');
+        return;
       }
-    );
 
-    Swal.fire({
-      icon: 'success',
-      title: 'Exam created successfully!',
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 3000,
-      timerProgressBar: true,
-    });
+      await axios.post(
+        'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams',
+        newExam,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-    setCreateDialogOpen(false);
-    fetchExams(); // Refresh the exam list
-    setNewExam({ examName: '', state: '', subject: '', gradeLevelId: '', year: '' });
+      Swal.fire({
+        icon: 'success',
+        title: 'Exam created successfully!',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+      });
 
-  } catch (error) {
-    console.error('Error creating exam:', error);
-    Swal.fire({
-      icon: 'error',
-      title: 'Failed to create exam',
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 3000,
-      timerProgressBar: true,
-    });
-  } finally {
-    setIsCreating(false); // Hide loader
-  }
-};
+      setCreateDialogOpen(false);
+      fetchExams(); // Refresh the exam list
+      setNewExam({ examName: '', state: '', subject: '', gradeLevelId: '', year: '' });
+
+    } catch (error) {
+      console.error('Error creating exam:', error);
+      Swal.fire({
+        icon: 'error',
+        title: 'Failed to create exam',
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+      });
+    } finally {
+      setIsCreating(false); // Hide loader
+    }
+  };
 
   return (
     <Box p={4}>
@@ -338,7 +378,11 @@ setIsUpdating(false);
                     <IconButton size="small" color="primary" onClick={() => handleEditClick(exam)}>
                       <EditIcon />
                     </IconButton>
-                    <IconButton size="small" color="error">
+                    <IconButton
+                      size="small"
+                      color="error"
+                      onClick={() => handleDeleteClick(exam.examId)}
+                    >
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
@@ -443,14 +487,14 @@ setIsUpdating(false);
             Cancel
           </Button>
           <Button
-  onClick={handleUpdate}
-  color="primary"
-  variant="contained"
-  disabled={isUpdating}
-  startIcon={isUpdating ? <CircularProgress size={20} color="inherit" /> : null}
->
-  {isUpdating ? 'Updating...' : 'Update'}
-</Button>
+            onClick={handleUpdate}
+            color="primary"
+            variant="contained"
+            disabled={isUpdating}
+            startIcon={isUpdating ? <CircularProgress size={20} color="inherit" /> : null}
+          >
+            {isUpdating ? 'Updating...' : 'Update'}
+          </Button>
         </DialogActions>
       </Dialog>
 
@@ -546,18 +590,18 @@ setIsUpdating(false);
           <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
             Cancel
           </Button>
-         <Button
-  onClick={handleCreateExam}
-  color="primary"
-  variant="contained"
-  disabled={isCreating}
->
-  {isCreating ? (
-    <CircularProgress size={24} color="inherit" />
-  ) : (
-    'Create'
-  )}
-</Button>
+          <Button
+            onClick={handleCreateExam}
+            color="primary"
+            variant="contained"
+            disabled={isCreating}
+          >
+            {isCreating ? (
+              <CircularProgress size={24} color="inherit" />
+            ) : (
+              'Create'
+            )}
+          </Button>
         </DialogActions>
       </Dialog>
 
