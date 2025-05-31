@@ -123,87 +123,87 @@ function TeacherStudentTable() {
   const handleRowSelected = (state) => {
     setSelectedStudents(state.selectedRows);
   };
-const handleDeleteStudent = async (studentId) => {
-  const result = await Swal.fire({
-    title: 'Are you sure?',
-    text: 'Do you really want to delete this student?',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#d33',
-    cancelButtonColor: '#3085d6',
-    confirmButtonText: 'Yes, delete',
-  });
+  const handleDeleteStudent = async (studentId) => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'Do you really want to delete this student?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete',
+    });
 
-  if (!result.isConfirmed) return;
+    if (!result.isConfirmed) return;
 
-  const accessToken = getAccessToken();
+    const accessToken = getAccessToken();
 
-  try {
-    const response = await axios.delete(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentId}`,
-      {
-        headers: {
-          accept: '*/*',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
+    try {
+      const response = await axios.delete(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentId}`,
+        {
+          headers: {
+            accept: '*/*',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (response.status === 200 || response.status === 204) {
+        Swal.fire('Deleted!', 'Student has been deleted.', 'success');
+        await fetchStudents(); // Refresh the list
+      } else {
+        Swal.fire('Failed!', 'Failed to delete student.', 'error');
       }
-    );
-
-    if (response.status === 200 || response.status === 204) {
-      Swal.fire('Deleted!', 'Student has been deleted.', 'success');
-      await fetchStudents(); // Refresh the list
-    } else {
-      Swal.fire('Failed!', 'Failed to delete student.', 'error');
+    } catch (error) {
+      console.error('Error deleting student:', error);
+      Swal.fire('Error!', 'An error occurred while deleting the student.', 'error');
     }
-  } catch (error) {
-    console.error('Error deleting student:', error);
-    Swal.fire('Error!', 'An error occurred while deleting the student.', 'error');
-  }
-};
+  };
 
-const handleDeleteSelected = async () => {
-  if (selectedStudents.length === 0) return;
+  const handleDeleteSelected = async () => {
+    if (selectedStudents.length === 0) return;
 
-  const result = await Swal.fire({
-    title: 'Are you sure?',
-    text: `Do you really want to delete ${selectedStudents.length} student(s)?`,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonColor: '#d33',
-    cancelButtonColor: '#3085d6',
-    confirmButtonText: 'Yes, delete them!',
-  });
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you really want to delete ${selectedStudents.length} student(s)?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete them!',
+    });
 
-  if (!result.isConfirmed) return;
+    if (!result.isConfirmed) return;
 
-  const accessToken = getAccessToken();
-  const studentIds = selectedStudents.map((student) => student.studentId).join(',');
+    const accessToken = getAccessToken();
+    const studentIds = selectedStudents.map((student) => student.studentId).join(',');
 
-  try {
-    const response = await axios.delete(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
-      {
-        headers: {
-          accept: '*/*',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`,
-        },
+    try {
+      const response = await axios.delete(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
+        {
+          headers: {
+            accept: '*/*',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      if (response.status === 200 || response.status === 204) {
+        Swal.fire('Deleted!', 'Selected students have been deleted.', 'success');
+        await fetchStudents(); // Refresh the list
+        setSelectedStudents([]); // Clear selection
+      } else {
+        Swal.fire('Failed!', 'Failed to delete students.', 'error');
       }
-    );
-
-    if (response.status === 200 || response.status === 204) {
-      Swal.fire('Deleted!', 'Selected students have been deleted.', 'success');
-      await fetchStudents(); // Refresh the list
-      setSelectedStudents([]); // Clear selection
-    } else {
-      Swal.fire('Failed!', 'Failed to delete students.', 'error');
+    } catch (error) {
+      console.error('Error deleting students:', error);
+      Swal.fire('Error!', 'An error occurred while deleting students.', 'error');
     }
-  } catch (error) {
-    console.error('Error deleting students:', error);
-    Swal.fire('Error!', 'An error occurred while deleting students.', 'error');
-  }
-};
+  };
 
 
   const filteredStudents = students.filter((student) =>
@@ -241,7 +241,7 @@ const handleDeleteSelected = async () => {
             <EditIcon />
           </IconButton>
           {/* Optional: Replace below with delete confirmation dialog */}
-          <IconButton color="error"  onClick={() => handleDeleteStudent(row.studentId)}>
+          <IconButton color="error" onClick={() => handleDeleteStudent(row.studentId)}>
             <DeleteIcon />
           </IconButton>
         </Box>
@@ -271,16 +271,16 @@ const handleDeleteSelected = async () => {
         sx={{ mb: 2 }}
       />
 
- {selectedStudents.length > 0 && (
-  <Button
-    variant="contained"
-    color="error"
-    onClick={handleDeleteSelected}
-    style={{ marginBottom: '1rem' }}
-  >
-    Delete Selected
-  </Button>
-)}
+      {selectedStudents.length > 0 && (
+        <Button
+          variant="contained"
+          color="error"
+          onClick={handleDeleteSelected}
+          style={{ marginBottom: '1rem' }}
+        >
+          Delete Selected
+        </Button>
+      )}
 
 
       {loading ? (
@@ -305,87 +305,100 @@ const handleDeleteSelected = async () => {
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>Edit Student</DialogTitle>
         <DialogContent>
-                  <Box sx={{ mt: 2 }}>
-                    <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                        <TextField
-                          label="First Name"
-                          value={formData.firstName || ''}
-                          onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                          fullWidth
-                        />
-                      
-                        <TextField
-                          label="Last Name"
-                          value={formData.lastName || ''}
-                          onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                          fullWidth
-                        />
-                        </Box>
-                      <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                        <TextField label="Email" value={formData.emailAddress || ''} fullWidth disabled />
-                      
-                      
-                        <TextField
-                          label="Phone Number"
-                          value={formData.phoneNumber || ''}
-                          onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-                          fullWidth
-                        />
-                      </Box>
-                      <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                        <TextField label="Gender" value={formData.gender || ''} fullWidth disabled />
-                      
-                        <TextField
-                          label="Grade Level"
-                          value={formData.gradeLevel || ''}
-                          onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
-                          fullWidth
-                        />
-                      </Box>
-                    
-        
-                    <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                      <TextField
-                        label="Street"
-                        name="streetName"
-                        value={formData.address?.streetName || ''}
-                        onChange={handleChange}
-                        fullWidth
-                      />
-                      <TextField
-                        label="City"
-                        name="city"
-                        value={formData.address?.city || ''}
-                        onChange={handleChange}
-                        fullWidth
-                      />
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-                      <FormControl fullWidth>
-                        <InputLabel id="state-label">State</InputLabel>
-                        <Select
-                          labelId="state-label"
-                          name="state"
-                          value={formData.address?.state || ''}
-                          onChange={handleChange}
-                          label="State"
-                        >
-                          <MenuItem value="">Select State</MenuItem>
-                          {usStates.map((state) => (
-                            <MenuItem key={state} value={state}>{state}</MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                      <TextField
-                        label="Zip Code"
-                        name="zipCode"
-                        value={formData.address?.zipCode || ''}
-                        onChange={handleChange}
-                        fullWidth
-                      />
-                    </Box>
-                  </Box>
-                </DialogContent>
+          <Box sx={{ mt: 2 }}>
+            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+              <TextField
+                label="First Name"
+                value={formData.firstName || ''}
+                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                fullWidth
+              />
+
+              <TextField
+                label="Last Name"
+                value={formData.lastName || ''}
+                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                fullWidth
+              />
+            </Box>
+            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+              <TextField label="Email" value={formData.emailAddress || ''} fullWidth disabled />
+
+
+              <TextField
+                label="Phone Number"
+                value={formData.phoneNumber || ''}
+                onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                fullWidth
+              />
+            </Box>
+            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+              <TextField label="Gender" value={formData.gender || ''} fullWidth disabled />
+
+              <FormControl fullWidth>
+                <InputLabel id="grade-level-label">Grade Level</InputLabel>
+                <Select
+                  labelId="grade-level-label"
+                  id="grade-level"
+                  value={formData.gradeLevel || ''}
+                  label="Grade Level"
+                  onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })}
+                >
+                  {[...Array(11)].map((_, i) => {
+                    const grade = i + 2;
+                    return (
+                      <MenuItem key={grade} value={grade}>
+                        {grade}
+                      </MenuItem>
+                    );
+                  })}
+                </Select>
+              </FormControl>
+            </Box>
+
+
+            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+              <TextField
+                label="Street"
+                name="streetName"
+                value={formData.address?.streetName || ''}
+                onChange={handleChange}
+                fullWidth
+              />
+              <TextField
+                label="City"
+                name="city"
+                value={formData.address?.city || ''}
+                onChange={handleChange}
+                fullWidth
+              />
+            </Box>
+            <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+              <FormControl fullWidth>
+                <InputLabel id="state-label">State</InputLabel>
+                <Select
+                  labelId="state-label"
+                  name="state"
+                  value={formData.address?.state || ''}
+                  onChange={handleChange}
+                  label="State"
+                >
+                  <MenuItem value="">Select State</MenuItem>
+                  {usStates.map((state) => (
+                    <MenuItem key={state} value={state}>{state}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <TextField
+                label="Zip Code"
+                name="zipCode"
+                value={formData.address?.zipCode || ''}
+                onChange={handleChange}
+                fullWidth
+              />
+            </Box>
+          </Box>
+        </DialogContent>
         <DialogActions sx={{ justifyContent: 'center', pb: 2 }}>
           <Button onClick={() => setEditModalOpen(false)}>Cancel</Button>
           <Button onClick={handleEditSubmit} variant="contained">Save</Button>
