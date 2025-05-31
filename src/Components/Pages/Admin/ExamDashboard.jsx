@@ -478,7 +478,7 @@ const ExamDashboard = () => {
                     value={newExam.state || ''}
                     onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
                     displayEmpty
-                    renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}></span>}
+                    renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select State</span>}
                   >
                     {["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
                       "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
@@ -500,7 +500,7 @@ const ExamDashboard = () => {
                     value={newExam.subject || ''}
                     onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
                     displayEmpty
-                    renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}></span>}
+                    renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select Subject</span>}
                   >
                     {[
                       "Mathematics", "Reading", "Writing", "Science", "Social Studies",
@@ -520,7 +520,7 @@ const ExamDashboard = () => {
                     value={newExam.gradeLevelId || ''}
                     onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
                     displayEmpty
-                    renderValue={(selected) => selected ? selected : <span style={{ color: '#aaa' }}></span>}
+                    renderValue={(selected) => selected ? selected : <span style={{ color: '#ff940500' }}>Select Grade</span>}
                   >
                     {[...Array(11)].map((_, i) => (
                       <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
