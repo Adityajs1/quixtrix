@@ -503,7 +503,7 @@ const ExamDashboard = () => {
                 />
               </Grid>
 
-              <Grid item xs={6}>
+              <Grid item xs={6} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="state-label" fullWidth>
                     State
@@ -578,7 +578,7 @@ const ExamDashboard = () => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={6}>
+              <Grid item xs={6}  className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="subject-label">Subject</InputLabel>
                   <Select
@@ -610,7 +610,7 @@ const ExamDashboard = () => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={12}>
+              <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
                   <Select
@@ -690,7 +690,7 @@ const ExamDashboard = () => {
                 />
               </Grid>
 
-              <Grid item xs={6}>
+              <Grid item xs={6} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel fullWidth id="state-label">
                     State
@@ -771,7 +771,7 @@ const ExamDashboard = () => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={6}>
+              <Grid item xs={6} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel fullWidth id="subject-label">
                     Subject
@@ -814,7 +814,7 @@ const ExamDashboard = () => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={12}>
+              <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel fullWidth id="gradeLevel-label">
                     Grade Level
@@ -881,15 +881,19 @@ const ExamDashboard = () => {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
-  );
-  <style>
+      <style>
     {`
       .custom-padding-right {
         padding-right: 100px;
       }
+      .select-grid {
+        width: 223px;
+      }
     `}
   </style>;
+    </Box>
+  );
+  
 };
 
 export default ExamDashboard;
