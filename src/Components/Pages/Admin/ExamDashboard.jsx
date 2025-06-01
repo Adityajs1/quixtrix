@@ -691,13 +691,14 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth>
-                  <InputLabel fullWidth id="state-label">
+                <FormControl fullWidth variant="outlined">
+                  <InputLabel id="state-label">
                     State
                   </InputLabel>
                   <Select
                     fullWidth
                     labelId="state-label"
+                    label="State"
                     value={newExam.state || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, state: e.target.value })
@@ -772,12 +773,13 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth>
-                  <InputLabel fullWidth id="subject-label">
+                <FormControl fullWidth variant="outlined">
+                  <InputLabel id="subject-label">
                     Subject
                   </InputLabel>
                   <Select
                     labelId="subject-label"
+                    label="Subject"
                     value={newExam.subject || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, subject: e.target.value })
@@ -815,12 +817,13 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={12} className="select-grid">
-                <FormControl fullWidth>
-                  <InputLabel fullWidth id="gradeLevel-label">
+                <FormControl fullWidth variant="outlined">
+                  <InputLabel id="gradeLevel-label">
                     Grade Level
                   </InputLabel>
                   <Select
                     labelId="gradeLevel-label"
+                    label="Grade Level"
                     value={newExam.gradeLevelId || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, gradeLevelId: e.target.value })
@@ -887,7 +890,7 @@ const ExamDashboard = () => {
         padding-right: 100px;
       }
       .select-grid {
-        width: 223px;
+        width: 226px;
       }
     `}
   </style>;
