@@ -9,6 +9,12 @@ import {
   Modal,
   IconButton,
 } from "@mui/material";
+import {
+  Grid,
+  Card,
+  CardContent,
+  Avatar,
+} from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import Swal from "sweetalert2";
@@ -404,46 +410,63 @@ const customStyles = {
       )}
 
       {showTeachersTable && (
-        <Paper elevation={3} sx={{ p: 4 }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-            <Typography variant="h5" gutterBottom>
-              Teachers List
-            </Typography>
-            {/* <Button variant="contained" color="primary" onClick={handleOpenModal}>
-              Create 
-            </Button> */}
-          </Box>
-          <DataTable
-            columns={teacherColumns}
-              data={Array.isArray(filteredTeachers) ? filteredTeachers : []}
-            pagination
-            highlightOnHover
-            striped
-            responsive
-            customStyles={customStyles}
-            persistTableHead
-            subHeader
-            subHeaderComponent={
-                <Box display="flex" justifyContent="flex-start" width="100%">
-              <TextField
-                placeholder="Search Teachers"
-                variant="outlined"
-                value={searchText}
-                onChange={handleTeacherSearch}
-                sx={{
-        height: '35px', // Set a reasonable height
+       <Paper elevation={3} sx={{ p: 4 }}>
+  <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+    <Typography variant="h5" gutterBottom>
+      Teachers List
+    </Typography>
+  </Box>
+
+  <Box display="flex" justifyContent="flex-start" mb={2}>
+    <TextField
+      placeholder="Search Teachers"
+      variant="outlined"
+      value={searchText}
+      onChange={handleTeacherSearch}
+      sx={{
+        width: '300px',
         '& .MuiInputBase-root': {
-          height: '100%', // Ensures the inner input respects the height
+          height: '40px',
         },
         '& .MuiOutlinedInput-input': {
-          padding: '8px', // Adjust padding for better appearance
+          padding: '10px',
         },
       }}
-              />
-              </Box>
-            }
+    />
+  </Box>
+
+  <Grid container spacing={3}>
+    {filteredTeachers.map((teacher, index) => (
+      <Grid item xs={12} sm={6} md={4} lg={3} key={teacher.accountId || index}>
+        <Card sx={{ display: 'flex', alignItems: 'center', padding: 2, boxShadow: 3 }}>
+          <Avatar
+            src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
+            alt={teacher.firstName}
+            sx={{ width: 56, height: 56, marginRight: 2 }}
           />
-        </Paper>
+          <CardContent sx={{ padding: 0 }}>
+            <Typography variant="subtitle1" fontWeight="bold">
+              {teacher.firstName} {teacher.lastName}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {teacher.emailAddress || 'Email not provided'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {teacher.phoneNumber || 'Phone not provided'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Status: {teacher.accountStatus}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ID: {teacher.accountId}
+            </Typography>
+          </CardContent>
+        </Card>
+      </Grid>
+    ))}
+  </Grid>
+</Paper>
+
       )}
 
       <Modal open={openModal} onClose={handleCloseModal}>
