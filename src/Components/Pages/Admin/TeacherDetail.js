@@ -20,7 +20,7 @@ import { Edit as EditIcon } from '@mui/icons-material';
 import Swal from 'sweetalert2';
 
 function TeacherDetails() {
-  const { teacherId } = useParams(); // Get teacherId from URL params
+  const { teacherId } = useParams(); 
   const [teacher, setTeacher] = useState(null);
   const [students, setStudents] = useState([]);
   const [searchText, setSearchText] = useState('');
