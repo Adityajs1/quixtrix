@@ -440,7 +440,7 @@ const customStyles = {
       <Grid item xs={12} sm={6} md={4} lg={3} key={teacher.accountId || index}>
       <Card
   sx={{
-    width: 300, // fixed width for all cards
+    width: 400, // fixed width for all cards
     m: 2,
     p: 2,
     cursor: 'pointer',
