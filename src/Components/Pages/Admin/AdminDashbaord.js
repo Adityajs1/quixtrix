@@ -438,7 +438,24 @@ const customStyles = {
   <Grid container spacing={3}>
     {filteredTeachers.map((teacher, index) => (
       <Grid item xs={12} sm={6} md={4} lg={3} key={teacher.accountId || index}>
-        <Card sx={{ display: 'flex', alignItems: 'center', padding: 2, boxShadow: 3 }}>
+      <Card
+  sx={{
+    width: 300, // fixed width for all cards
+    m: 2,
+    p: 2,
+    cursor: 'pointer',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    textAlign: 'center',
+    transition: 'transform 0.2s',
+    '&:hover': {
+      transform: 'scale(1.02)',
+      boxShadow: 6,
+    },
+  }}
+  onClick={() => handleNameClick(teacher)} // make entire card clickable
+>
           <Avatar
             src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
             alt={teacher.firstName}
