@@ -462,7 +462,8 @@ function TeacherDetails() {
               boxShadow: 6,
             },
           }}
-          onClick={() => handleNameClick(student)} // Make entire card clickable
+          // onClick={() => handleNameClick(student)} 
+          // Make entire card clickable
         >
           <Avatar
             src={student.avatarUrl || "https://via.placeholder.com/56"} // fallback image
