@@ -437,7 +437,7 @@ const customStyles = {
 
   <Grid container spacing={3}>
     {filteredTeachers.map((teacher, index) => (
-      <Grid item xs={12} sm={6} md={4} lg={4} key={teacher.accountId || index}>
+      <Grid item xs={12} sm={4} md={4} lg={4} key={teacher.accountId || index}>
       <Card
  sx={{
   width: 400,
