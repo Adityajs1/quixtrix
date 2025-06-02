@@ -8,6 +8,12 @@ import {
   Button,
   Modal,
 } from '@mui/material';
+import {
+  Grid,
+  Card,
+  CardContent,
+  Avatar,
+} from "@mui/material";
 import DataTable from 'react-data-table-component';
 import axios from 'axios';
 import { Edit as EditIcon } from '@mui/icons-material';
@@ -405,53 +411,86 @@ function TeacherDetails() {
 </Paper>
 
 
+    
       <Paper elevation={3} sx={{ p: 4 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h4" gutterBottom>
-          Student List
-        </Typography>
-        {/* <Button variant="contained" color="primary" onClick={() => setCreateModalOpen(true)}>
-            Create
-          </Button> */}
-          </Box>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <TextField
-            placeholder="Search Students"
-            variant="outlined"
-            value={searchText}
-            onChange={handleSearch}
-            sx={{
-        height: '35px', // Set a reasonable height
+  <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+    <Typography variant="h5" gutterBottom>
+      Student List
+    </Typography>
+  </Box>
+
+  <Box display="flex" justifyContent="flex-start" mb={2}>
+    <TextField
+      placeholder="Search Students"
+      variant="outlined"
+      value={searchText}
+      onChange={handleSearch}
+      sx={{
+        width: '300px',
         '& .MuiInputBase-root': {
-          height: '100%', // Ensures the inner input respects the height
+          height: '40px',
         },
         '& .MuiOutlinedInput-input': {
-          padding: '8px', // Adjust padding for better appearance
+          padding: '10px',
         },
       }}
+    />
+  </Box>
+
+  <Grid container spacing={3}>
+    {filteredStudents.map((student, index) => (
+      <Grid item xs={12} sm={4} md={4} lg={4} key={student.studentId || index}>
+        <Card
+          sx={{
+            width: 400,
+            m: 2,
+            p: 2,
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            background: 'rgba(255, 255, 255, 0.1)',
+            boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            borderRadius: '16px',
+            transition: 'transform 0.2s',
+            '&:hover': {
+              transform: 'scale(1.02)',
+              boxShadow: 6,
+            },
+          }}
+          onClick={() => handleNameClick(student)} // Make entire card clickable
+        >
+          <Avatar
+            src={student.avatarUrl || "https://via.placeholder.com/56"} // fallback image
+            alt={`${student.firstName} ${student.lastName}`}
+            sx={{ width: 56, height: 56, marginBottom: 1 }}
           />
-          {selectedStudents.length > 0 && (
-            <Button
-              variant="contained"
-              color="error"
-              onClick={handleDeleteSelected}
-            >
-              Delete Selected
-            </Button>
-          )}
-        </Box>
-        <DataTable
-          columns={columns}
-          data={filteredStudents}
-          pagination
-          highlightOnHover
-          striped
-          responsive
-          customStyles={customStyles}
-          // selectableRows 
-          onSelectedRowsChange={handleRowSelected}
-        />
-      </Paper>
+          <CardContent sx={{ padding: 0 }}>
+            <Typography variant="subtitle1" fontWeight="bold">
+              {student.firstName} {student.lastName}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {student.email || 'Email not provided'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {student.phone || 'Phone not provided'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Status: {student.status || 'N/A'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ID: {student.studentId}
+            </Typography>
+          </CardContent>
+        </Card>
+      </Grid>
+    ))}
+  </Grid>
+</Paper>
 
       {/* Create Modal */}
       <Modal
