@@ -408,10 +408,16 @@ const ExamDashboard = () => {
           variant="contained"
           color="primary"
           onClick={fetchExams}
-          sx={{ minWidth: 120 }}
+          disabled={!selectedState || !selectedSubject || !selectedGrade}
+          sx={{
+            minWidth: 120,
+            backgroundColor: (!selectedState || !selectedSubject || !selectedGrade) ? 'grey.400' : undefined,
+            color: (!selectedState || !selectedSubject || !selectedGrade) ? 'white' : undefined,
+          }}
         >
           Apply
         </Button>
+
       </Box>
 
       {/* Loader and Table */}
