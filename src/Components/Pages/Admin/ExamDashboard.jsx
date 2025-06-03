@@ -578,7 +578,7 @@ const ExamDashboard = () => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={6}  className="select-grid">
+              <Grid item xs={6} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="subject-label">Subject</InputLabel>
                   <Select
@@ -630,18 +630,26 @@ const ExamDashboard = () => {
                   </Select>
                 </FormControl>
               </Grid>
-
-              <Grid item xs={12}>
-                <TextField
-                  label="Year"
-                  type="number"
-                  value={editExam?.year || ""}
-                  onChange={(e) =>
-                    setEditExam({ ...editExam, year: e.target.value })
-                  }
-                  fullWidth
-                />
+              <Grid item xs={12} className="select-grid">
+                <FormControl fullWidth>
+                  <InputLabel id="gradeLevel-label">Year</InputLabel>
+                  <Select
+                    label="Year"
+                    type="number"
+                    value={editExam?.year || ""}
+                    onChange={(e) =>
+                      setEditExam({ ...editExam, year: e.target.value })
+                    }
+                  >
+                    {Array.from({ length: 21 }, (_, i) => 2012 + i).map((year) => (
+                      <MenuItem key={year} value={year}>
+                        {year}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
+
             </Grid>
           </Box>
         </DialogContent>
@@ -885,7 +893,7 @@ const ExamDashboard = () => {
         </DialogActions>
       </Dialog>
       <style>
-    {`
+        {`
       .custom-padding-right {
         padding-right: 100px;
       }
@@ -893,10 +901,10 @@ const ExamDashboard = () => {
         width: 226px;
       }
     `}
-  </style>
+      </style>
     </Box>
   );
-  
+
 };
 
 export default ExamDashboard;
