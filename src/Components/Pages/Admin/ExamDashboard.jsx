@@ -855,16 +855,25 @@ const ExamDashboard = () => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={12}>
-                <TextField
-                  label="Year"
-                  type="number"
-                  fullWidth
-                  value={newExam.year}
-                  onChange={(e) =>
-                    setNewExam({ ...newExam, year: e.target.value })
-                  }
-                />
+              <Grid item xs={12} className="select-grid">
+                <FormControl fullWidth>
+                  <InputLabel id="gradeLevel-label">Year</InputLabel>
+                  <Select
+                    label="Year"
+                    type="number"
+                    fullWidth
+                    value={newExam.year}
+                    onChange={(e) =>
+                      setNewExam({ ...newExam, year: e.target.value })
+                    }
+                  >
+                    {Array.from({ length: 21 }, (_, i) => 2012 + i).map((year) => (
+                      <MenuItem key={year} value={year}>
+                        {year}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
             </Grid>
           </Box>
