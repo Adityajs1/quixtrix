@@ -893,7 +893,7 @@ const ExamDashboard = () => {
         width: 226px;
       }
     `}
-  </style>;
+  </style>
     </Box>
   );
   
