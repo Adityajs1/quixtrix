@@ -705,7 +705,7 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth variant="outlined">
+                <FormControl fullWidth >
                   <InputLabel id="state-label">
                     State
                   </InputLabel>
@@ -787,7 +787,7 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth variant="outlined">
+                <FormControl fullWidth>
                   <InputLabel id="subject-label">
                     Subject
                   </InputLabel>
@@ -831,7 +831,7 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={12} className="select-grid">
-                <FormControl fullWidth variant="outlined">
+                <FormControl fullWidth >
                   <InputLabel id="gradeLevel-label">
                     Grade Level
                   </InputLabel>
