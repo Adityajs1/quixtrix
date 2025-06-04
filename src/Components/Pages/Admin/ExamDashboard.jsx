@@ -705,7 +705,7 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth >
+                <FormControl fullWidth variant="outlined">
                   <InputLabel id="state-label">
                     State
                   </InputLabel>
@@ -722,7 +722,7 @@ const ExamDashboard = () => {
                       selected ? (
                         selected
                       ) : (
-                        <span style={{ color: "#ff940500" }}>Select State</span>
+                        <span style={{ color: "#ff940500" }}></span>
                       )
                     }
                   >
@@ -787,7 +787,7 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth>
+                <FormControl fullWidth variant="outlined">
                   <InputLabel id="subject-label">
                     Subject
                   </InputLabel>
@@ -805,8 +805,7 @@ const ExamDashboard = () => {
                         selected
                       ) : (
                         <span style={{ color: "#ff940500" }}>
-                          Select Subject
-                        </span>
+                                                  </span>
                       )
                     }
                   >
@@ -831,7 +830,7 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={12} className="select-grid">
-                <FormControl fullWidth >
+                <FormControl fullWidth variant="outlined">
                   <InputLabel id="gradeLevel-label">
                     Grade Level
                   </InputLabel>
@@ -848,7 +847,7 @@ const ExamDashboard = () => {
                       selected ? (
                         selected
                       ) : (
-                        <span style={{ color: "#ff940500" }}>Select Grade</span>
+                        <span style={{ color: "#ff940500" }}></span>
                       )
                     }
                   >
