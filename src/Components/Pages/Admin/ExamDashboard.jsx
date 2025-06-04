@@ -722,7 +722,7 @@ const ExamDashboard = () => {
                       selected ? (
                         selected
                       ) : (
-                        <span style={{ color: "#ff940500" }}></span>
+                        <span style={{ color: "#000", fontSize: "0.01px" }}>Select State</span>
                       )
                     }
                   >
@@ -805,7 +805,8 @@ const ExamDashboard = () => {
                         selected
                       ) : (
                         <span style={{ color: "#ff940500" }}>
-                                                  </span>
+                          Select Subject
+                        </span>
                       )
                     }
                   >
@@ -847,10 +848,10 @@ const ExamDashboard = () => {
                       selected ? (
                         selected
                       ) : (
-                        <span style={{ color: "#ff940500" }}></span>
+                        <span style={{ color: "#ff940500" }}>Select Grade</span>
                       )
                     }
-                  > 
+                  >
                     {[...Array(11)].map((_, i) => (
                       <MenuItem key={i + 2} value={i + 2}>
                         {i + 2}
@@ -858,7 +859,7 @@ const ExamDashboard = () => {
                     ))}
                   </Select>
                 </FormControl>
-              </Grid>  
+              </Grid>
 
               <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
