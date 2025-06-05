@@ -20,7 +20,7 @@ import { Edit as EditIcon } from '@mui/icons-material';
 import Swal from 'sweetalert2';
 
 function TeacherDetails() {
-  const { teacherId } = useParams(); 
+  const { teacherId } = useParams();
   const [teacher, setTeacher] = useState(null);
   const [students, setStudents] = useState([]);
   const [searchText, setSearchText] = useState('');
@@ -60,7 +60,7 @@ function TeacherDetails() {
   // Function to fetch teacher details
   const fetchTeacherDetails = async () => {
     const accessToken = localStorage.getItem('accessToken') ||
-  sessionStorage.getItem("accessToken");
+      sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
       setLoading(false);
@@ -95,7 +95,7 @@ function TeacherDetails() {
   // Function to fetch students list for the teacher
   const fetchStudents = async () => {
     const accessToken = localStorage.getItem('accessToken') ||
-  sessionStorage.getItem("accessToken");
+      sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
       setLoading(false);
@@ -140,7 +140,7 @@ function TeacherDetails() {
 
   const handleCreateStudent = async () => {
     const accessToken = localStorage.getItem('accessToken') ||
-  sessionStorage.getItem("accessToken");
+      sessionStorage.getItem("accessToken");
 
     // Validate input fields
     const errors = {};
@@ -231,45 +231,45 @@ function TeacherDetails() {
     setFilteredStudents(filtered);
   };
 
-    // Handle select/deselect students
-    const handleRowSelected = (state) => {
-        setSelectedStudents(state.selectedRows); // Only keep selected rows
-      };
-    
-      // Handle delete of selected students
-      const handleDeleteSelected = async () => {
-        const accessToken = localStorage.getItem('accessToken') ||
-  sessionStorage.getItem("accessToken");
-        const studentIds = selectedStudents.map((student) => student.studentId).join(',');
-    
-        try {
-          const response = await axios.delete(
-            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
-            {
-              headers: {
-                accept: '*/*',
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${accessToken}`, // Include access token
-              },
-            }
-          );
-    
-          if (response.status === 200 || response.status === 204) {
-            Swal.fire('Deleted!', 'The selected students have been deleted successfully.', 'success');
-            const remainingStudents = students.filter(
-              (student) => !selectedStudents.find((s) => s.studentId === student.studentId)
-            );
-            setStudents(remainingStudents);
-            setFilteredStudents(remainingStudents);
-            setSelectedStudents([]); // Clear selected students
-          } else {
-            Swal.fire('Failed!', 'Failed to delete the students. Please try again.', 'error');
-          }
-        } catch (error) {
-          console.error('Error deleting students:', error);
-          Swal.fire('Error!', 'An error occurred while deleting the students.', 'error');
+  // Handle select/deselect students
+  const handleRowSelected = (state) => {
+    setSelectedStudents(state.selectedRows); // Only keep selected rows
+  };
+
+  // Handle delete of selected students
+  const handleDeleteSelected = async () => {
+    const accessToken = localStorage.getItem('accessToken') ||
+      sessionStorage.getItem("accessToken");
+    const studentIds = selectedStudents.map((student) => student.studentId).join(',');
+
+    try {
+      const response = await axios.delete(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
+        {
+          headers: {
+            accept: '*/*',
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`, // Include access token
+          },
         }
-      };
+      );
+
+      if (response.status === 200 || response.status === 204) {
+        Swal.fire('Deleted!', 'The selected students have been deleted successfully.', 'success');
+        const remainingStudents = students.filter(
+          (student) => !selectedStudents.find((s) => s.studentId === student.studentId)
+        );
+        setStudents(remainingStudents);
+        setFilteredStudents(remainingStudents);
+        setSelectedStudents([]); // Clear selected students
+      } else {
+        Swal.fire('Failed!', 'Failed to delete the students. Please try again.', 'error');
+      }
+    } catch (error) {
+      console.error('Error deleting students:', error);
+      Swal.fire('Error!', 'An error occurred while deleting the students.', 'error');
+    }
+  };
 
   // Handle edit button click
   const handleEditClick = (student) => {
@@ -289,7 +289,7 @@ function TeacherDetails() {
   // Handle save after editing
   const handleEditSave = async () => {
     const accessToken = localStorage.getItem('accessToken') ||
-  sessionStorage.getItem("accessToken");
+      sessionStorage.getItem("accessToken");
 
     try {
       const response = await axios.put(
@@ -370,128 +370,132 @@ function TeacherDetails() {
 
   return (
     <Box sx={{ p: 3 }}>
-    <Paper elevation={3} sx={{ p: 4, mb: 4 }}>
-  <Typography variant="h4" gutterBottom>
-    Teacher Details
-  </Typography>
-  <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'flex-start', gap: 4 }}>
-    {/* Left side - Details */}
-    <Box sx={{ flex: 1 }}>
-      {teacher ? (
-        <>
-          <Typography variant="body1">
-            <strong>Name:</strong> {`${teacher.firstName} ${teacher.lastName}`}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Email:</strong> {teacher.emailAddress || 'Not provided'}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Phone Number:</strong> {teacher.phoneNumber || 'Not provided'}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Teacher ID:</strong> {teacher.teacherId}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Address:</strong> {teacher.address}
-          </Typography>
-        </>
-      ) : (
-        <Typography color="error">Failed to load teacher details.</Typography>
-      )}
-    </Box>
+      <Paper elevation={3} sx={{ p: 4, mb: 4 }}>
+        <Typography variant="h4" gutterBottom>
+          Teacher Details
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'flex-start', gap: 4 }}>
+          {/* Left side - Details */}
+          <Box sx={{ flex: 1 }}>
+            {teacher ? (
+              <>
+                <Typography variant="body1">
+                  <strong>Name:</strong> {`${teacher.firstName} ${teacher.lastName}`}
+                </Typography>
+                <Typography variant="body1">
+                  <strong>Email:</strong> {teacher.emailAddress || 'Not provided'}
+                </Typography>
+                <Typography variant="body1">
+                  <strong>Phone Number:</strong> {teacher.phoneNumber || 'Not provided'}
+                </Typography>
+                <Typography variant="body1">
+                  <strong>Teacher ID:</strong> {teacher.teacherId}
+                </Typography>
+                <Typography variant="body1">
+                  <strong>Address:</strong>{" "}
+                  {teacher.address
+                    ? `${teacher.address.streetName}, ${teacher.address.city}, ${teacher.address.state} - ${teacher.address.zipCode}`
+                    : "Not provided"}
+                </Typography>
 
-    {/* Right side - Image */}
-    <Box
-      component="img"
-      src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
-      alt="Teacher"
-      sx={{ width: 200, height: 'auto', borderRadius: 2 }}
-    />
-  </Box>
-</Paper>
+              </>
+            ) : (
+              <Typography color="error">Failed to load teacher details.</Typography>
+            )}
+          </Box>
 
-
-    
-      <Paper elevation={3} sx={{ p: 4 }}>
-  <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-    <Typography variant="h5" gutterBottom>
-      Student List
-    </Typography>
-  </Box>
-
-  <Box display="flex" justifyContent="flex-start" mb={2}>
-    <TextField
-      placeholder="Search Students"
-      variant="outlined"
-      value={searchText}
-      onChange={handleSearch}
-      sx={{
-        width: '300px',
-        '& .MuiInputBase-root': {
-          height: '40px',
-        },
-        '& .MuiOutlinedInput-input': {
-          padding: '10px',
-        },
-      }}
-    />
-  </Box>
-
-  <Grid container spacing={3}>
-    {filteredStudents.map((student, index) => (
-      <Grid item xs={12} sm={4} md={4} lg={4} key={student.studentId || index}>
-        <Card
-          sx={{
-            width: 400,
-            m: 2,
-            p: 2,
-            cursor: 'pointer',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            textAlign: 'center',
-            background: 'rgba(255, 255, 255, 0.1)',
-            boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            borderRadius: '16px',
-            transition: 'transform 0.2s',
-            '&:hover': {
-              transform: 'scale(1.02)',
-              boxShadow: 6,
-            },
-          }}
-          // onClick={() => handleNameClick(student)} 
-          // Make entire card clickable
-        >
-          <Avatar
-            src={student.avatarUrl || "https://via.placeholder.com/56"} // fallback image
-            alt={`${student.firstName} ${student.lastName}`}
-            sx={{ width: 56, height: 56, marginBottom: 1 }}
+          {/* Right side - Image */}
+          <Box
+            component="img"
+            src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
+            alt="Teacher"
+            sx={{ width: 200, height: 'auto', borderRadius: 2 }}
           />
-          <CardContent sx={{ padding: 0 }}>
-            <Typography variant="subtitle1" fontWeight="bold">
-              {student.firstName} {student.lastName}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {student.email || 'Email not provided'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {student.phone || 'Phone not provided'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Status: {student.status || 'N/A'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              ID: {student.studentId}
-            </Typography>
-          </CardContent>
-        </Card>
-      </Grid>
-    ))}
-  </Grid>
-</Paper>
+        </Box>
+      </Paper>
+
+
+
+      <Paper elevation={3} sx={{ p: 4 }}>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+          <Typography variant="h5" gutterBottom>
+            Student List
+          </Typography>
+        </Box>
+
+        <Box display="flex" justifyContent="flex-start" mb={2}>
+          <TextField
+            placeholder="Search Students"
+            variant="outlined"
+            value={searchText}
+            onChange={handleSearch}
+            sx={{
+              width: '300px',
+              '& .MuiInputBase-root': {
+                height: '40px',
+              },
+              '& .MuiOutlinedInput-input': {
+                padding: '10px',
+              },
+            }}
+          />
+        </Box>
+
+        <Grid container spacing={3}>
+          {filteredStudents.map((student, index) => (
+            <Grid item xs={12} sm={4} md={4} lg={4} key={student.studentId || index}>
+              <Card
+                sx={{
+                  width: 400,
+                  m: 2,
+                  p: 2,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  textAlign: 'center',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
+                  backdropFilter: 'blur(10px)',
+                  WebkitBackdropFilter: 'blur(10px)',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  borderRadius: '16px',
+                  transition: 'transform 0.2s',
+                  '&:hover': {
+                    transform: 'scale(1.02)',
+                    boxShadow: 6,
+                  },
+                }}
+              // onClick={() => handleNameClick(student)} 
+              // Make entire card clickable
+              >
+                <Avatar
+                  src={student.avatarUrl || "https://via.placeholder.com/56"} // fallback image
+                  alt={`${student.firstName} ${student.lastName}`}
+                  sx={{ width: 56, height: 56, marginBottom: 1 }}
+                />
+                <CardContent sx={{ padding: 0 }}>
+                  <Typography variant="subtitle1" fontWeight="bold">
+                    {student.firstName} {student.lastName}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {student.email || 'Email not provided'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {student.phone || 'Phone not provided'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Status: {student.status || 'N/A'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    ID: {student.studentId}
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      </Paper>
 
       {/* Create Modal */}
       <Modal
@@ -513,9 +517,9 @@ function TeacherDetails() {
             borderRadius: 2,
           }}
         >
-    {/* <Typography id="create-student-modal" variant="h6" gutterBottom>
+          {/* <Typography id="create-student-modal" variant="h6" gutterBottom>
             Create Student
-          </Typography> */}  
+          </Typography> */}
           <Box display="flex" gap={2} mb={2}>
             <TextField
               label="First Name"
