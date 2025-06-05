@@ -446,7 +446,7 @@ function TeacherDetails() {
             <Grid item xs={12} sm={4} md={4} lg={4} key={student.studentId || index}>
               <Card
                 sx={{
-                  width: 400,
+                  width: 300,
                   m: 2,
                   p: 2,
                   cursor: 'pointer',
