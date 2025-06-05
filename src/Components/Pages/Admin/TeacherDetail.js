@@ -443,7 +443,7 @@ function TeacherDetails() {
 
         <Grid container spacing={3}>
           {filteredStudents.map((student, index) => (
-            <Grid item xs={4} sm={4} md={4} lg={4} key={student.studentId || index}>
+            <Grid item xs={6} sm={4} md={4} lg={4} key={student.studentId || index}>
               <Card
                 sx={{
                   width: 300,
