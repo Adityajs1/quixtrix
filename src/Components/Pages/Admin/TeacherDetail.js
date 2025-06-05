@@ -441,12 +441,12 @@ function TeacherDetails() {
           />
         </Box>
 
-        <Grid container spacing={3}>
+        <Grid container spacing={2}>
           {filteredStudents.map((student, index) => (
-            <Grid item xs={6} sm={4} md={4} lg={4} key={student.studentId || index}>
+            <Grid item xs={12} sm={4} md={4} lg={4} key={student.studentId || index}>
               <Card
                 sx={{
-                  width: '100%',
+                  width: 300,
                   m: 2,
                   p: 2,
                   cursor: 'pointer',
