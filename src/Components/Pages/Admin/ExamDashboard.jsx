@@ -408,15 +408,20 @@ const ExamDashboard = () => {
           variant="contained"
           color="primary"
           onClick={fetchExams}
-          disabled={!selectedState || !selectedSubject || !selectedGrade}
+          disabled={!selectedState && !selectedSubject && !selectedGrade}
           sx={{
             minWidth: 120,
-            backgroundColor: (!selectedState || !selectedSubject || !selectedGrade) ? 'grey.400' : undefined,
-            color: (!selectedState || !selectedSubject || !selectedGrade) ? 'white' : undefined,
+            backgroundColor: (!selectedState && !selectedSubject && !selectedGrade)
+              ? 'grey.400'
+              : undefined,
+            color: (!selectedState && !selectedSubject && !selectedGrade)
+              ? 'white'
+              : undefined,
           }}
         >
           Apply
         </Button>
+
 
       </Box>
 
@@ -494,9 +499,9 @@ const ExamDashboard = () => {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle  className="form_DialogTitle"  >Edit Exam</DialogTitle>
+        <DialogTitle className="form_DialogTitle"  >Edit Exam</DialogTitle>
         <DialogContent>
-         <Box mt={1} sx={{ maxWidth: 600 }} className="edit_exam_box"> 
+          <Box mt={1} sx={{ maxWidth: 600 }} className="edit_exam_box">
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TextField
@@ -689,7 +694,7 @@ const ExamDashboard = () => {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle  className="form_DialogTitle"  >Create New Exam</DialogTitle>
+        <DialogTitle className="form_DialogTitle"  >Create New Exam</DialogTitle>
         <DialogContent>
           <Box mt={1} sx={{ maxWidth: 600 }} className="create_exam_box" >
             <Grid container spacing={2}>
