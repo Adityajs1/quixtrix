@@ -467,9 +467,6 @@ function AdminDashboard({ selectedMenu }) {
                       {teacher.firstName} {teacher.lastName}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      {teacher.emailAddress || 'Email not provided'}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
                       {teacher.phoneNumber || 'Phone not provided'}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
@@ -477,6 +474,9 @@ function AdminDashboard({ selectedMenu }) {
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       ID: {teacher.accountId}
+                    </Typography>
+                    <Typography variant="body2" color="primary">
+                      {teacher.emailAddress || 'Email not provided'}
                     </Typography>
                   </Box>
                 </Card>
