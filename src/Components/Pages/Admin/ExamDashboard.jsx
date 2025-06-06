@@ -689,7 +689,7 @@ const ExamDashboard = () => {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>Create New Exam</DialogTitle>
+        <DialogTitle  className="form_DialogTitle"  >Create New Exam</DialogTitle>
         <DialogContent>
           <Box mt={1} sx={{ maxWidth: 600 }} className="create_exam_box" >
             <Grid container spacing={2}>
@@ -893,7 +893,7 @@ const ExamDashboard = () => {
         margin-left:45px;
         }
         .form_DialogTitle {
-        text-align:center;
+        text-align: center;
         }
     `}
       </style>
