@@ -494,7 +494,7 @@ const ExamDashboard = () => {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>Edit Exam</DialogTitle>
+        <DialogTitle  className="form_DialogTitle"  >Edit Exam</DialogTitle>
         <DialogContent>
          <Box mt={1} sx={{ maxWidth: 600 }} className="edit_exam_box"> 
             <Grid container spacing={2}>
@@ -891,6 +891,9 @@ const ExamDashboard = () => {
             .edit_exam_box
       {
         margin-left:45px;
+        }
+        .form_DialogTitle {
+        text-align:center;
         }
     `}
       </style>
