@@ -800,15 +800,15 @@ const ExamDashboard = () => {
                     }
                     displayEmpty
                     fullWidth
-                    renderValue={(selected) =>
-                      selected ? (
-                        selected
-                      ) : (
-                        <span style={{ color: "#ff940500" }}>
-                          Select Subject
-                        </span>
-                      )
-                    }
+                    // renderValue={(selected) =>
+                    //   selected ? (
+                    //     selected
+                    //   ) : (
+                    //     <span style={{ color: "#ff940500" }}>
+                    //       Select Subject
+                    //     </span>
+                    //   )
+                    // }
                   >
                     {[
                       "Mathematics",
@@ -836,7 +836,6 @@ const ExamDashboard = () => {
                     Grade Level
                   </InputLabel>
                   <Select
-                    labelId="gradeLevel-label"
                     label="Grade Level"
                     value={newExam.gradeLevelId || ""}
                     onChange={(e) =>
@@ -844,13 +843,13 @@ const ExamDashboard = () => {
                     }
                     displayEmpty
                     fullWidth
-                    renderValue={(selected) =>
-                      selected ? (
-                        selected
-                      ) : (
-                        <span style={{ color: "#ff940500" }}>Select Grade</span>
-                      )
-                    }
+                    // renderValue={(selected) =>
+                    //   selected ? (
+                    //     selected
+                    //   ) : (
+                    //     <span style={{ color: "#ff940500" }}>Select Grade</span>
+                    //   )
+                    // }
                   >
                     {[...Array(11)].map((_, i) => (
                       <MenuItem key={i + 2} value={i + 2}>
