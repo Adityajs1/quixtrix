@@ -473,7 +473,7 @@ function TeacherDetails() {
               {student.firstName} {student.lastName}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {student.phone || 'Phone not provided'}
+              {student.phoneNumber || 'Phone not provided'}
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Status: {student.status || 'N/A'}
@@ -482,7 +482,7 @@ function TeacherDetails() {
               ID: {student.studentId}
             </Typography>
             <Typography variant="body2" color="primary">
-              {student.email || 'Email not provided'}
+              {student.emailAddress || 'Email not provided'}
             </Typography>
           </Box>
         </Card>
