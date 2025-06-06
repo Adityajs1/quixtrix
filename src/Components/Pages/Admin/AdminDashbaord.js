@@ -443,7 +443,7 @@ function AdminDashboard({ selectedMenu }) {
                     display: 'flex',
                     alignItems: 'center',
                     padding: 2,
-                    width: 400,
+                    width: 298,
                     borderRadius: 2,
                     boxShadow: 2,
                     backgroundColor: '#fff',
