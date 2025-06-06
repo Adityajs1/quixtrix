@@ -800,15 +800,15 @@ const ExamDashboard = () => {
                     }
                     displayEmpty
                     fullWidth
-                    // renderValue={(selected) =>
-                    //   selected ? (
-                    //     selected
-                    //   ) : (
-                    //     <span style={{ color: "#ff940500" }}>
-                    //       Select Subject
-                    //     </span>
-                    //   )
-                    // }
+                    renderValue={(selected) =>
+                      selected ? (
+                        selected
+                      ) : (
+                        <span style={{ color: "#ff940500" }}>
+                          Select Subject
+                        </span>
+                      )
+                    }
                   >
                     {[
                       "Mathematics",
@@ -831,27 +831,17 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={12} className="select-grid">
-                <FormControl fullWidth variant="outlined">
-                  <InputLabel id="gradeLevel-label">
-                    Grade Level
-                  </InputLabel>
+                <FormControl fullWidth>
+                  <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
                   <Select
-                    label="Grade Level"
-                    value={newExam.gradeLevelId || ""}
+                   label="Grade Level"
+                    fullWidth
+                   value={newExam.gradeLevelId || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, gradeLevelId: e.target.value })
                     }
-                    displayEmpty
-                    fullWidth
-                    // renderValue={(selected) =>
-                    //   selected ? (
-                    //     selected
-                    //   ) : (
-                    //     <span style={{ color: "#ff940500" }}>Select Grade</span>
-                    //   )
-                    // }
                   >
-                    {[...Array(11)].map((_, i) => (
+                   {[...Array(11)].map((_, i) => (
                       <MenuItem key={i + 2} value={i + 2}>
                         {i + 2}
                       </MenuItem>
@@ -859,6 +849,7 @@ const ExamDashboard = () => {
                   </Select>
                 </FormControl>
               </Grid>
+            
 
               <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
