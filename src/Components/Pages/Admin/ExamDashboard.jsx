@@ -691,7 +691,7 @@ const ExamDashboard = () => {
       >
         <DialogTitle>Create New Exam</DialogTitle>
         <DialogContent>
-         <Box mt={1} sx={{ maxWidth: 600, mx: 'auto' }} className="create_exam_box" > 
+          <Box mt={1} sx={{ maxWidth: 600 }} className="create_exam_box" >
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TextField
@@ -710,13 +710,13 @@ const ExamDashboard = () => {
                     State
                   </InputLabel>
                   <Select
-                     label="State"
+                    label="State"
                     value={newExam.state || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, state: e.target.value })
                     }
                   >
-                   {[
+                    {[
                       "Alabama",
                       "Alaska",
                       "Arizona",
@@ -776,19 +776,19 @@ const ExamDashboard = () => {
                 </FormControl>
               </Grid>
 
-   <Grid item xs={6} className="select-grid">
+              <Grid item xs={6} className="select-grid">
                 <FormControl fullWidth>
-                <InputLabel id="subject-label">
+                  <InputLabel id="subject-label">
                     Subject
                   </InputLabel>
                   <Select
-                  label="Subject"
+                    label="Subject"
                     value={newExam.subject || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, subject: e.target.value })
                     }
                   >
-                     {[
+                    {[
                       "Mathematics",
                       "Reading",
                       "Writing",
@@ -813,14 +813,14 @@ const ExamDashboard = () => {
                 <FormControl fullWidth>
                   <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
                   <Select
-                   label="Grade Level"
+                    label="Grade Level"
                     fullWidth
-                   value={newExam.gradeLevelId || ""}
+                    value={newExam.gradeLevelId || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, gradeLevelId: e.target.value })
                     }
                   >
-                   {[...Array(11)].map((_, i) => (
+                    {[...Array(11)].map((_, i) => (
                       <MenuItem key={i + 2} value={i + 2}>
                         {i + 2}
                       </MenuItem>
@@ -828,7 +828,7 @@ const ExamDashboard = () => {
                   </Select>
                 </FormControl>
               </Grid>
-            
+
 
               <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
@@ -884,6 +884,10 @@ const ExamDashboard = () => {
       .select-grid {
         width: 226px;
       }
+        .create_exam_box
+      {
+        margin-left:45px;
+        }
     `}
       </style>
     </Box>
