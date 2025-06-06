@@ -3,7 +3,6 @@ import {
   Paper, Typography, TextField, Button, Dialog, DialogTitle, DialogContent, DialogActions,
   FormControl, InputLabel, Select, MenuItem, Box, Grid, IconButton
 } from '@mui/material';
-import { Card, Avatar } from '@mui/material';
 import DataTable from 'react-data-table-component';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -289,57 +288,17 @@ function TeacherStudentTable() {
       ) : error ? (
         <Typography color="error">{error}</Typography>
       ) : (
-        <Grid container spacing={2}>
-          {filteredStudents.map((student, index) => (
-            <Grid item xs={12} sm={6} md={6} lg={6} key={student.studentId || index}>
-              <Card
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: 2,
-                  width: 400,
-                  borderRadius: 2,
-                  boxShadow: 2,
-                  backgroundColor: '#fff',
-                  transition: 'transform 0.2s',
-                  '&:hover': {
-                    transform: 'scale(1.02)',
-                    boxShadow: 6,
-                  },
-                  cursor: 'pointer',
-                  mx: 'auto', // center card
-                }}
-                onClick={() => {
-                  setFormData(student);
-                  setEditModalOpen(true);
-                }}
-              >
-                <Avatar
-                  src={student.avatarUrl || 'https://via.placeholder.com/56'}
-                  alt={`${student.firstName} ${student.lastName}`}
-                  sx={{ width: 56, height: 56, marginRight: 2 }}
-                />
-                <Box>
-                  <Typography variant="subtitle1" fontWeight="bold">
-                    {student.firstName} {student.lastName}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {student.phoneNumber || 'Phone not provided'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Status: {student.status || 'N/A'} 
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    ID: {student.studentId}
-                  </Typography>
-                  <Typography variant="body2" color="primary">
-                    {student.emailAddress || 'Email not provided'}
-                  </Typography>
-                </Box>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
+        <DataTable
+          columns={columns}
+          data={filteredStudents}
+          pagination
+          highlightOnHover
+          responsive
+          noHeader
+          selectableRows
+          onSelectedRowsChange={handleRowSelected}
+          customStyles={customStyles}
+        />
       )}
 
       {/* Edit Modal */}
