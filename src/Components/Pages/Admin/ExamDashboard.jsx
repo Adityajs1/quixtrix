@@ -691,7 +691,7 @@ const ExamDashboard = () => {
       >
         <DialogTitle>Create New Exam</DialogTitle>
         <DialogContent>
-         <Box mt={1} sx={{ maxWidth: 600, mx: 'auto' }}> 
+         <Box mt={1} sx={{ maxWidth: 600, mx: 'auto' }} className="create_exam_box" > 
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TextField
