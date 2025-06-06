@@ -785,7 +785,7 @@ const ExamDashboard = () => {
                   </Select>
                 </FormControl>
               </Grid>
-
+{/* 
               <Grid item xs={6} className="select-grid">
                 <FormControl fullWidth variant="outlined">
                   <InputLabel id="subject-label">
@@ -828,7 +828,40 @@ const ExamDashboard = () => {
                     ))}
                   </Select>
                 </FormControl>
+              </Grid> */}
+
+   <Grid item xs={6} className="select-grid">
+                <FormControl fullWidth>
+                <InputLabel id="subject-label">
+                    Subject
+                  </InputLabel>
+                  <Select
+                  label="Subject"
+                    value={newExam.subject || ""}
+                    onChange={(e) =>
+                      setNewExam({ ...newExam, subject: e.target.value })
+                    }
+                  >
+                     {[
+                      "Mathematics",
+                      "Reading",
+                      "Writing",
+                      "Science",
+                      "Social Studies",
+                      "Algebra I",
+                      "English I",
+                      "English II",
+                      "Biology",
+                      "U.S.History",
+                    ].map((subject) => (
+                      <MenuItem key={subject} value={subject}>
+                        {subject}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
+
 
               <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
