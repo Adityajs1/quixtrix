@@ -479,8 +479,7 @@ function AdminDashboard({ selectedMenu }) {
                     </Typography>
                   </Box>
                 </Card>
-
-              </Grid>
+               </Grid>
             ))}
           </Grid>
         </Paper>
