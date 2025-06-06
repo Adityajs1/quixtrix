@@ -416,86 +416,80 @@ function TeacherDetails() {
 
 
 
-      <Paper elevation={3} sx={{ p: 4 }}>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <Typography variant="h5" gutterBottom>
-            Student List
-          </Typography>
-        </Box>
+   <Paper elevation={3} sx={{ p: 4 }}>
+  <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+    <Typography variant="h5" gutterBottom>
+      Student List
+    </Typography>
+  </Box>
 
-        <Box display="flex" justifyContent="flex-start" mb={2}>
-          <TextField
-            placeholder="Search Students"
-            variant="outlined"
-            value={searchText}
-            onChange={handleSearch}
-            sx={{
-              width: '300px',
-              '& .MuiInputBase-root': {
-                height: '40px',
-              },
-              '& .MuiOutlinedInput-input': {
-                padding: '10px',
-              },
-            }}
+  <Box display="flex" justifyContent="flex-start" mb={2}>
+    <TextField
+      placeholder="Search Students"
+      variant="outlined"
+      value={searchText}
+      onChange={handleSearch}
+      sx={{
+        width: '300px',
+        '& .MuiInputBase-root': {
+          height: '40px',
+        },
+        '& .MuiOutlinedInput-input': {
+          padding: '10px',
+        },
+      }}
+    />
+  </Box>
+
+  <Grid container spacing={2}>
+    {filteredStudents.map((student, index) => (
+      <Grid item xs={12} sm={6} md={6} lg={6} key={student.studentId || index}>
+        <Card
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            padding: 2,
+            width: 400,
+            borderRadius: 2,
+            boxShadow: 2,
+            backgroundColor: '#fff',
+            transition: 'transform 0.2s',
+            '&:hover': {
+              transform: 'scale(1.02)',
+              boxShadow: 6,
+            },
+            cursor: 'pointer',
+            mx: 'auto', // center horizontally
+          }}
+        >
+          <Avatar
+            src={student.avatarUrl || 'https://via.placeholder.com/56'}
+            alt={`${student.firstName} ${student.lastName}`}
+            sx={{ width: 56, height: 56, marginRight: 2 }}
           />
-        </Box>
 
-        <Grid container spacing={2}>
-          {filteredStudents.map((student, index) => (
-            <Grid item xs={12} sm={4} md={4} lg={4} key={student.studentId || index}>
-              <Card
-                sx={{
-                  width: 300,
-                  m: 2,
-                  p: 2,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  textAlign: 'center',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
-                  backdropFilter: 'blur(10px)',
-                  WebkitBackdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  borderRadius: '16px',
-                  transition: 'transform 0.2s',
-                  '&:hover': {
-                    transform: 'scale(1.02)',
-                    boxShadow: 6,
-                  },
-                }}
-              // onClick={() => handleNameClick(student)} 
-              // Make entire card clickable
-              >
-                <Avatar
-                  src={student.avatarUrl || "https://via.placeholder.com/56"} // fallback image
-                  alt={`${student.firstName} ${student.lastName}`}
-                  sx={{ width: 56, height: 56, marginBottom: 1 }}
-                />
-                <CardContent sx={{ padding: 0 }}>
-                  <Typography variant="subtitle1" fontWeight="bold">
-                    {student.firstName} {student.lastName}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {student.email || 'Email not provided'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {student.phone || 'Phone not provided'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Status: {student.status || 'N/A'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    ID: {student.studentId}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Paper>
+          <Box>
+            <Typography variant="subtitle1" fontWeight="bold">
+              {student.firstName} {student.lastName}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {student.phone || 'Phone not provided'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Status: {student.status || 'N/A'}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ID: {student.studentId}
+            </Typography>
+            <Typography variant="body2" color="primary">
+              {student.email || 'Email not provided'}
+            </Typography>
+          </Box>
+        </Card>
+      </Grid>
+    ))}
+  </Grid>
+</Paper>
 
       {/* Create Modal */}
       <Modal
