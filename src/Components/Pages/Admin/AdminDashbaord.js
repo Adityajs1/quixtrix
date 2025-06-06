@@ -46,21 +46,21 @@ function AdminDashboard({ selectedMenu }) {
   });
   const [validationErrors, setValidationErrors] = useState({});
   const [error, setError] = useState(null);
-   const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
-const customStyles = {
-  headCells: {
-    style: {
-      fontWeight: 'bold',
-      fontSize: '16px', // optional: increase font size for visibility
+  const customStyles = {
+    headCells: {
+      style: {
+        fontWeight: 'bold',
+        fontSize: '16px', // optional: increase font size for visibility
+      },
     },
-  },
-};
+  };
   // Fetch Teachers
   const fetchTeachers = async () => {
     const accessToken = localStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken");
+      sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
       return;
@@ -79,10 +79,10 @@ const customStyles = {
       );
 
       if (response.ok) {
-          const data = await response.json(); // <-- Fix here
-    const accounts = Array.isArray(data.accounts) ? data.accounts : [];
-    setTeachers(accounts);
-    setFilteredTeachers(accounts);
+        const data = await response.json(); // <-- Fix here
+        const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+        setTeachers(accounts);
+        setFilteredTeachers(accounts);
       } else {
         const errorData = await response.json();
         alert(errorData.message || "Failed to fetch teachers.");
@@ -95,7 +95,7 @@ const customStyles = {
   // Fetch Students
   const fetchStudents = async () => {
     const accessToken = localStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken");
+      sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
       return;
@@ -168,7 +168,7 @@ const customStyles = {
           .toLowerCase()
           .includes(value.toLowerCase()) ||
         teacher.emailAddress?.toLowerCase().includes(value.toLowerCase()) ||
-        teacher.phoneNumber?.toLowerCase().includes(value.toLowerCase()) || 
+        teacher.phoneNumber?.toLowerCase().includes(value.toLowerCase()) ||
         `${teacher.accountId}`.includes(value)
     );
 
@@ -239,7 +239,7 @@ const customStyles = {
 
   const handleUpdateTeacher = async () => {
     const accessToken = localStorage.getItem('accessToken') ||
-  sessionStorage.getItem("accessToken");
+      sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
       setLoading(false);
@@ -264,7 +264,7 @@ const customStyles = {
           headers: {
             accept: "application/json",
             "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`, 
+            Authorization: `Bearer ${accessToken}`,
           },
           body: JSON.stringify(updateTeacherData),
         }
@@ -410,85 +410,80 @@ const customStyles = {
       )}
 
       {showTeachersTable && (
-       <Paper elevation={3} sx={{ p: 4 }}>
-  <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-    <Typography variant="h5" gutterBottom>
-      Teachers List
-    </Typography>
-  </Box>
+        <Paper elevation={3} sx={{ p: 4 }}>
+          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+            <Typography variant="h5" gutterBottom>
+              Teachers List
+            </Typography>
+          </Box>
 
-  <Box display="flex" justifyContent="flex-start" mb={2}>
-    <TextField
-      placeholder="Search Teachers"
-      variant="outlined"
-      value={searchText}
-      onChange={handleTeacherSearch}
-      sx={{
-        width: '300px',
-        '& .MuiInputBase-root': {
-          height: '40px',
-        },
-        '& .MuiOutlinedInput-input': {
-          padding: '10px',
-        },
-      }}
-    />
-  </Box>
+          <Box display="flex" justifyContent="flex-start" mb={2}>
+            <TextField
+              placeholder="Search Teachers"
+              variant="outlined"
+              value={searchText}
+              onChange={handleTeacherSearch}
+              sx={{
+                width: '300px',
+                '& .MuiInputBase-root': {
+                  height: '40px',
+                },
+                '& .MuiOutlinedInput-input': {
+                  padding: '10px',
+                },
+              }}
+            />
+          </Box>
 
-  <Grid container spacing={3}>
-    {filteredTeachers.map((teacher, index) => (
-      <Grid item xs={12} sm={4} md={4} lg={4} key={teacher.accountId || index}>
-      <Card
- sx={{
-  width: 400,
-  m: 2,
-  p: 2,
-  cursor: 'pointer',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  textAlign: 'center',
-  background: 'rgba(255, 255, 255, 0.1)', 
-  boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
-  backdropFilter: 'blur(10px)',           
-  WebkitBackdropFilter: 'blur(10px)',   
-  border: '1px solid rgba(255, 255, 255, 0.3)',
-  borderRadius: '16px',
-  transition: 'transform 0.2s',
-  '&:hover': {
-    transform: 'scale(1.02)',
-    boxShadow: 6,
-  },
-}}
-  onClick={() => handleNameClick(teacher)} // make entire card clickable
->
-          <Avatar
-            src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
-            alt={teacher.firstName}
-            sx={{ width: 56, height: 56, marginRight: 2 }}
-          />
-          <CardContent sx={{ padding: 0 }}>
-            <Typography variant="subtitle1" fontWeight="bold">
-              {teacher.firstName} {teacher.lastName}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {teacher.emailAddress || 'Email not provided'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {teacher.phoneNumber || 'Phone not provided'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Status: {teacher.accountStatus}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              ID: {teacher.accountId}
-            </Typography>
-          </CardContent>
-        </Card>
-      </Grid>
-    ))}
-  </Grid>
-</Paper>
+          <Grid container spacing={3}>
+            {filteredTeachers.map((teacher, index) => (
+              <Grid item xs={12} sm={4} md={4} lg={4} key={teacher.accountId || index}>
+                <Card
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: 2,
+                    width: 400,
+                    borderRadius: 2,
+                    boxShadow: 2,
+                    backgroundColor: '#fff',
+                    transition: 'transform 0.2s',
+                    '&:hover': {
+                      transform: 'scale(1.02)',
+                      boxShadow: 6,
+                    },
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => handleNameClick(teacher)}
+                >
+                  <Avatar
+                    src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
+                    alt={teacher.firstName}
+                    sx={{ width: 64, height: 64, marginRight: 2 }}
+                  />
+
+                  <Box>
+                    <Typography variant="subtitle1" fontWeight="bold">
+                      {teacher.firstName} {teacher.lastName}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Product Owner, Company A
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      481 West Street<br />
+                      Anytown, OH 45066<br />
+                      USA
+                    </Typography>
+                    <Typography variant="body2" color="primary">
+                      {teacher.emailAddress || 'teacher@example.com'}
+                    </Typography>
+                  </Box>
+                </Card>
+
+              </Grid>
+            ))}
+          </Grid>
+        </Paper>
 
       )}
 
