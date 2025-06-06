@@ -705,28 +705,18 @@ const ExamDashboard = () => {
               </Grid>
 
               <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth variant="outlined">
+                <FormControl fullWidth >
                   <InputLabel id="state-label">
                     State
                   </InputLabel>
                   <Select
-                    fullWidth
-                    labelId="state-label"
-                    label="State"
+                     label="State"
                     value={newExam.state || ""}
                     onChange={(e) =>
                       setNewExam({ ...newExam, state: e.target.value })
                     }
-                    displayEmpty
-                    renderValue={(selected) =>
-                      selected ? (
-                        selected
-                      ) : (
-                        <span style={{ color: "#ff940500" }}>Select State</span>
-                      )
-                    }
                   >
-                    {[
+                   {[
                       "Alabama",
                       "Alaska",
                       "Arizona",
@@ -785,50 +775,6 @@ const ExamDashboard = () => {
                   </Select>
                 </FormControl>
               </Grid>
-{/* 
-              <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth variant="outlined">
-                  <InputLabel id="subject-label">
-                    Subject
-                  </InputLabel>
-                  <Select
-                    labelId="subject-label"
-                    label="Subject"
-                    value={newExam.subject || ""}
-                    onChange={(e) =>
-                      setNewExam({ ...newExam, subject: e.target.value })
-                    }
-                    displayEmpty
-                    fullWidth
-                    renderValue={(selected) =>
-                      selected ? (
-                        selected
-                      ) : (
-                        <span style={{ color: "#ff940500" }}>
-                          Select Subject
-                        </span>
-                      )
-                    }
-                  >
-                    {[
-                      "Mathematics",
-                      "Reading",
-                      "Writing",
-                      "Science",
-                      "Social Studies",
-                      "Algebra I",
-                      "English I",
-                      "English II",
-                      "Biology",
-                      "U.S.History",
-                    ].map((subject) => (
-                      <MenuItem key={subject} value={subject}>
-                        {subject}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid> */}
 
    <Grid item xs={6} className="select-grid">
                 <FormControl fullWidth>
