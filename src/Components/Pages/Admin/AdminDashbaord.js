@@ -467,19 +467,20 @@ function AdminDashboard({ selectedMenu }) {
                       {teacher.firstName} {teacher.lastName}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Product Owner, Company A
+                      {teacher.emailAddress || 'Email not provided'}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      481 West Street<br />
-                      Anytown, OH 45066<br />
-                      USA
+                      {teacher.phoneNumber || 'Phone not provided'}
                     </Typography>
-                    <Typography variant="body2" color="primary">
-                      {teacher.emailAddress || 'teacher@example.com'}
+                    <Typography variant="body2" color="text.secondary">
+                      Status: {teacher.accountStatus}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      ID: {teacher.accountId}
                     </Typography>
                   </Box>
                 </Card>
-               </Grid>
+              </Grid>
             ))}
           </Grid>
         </Paper>
