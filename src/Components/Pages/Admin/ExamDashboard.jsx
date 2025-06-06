@@ -496,7 +496,7 @@ const ExamDashboard = () => {
       >
         <DialogTitle>Edit Exam</DialogTitle>
         <DialogContent>
-          <Box mt={1}>
+         <Box mt={1} sx={{ maxWidth: 600 }} className="edit_exam_box"> 
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TextField
@@ -885,6 +885,10 @@ const ExamDashboard = () => {
         width: 226px;
       }
         .create_exam_box
+      {
+        margin-left:45px;
+        }
+            .edit_exam_box
       {
         margin-left:45px;
         }
