@@ -326,7 +326,7 @@ function TeacherStudentTable() {
                     {student.phoneNumber || 'Phone not provided'}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Status: {student.status || 'N/A'}
+                    Status: {student.status || 'N/A'} 
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     ID: {student.studentId}
