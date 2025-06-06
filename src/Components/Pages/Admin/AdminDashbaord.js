@@ -444,6 +444,7 @@ function AdminDashboard({ selectedMenu }) {
                     alignItems: 'center',
                     padding: 2,
                     width: 298,
+                    maxWidth: '100%',
                     borderRadius: 2,
                     boxShadow: 2,
                     backgroundColor: '#fff',
