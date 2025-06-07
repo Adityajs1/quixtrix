@@ -10,21 +10,18 @@ import {
 import Swal from "sweetalert2";
 
 const EditProfileTeacher = ({ onClose }) => {
-  // ✅ Get and parse the stored userData from localStorage
   const userData = JSON.parse(localStorage.getItem("userData"));
 
-  // ✅ Extract teacherId and token from correct path
   const teacherId = userData?.principal?.claims?.accountId;
   const accessToken = userData?.principal?.tokenValue;
 
-  // ✅ Setup form with fallback values
   const [formData, setFormData] = useState({
     firstName: userData?.principal?.claims?.firstName || "",
     lastName: userData?.principal?.claims?.lastName || "",
     phoneNumber: userData?.principal?.claims?.phoneNumber || "",
     emailAddress: userData?.principal?.claims?.emailAddress || "",
     gender: userData?.principal?.claims?.gender || "",
-    password: "", // API requires this
+    password: "", // API requires password, but we'll set below
     accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
     address: {
       streetName: "",
@@ -59,6 +56,25 @@ const EditProfileTeacher = ({ onClose }) => {
       return;
     }
 
+    // Prepare payload - minimal and correct
+    const payload = {
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      phoneNumber: formData.phoneNumber,
+      emailAddress: formData.emailAddress,
+      gender: formData.gender,
+      password: formData.password || "string", // you can keep "string" or real password
+      accountStatus: formData.accountStatus,
+      address: {
+        streetName: formData.address.streetName,
+        city: formData.address.city,
+        state: formData.address.state,
+        zipCode: formData.address.zipCode,
+      },
+    };
+
+    console.log("Payload to send:", JSON.stringify(payload, null, 2));
+
     setLoading(true);
     try {
       const response = await fetch(
@@ -69,10 +85,7 @@ const EditProfileTeacher = ({ onClose }) => {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            ...formData,
-            password: "string", // required by API even if not editable
-          }),
+          body: JSON.stringify(payload),
         }
       );
 
@@ -83,7 +96,7 @@ const EditProfileTeacher = ({ onClose }) => {
           showConfirmButton: false,
           timer: 1500,
         }).then(() => {
-          onClose(); // ✅ close the modal
+          onClose();
         });
       } else {
         const error = await response.json();
@@ -206,5 +219,5 @@ const EditProfileTeacher = ({ onClose }) => {
     </Box>
   );
 };
-  
+
 export default EditProfileTeacher;
