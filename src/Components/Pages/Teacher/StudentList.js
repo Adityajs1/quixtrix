@@ -260,72 +260,81 @@ function TeacherStudentTable() {
   };
 
   return (
-   <Paper elevation={3} sx={{ p: 4 }}>
-  <Typography variant="h5" gutterBottom>
-    Students List
-  </Typography>
+    <Paper elevation={3} sx={{ p: 4 }}>
+      <Typography variant="h5" gutterBottom>
+        Students List
+      </Typography>
 
-  <TextField
-    placeholder="Search Students"
-    variant="outlined"
-    onChange={(e) => setSearchQuery(e.target.value)}
-    fullWidth
-    sx={{ mb: 2 }}
-  />
+      <TextField
+        placeholder="Search Students"
+        variant="outlined"
+        onChange={(e) => setSearchQuery(e.target.value)}
+        fullWidth
+        sx={{ mb: 2 }}
+      />
 
-  <Grid container spacing={3}>
-    {filteredStudents.map((student, index) => (
-      <Grid item xs={12} sm={6} md={4} key={student.studentId || index}>
-        <Card
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            p: 2,
-            boxShadow: 3,
-            position: 'relative',
-          }}
-        >
-          {/* Avatar */}
-          <Avatar
-            alt={`${student.firstName} ${student.lastName}`}
-            src="/default-profile.png" // Replace with dynamic if available
-            sx={{ width: 56, height: 56, mr: 2 }}
-          />
+      <Grid container spacing={3}>
+        {filteredStudents.map((student, index) => (
+          <Grid item xs={12} sm={6} md={4} key={student.studentId || index}>
+            <Card
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                padding: 2,
+                width: 298,
+                maxWidth: '100%',
+                borderRadius: 2,
+                boxShadow: 2,
+                backgroundColor: '#fff',
+                transition: 'transform 0.2s',
+                '&:hover': {
+                  transform: 'scale(1.02)',
+                  boxShadow: 6,
+                },
+                cursor: 'pointer',
+              }}
+            >
+              {/* Avatar */}
+              <Avatar
+                alt={`${student.firstName} ${student.lastName}`}
+                src="/default-profile.png" // Replace with dynamic if available
+                sx={{ width: 56, height: 56, mr: 2 }}
+              />
 
-          {/* Details */}
-          <Box>
-            <Typography variant="subtitle1" fontWeight="bold">
-              {student.firstName} {student.lastName}
-            </Typography>
-            <Typography variant="body2">{student.phoneNumber || 'N/A'}</Typography>
-            <Typography variant="body2">Status: N/A</Typography>
-            <Typography variant="body2">ID: {student.studentId}</Typography>
-            <Typography variant="body2" sx={{ color: 'blue' }}>
-              {student.emailAddress || 'N/A'}
-            </Typography>
-          </Box>
+              {/* Details */}
+              <Box>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  {student.firstName} {student.lastName}
+                </Typography>
+                <Typography variant="body2">{student.phoneNumber || 'N/A'}</Typography>
+                <Typography variant="body2">Status: N/A</Typography>
+                <Typography variant="body2">ID: {student.studentId}</Typography>
+                <Typography variant="body2" sx={{ color: 'blue' }}>
+                  {student.emailAddress || 'N/A'}
+                </Typography>
+              </Box>
 
-          {/* Edit & Delete */}
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              display: 'flex',
-              gap: 1,
-            }}
-          >
-            <IconButton color="primary" onClick={() => handleEditClick(student)}>
-              <EditIcon fontSize="small" />
-            </IconButton>
-            <IconButton color="error" onClick={() => handleDeleteStudent(student.studentId)}>
-              <DeleteIcon fontSize="small" />
-            </IconButton>
-          </Box>
-        </Card>
+              {/* Edit & Delete */}
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: 8,
+                  right: 8,
+                  display: 'flex',
+                  gap: 1,
+                }}
+              >
+                <IconButton color="primary" onClick={() => handleEditClick(student)}>
+                  <EditIcon fontSize="small" />
+                </IconButton>
+                <IconButton color="error" onClick={() => handleDeleteStudent(student.studentId)}>
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Box>
+            </Card>
+          </Grid>
+        ))}
       </Grid>
-    ))}
-  </Grid>
 
 
 
