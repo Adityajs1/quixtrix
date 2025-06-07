@@ -8,8 +8,7 @@ import {
   Grid,
 } from "@mui/material";
 import Swal from "sweetalert2";
-import { getAccessToken } from "../../../API/Auth";
-const accessToken = getAccessToken();
+
 const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
   const [formData, setFormData] = useState({
     firstName: userData.firstName || "",
@@ -17,8 +16,8 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
     phoneNumber: userData.phoneNumber || "",
     emailAddress: userData.emailAddress || "",
     gender: userData.gender || "",
-    password: "", // blank since not editable
-    accountStatus: userData.accountStatus || "ACTIVE",
+    password: "", // will send as required by API
+    accountStatus: userData.accountStatus || "CREATED",
     address: {
       streetName: userData?.address?.streetName || "",
       city: userData?.address?.city || "",
@@ -47,6 +46,11 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
   };
 
   const handleSave = async () => {
+    if (!teacherId || !accessToken) {
+      Swal.fire("Error", "Missing teacherId or access token.", "error");
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await fetch(
@@ -59,7 +63,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
           },
           body: JSON.stringify({
             ...formData,
-            password: "string", // required by API
+            password: "string", // required dummy password
           }),
         }
       );
@@ -71,7 +75,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
           showConfirmButton: false,
           timer: 1500,
         });
-        onClose(); // close the modal
+        onClose(); // Close modal
       } else {
         const error = await response.json();
         Swal.fire("Error", error.detail || "Update failed", "error");
@@ -112,7 +116,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
 
         <Grid item xs={12}>
           <TextField
-            label="Email"
+            label="Email Address"
             fullWidth
             disabled
             value={formData.emailAddress}
@@ -141,12 +145,14 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
         </Grid>
 
         <Grid item xs={12}>
-          <Typography variant="subtitle1">Address</Typography>
+          <Typography variant="subtitle1" sx={{ mt: 2 }}>
+            Address
+          </Typography>
         </Grid>
 
         <Grid item xs={12}>
           <TextField
-            label="Street"
+            label="Street Name"
             fullWidth
             value={formData.address.streetName}
             onChange={(e) => handleAddressChange("streetName", e.target.value)}
