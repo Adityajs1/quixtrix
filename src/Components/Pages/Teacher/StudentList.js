@@ -3,6 +3,7 @@ import {
   Paper, Typography, TextField, Button, Dialog, DialogTitle, DialogContent, DialogActions,
   FormControl, InputLabel, Select, MenuItem, Box, Grid, IconButton
 } from '@mui/material';
+import { Card, Avatar } from '@mui/material';
 import DataTable from 'react-data-table-component';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
