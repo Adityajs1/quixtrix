@@ -273,76 +273,60 @@ function TeacherStudentTable() {
     sx={{ mb: 2 }}
   />
 
-  {selectedStudents.length > 0 && (
-    <Button
-      variant="contained"
-      color="error"
-      onClick={handleDeleteSelected}
-      sx={{ mb: 2 }}
-    >
-      Delete Selected
-    </Button>
-  )}
+  <Grid container spacing={3}>
+    {filteredStudents.map((student, index) => (
+      <Grid item xs={12} sm={6} md={4} key={student.studentId || index}>
+        <Card
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            p: 2,
+            boxShadow: 3,
+            position: 'relative',
+          }}
+        >
+          {/* Avatar */}
+          <Avatar
+            alt={`${student.firstName} ${student.lastName}`}
+            src="/default-profile.png" // Replace with dynamic if available
+            sx={{ width: 56, height: 56, mr: 2 }}
+          />
 
-  {loading ? (
-    <Typography>Loading students...</Typography>
-  ) : error ? (
-    <Typography color="error">{error}</Typography>
-  ) : (
-    <Grid container spacing={2}>
-      {filteredStudents.map((student, index) => (
-        <Grid item xs={12} sm={6} md={4} lg={3} key={student.studentId || index}>
-          <Card
+          {/* Details */}
+          <Box>
+            <Typography variant="subtitle1" fontWeight="bold">
+              {student.firstName} {student.lastName}
+            </Typography>
+            <Typography variant="body2">{student.phoneNumber || 'N/A'}</Typography>
+            <Typography variant="body2">Status: N/A</Typography>
+            <Typography variant="body2">ID: {student.studentId}</Typography>
+            <Typography variant="body2" sx={{ color: 'blue' }}>
+              {student.emailAddress || 'N/A'}
+            </Typography>
+          </Box>
+
+          {/* Edit & Delete */}
+          <Box
             sx={{
-              width: '100%',
-              height: '100%',
-              p: 2,
-              background: 'rgba(255, 255, 255, 0.1)',
-              boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255, 255, 255, 0.3)',
-              borderRadius: '16px',
-              position: 'relative',
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              display: 'flex',
+              gap: 1,
             }}
           >
-            {/* Edit/Delete buttons */}
-            <Box sx={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 1 }}>
-              <IconButton size="small" color="primary" onClick={() => handleEditClick(student)}>
-                <EditIcon fontSize="small" />
-              </IconButton>
-              <IconButton size="small" color="error" onClick={() => handleDeleteStudent(student.studentId)}>
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-            </Box>
+            <IconButton color="primary" onClick={() => handleEditClick(student)}>
+              <EditIcon fontSize="small" />
+            </IconButton>
+            <IconButton color="error" onClick={() => handleDeleteStudent(student.studentId)}>
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </Box>
+        </Card>
+      </Grid>
+    ))}
+  </Grid>
 
-            <Box display="flex" flexDirection="column" alignItems="center" textAlign="center">
-              <Avatar
-                src={student.avatarUrl || 'https://via.placeholder.com/56'}
-                alt={`${student.firstName} ${student.lastName}`}
-                sx={{ width: 56, height: 56, mb: 1 }}
-              />
-              <Typography variant="subtitle1" fontWeight="bold">
-                {student.firstName} {student.lastName}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {student.emailAddress || 'Email not provided'}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {student.phoneNumber || 'Phone not provided'}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Status: {student.status || 'N/A'}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                ID: {student.studentId}
-              </Typography>
-            </Box>
-          </Card>
-        </Grid>
-      ))}
-    </Grid>
-  )}
 
 
       {/* Edit Modal */}
