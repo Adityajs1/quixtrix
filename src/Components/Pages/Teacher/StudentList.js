@@ -259,47 +259,90 @@ function TeacherStudentTable() {
   };
 
   return (
-    <Paper elevation={3} sx={{ p: 4 }}>
-      <Typography variant="h5" gutterBottom>
-        Students List
-      </Typography>
-      <TextField
-        placeholder="Search Students"
-        variant="outlined"
-        onChange={(e) => setSearchQuery(e.target.value)}
-        fullWidth
-        sx={{ mb: 2 }}
-      />
+   <Paper elevation={3} sx={{ p: 4 }}>
+  <Typography variant="h5" gutterBottom>
+    Students List
+  </Typography>
 
-      {selectedStudents.length > 0 && (
-        <Button
-          variant="contained"
-          color="error"
-          onClick={handleDeleteSelected}
-          style={{ marginBottom: '1rem' }}
-        >
-          Delete Selected
-        </Button>
-      )}
+  <TextField
+    placeholder="Search Students"
+    variant="outlined"
+    onChange={(e) => setSearchQuery(e.target.value)}
+    fullWidth
+    sx={{ mb: 2 }}
+  />
 
+  {selectedStudents.length > 0 && (
+    <Button
+      variant="contained"
+      color="error"
+      onClick={handleDeleteSelected}
+      sx={{ mb: 2 }}
+    >
+      Delete Selected
+    </Button>
+  )}
 
-      {loading ? (
-        <Typography>Loading students...</Typography>
-      ) : error ? (
-        <Typography color="error">{error}</Typography>
-      ) : (
-        <DataTable
-          columns={columns}
-          data={filteredStudents}
-          pagination
-          highlightOnHover
-          responsive
-          noHeader
-          selectableRows
-          onSelectedRowsChange={handleRowSelected}
-          customStyles={customStyles}
-        />
-      )}
+  {loading ? (
+    <Typography>Loading students...</Typography>
+  ) : error ? (
+    <Typography color="error">{error}</Typography>
+  ) : (
+    <Grid container spacing={2}>
+      {filteredStudents.map((student, index) => (
+        <Grid item xs={12} sm={6} md={4} lg={3} key={student.studentId || index}>
+          <Card
+            sx={{
+              width: '100%',
+              height: '100%',
+              p: 2,
+              background: 'rgba(255, 255, 255, 0.1)',
+              boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+              border: '1px solid rgba(255, 255, 255, 0.3)',
+              borderRadius: '16px',
+              position: 'relative',
+            }}
+          >
+            {/* Edit/Delete buttons */}
+            <Box sx={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 1 }}>
+              <IconButton size="small" color="primary" onClick={() => handleEditClick(student)}>
+                <EditIcon fontSize="small" />
+              </IconButton>
+              <IconButton size="small" color="error" onClick={() => handleDeleteStudent(student.studentId)}>
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Box>
+
+            <Box display="flex" flexDirection="column" alignItems="center" textAlign="center">
+              <Avatar
+                src={student.avatarUrl || 'https://via.placeholder.com/56'}
+                alt={`${student.firstName} ${student.lastName}`}
+                sx={{ width: 56, height: 56, mb: 1 }}
+              />
+              <Typography variant="subtitle1" fontWeight="bold">
+                {student.firstName} {student.lastName}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {student.emailAddress || 'Email not provided'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {student.phoneNumber || 'Phone not provided'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Status: {student.status || 'N/A'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                ID: {student.studentId}
+              </Typography>
+            </Box>
+          </Card>
+        </Grid>
+      ))}
+    </Grid>
+  )}
+
 
       {/* Edit Modal */}
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">
