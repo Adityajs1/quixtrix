@@ -22,10 +22,10 @@ const style = {
   transform: "translate(-50%, -50%)",
   width: 400,
   bgcolor: "background.paper",
-  borderRadius: 2, 
+  borderRadius: 2,
   boxShadow: 24,
   p: 4,
-}; 
+};
 
 function Profile() {
   const [userData, setUserData] = useState({});
@@ -119,7 +119,12 @@ function Profile() {
   const renderEditProfileComponent = () => {
     switch (userData.accountType) {
       case "TEACHER":
-        return <EditProfileTeacher userData={userData} />;
+        return <EditProfileTeacher
+          userData={userData}
+          accessToken={getAccessToken()}
+          teacherId={userData.teacherId}
+          onClose={() => setOpenEditModal(false)}
+        />;
       case "ADMIN":
         return <EditProfileAdmin userData={userData} />;
       case "STUDENT":
