@@ -281,6 +281,7 @@ function TeacherStudentTable() {
                 display: 'flex',
                 alignItems: 'center',
                 padding: 2,
+               paddingTop: 25,
                 width: 298,
                 maxWidth: '100%',
                 borderRadius: 2,
@@ -292,6 +293,8 @@ function TeacherStudentTable() {
                   boxShadow: 6,
                 },
                 cursor: 'pointer',
+                    
+
               }}
             >
               {/* Avatar */}
@@ -318,8 +321,8 @@ function TeacherStudentTable() {
               <Box
                 sx={{
                   position: 'absolute',
-                  top: 8,
-                  right: 8,
+                  top: -6,
+                  right: -6,
                   display: 'flex',
                   gap: 1,
                 }}
