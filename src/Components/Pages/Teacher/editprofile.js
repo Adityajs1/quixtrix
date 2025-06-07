@@ -41,22 +41,21 @@ const EditProfileTeacher = ({ onClose }) => {
       return;
     }
 
-    // ✅ Build safe payload (minimal)
-    const payload = {
-      firstName: formData.firstName || "N/A",
-      lastName: formData.lastName || "N/A",
-      phoneNumber: formData.phoneNumber || "0000000000",
-      gender: formData.gender || "OTHER",
-      password: formData.password || "string",
-      accountStatus: formData.accountStatus || "ACTIVE",
-      // Optional: include address only if you want
-      address: {
-        streetName: formData.address.streetName || "N/A",
-        city: formData.address.city || "N/A",
-        state: formData.address.state || "N/A",
-        zipCode: formData.address.zipCode || "000000",
-      },
-    };
+  const payload = {
+  firstName: formData.firstName,
+  lastName: formData.lastName,
+  phoneNumber: formData.phoneNumber,
+  emailAddress: formData.emailAddress, // ✅ REQUIRED
+  gender: formData.gender,
+  password: formData.password || "string",
+  accountStatus: formData.accountStatus,
+  address: {
+    streetName: formData.address.streetName || "N/A",
+    city: formData.address.city || "N/A",
+    state: formData.address.state || "N/A",
+    zipCode: formData.address.zipCode || "000000"
+  }
+};
 
     console.log("📦 Payload to send:", JSON.stringify(payload, null, 2));
 
