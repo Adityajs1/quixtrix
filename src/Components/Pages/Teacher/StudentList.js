@@ -281,7 +281,7 @@ function TeacherStudentTable() {
                 display: 'flex',
                 alignItems: 'center',
                 padding: 2,
-               paddingTop: 25,
+               paddingTop: 2,
                 width: 298,
                 maxWidth: '100%',
                 borderRadius: 2,
@@ -307,9 +307,9 @@ function TeacherStudentTable() {
               {/* Details */}
               <Box>
                 <Typography variant="subtitle1" fontWeight="bold">
-                  {student.firstName} {student.lastName}
+                 {student.firstName} {student.lastName}
                 </Typography>
-                <Typography variant="body2">{student.phoneNumber || 'N/A'}</Typography>
+                <Typography variant="body2">Contact:{student.phoneNumber || 'N/A'}</Typography>
                 <Typography variant="body2">Status: N/A</Typography>
                 <Typography variant="body2">ID: {student.studentId}</Typography>
                 <Typography variant="body2" sx={{ color: 'blue' }}>
