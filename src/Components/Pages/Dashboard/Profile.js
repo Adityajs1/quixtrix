@@ -22,7 +22,7 @@ const style = {
   transform: "translate(-50%, -50%)",
   width: 400,
   bgcolor: "background.paper",
-  borderRadius: 2,
+  borderRadius: 2, 
   boxShadow: 24,
   p: 4,
 };
