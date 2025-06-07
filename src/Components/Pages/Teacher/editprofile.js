@@ -56,7 +56,6 @@ const EditProfileTeacher = ({ onClose }) => {
       return;
     }
 
-    // ✅ Build safe payload with default fallbacks
     const payload = {
       firstName: formData.firstName,
       lastName: formData.lastName,
@@ -73,7 +72,7 @@ const EditProfileTeacher = ({ onClose }) => {
       },
     };
 
-    console.log("Payload to send:", payload);
+    console.log("📦 Payload to send:", payload);
 
     setLoading(true);
     try {
@@ -100,9 +99,11 @@ const EditProfileTeacher = ({ onClose }) => {
         });
       } else {
         const error = await response.json();
+        console.error("❌ API Error Response:", error);
         Swal.fire("Error", error.detail || "Update failed", "error");
       }
     } catch (error) {
+      console.error("❌ Request Exception:", error);
       Swal.fire("Error", "Something went wrong", "error");
     } finally {
       setLoading(false);
