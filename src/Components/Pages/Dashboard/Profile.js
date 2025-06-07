@@ -25,7 +25,7 @@ const style = {
   borderRadius: 2, 
   boxShadow: 24,
   p: 4,
-};
+}; 
 
 function Profile() {
   const [userData, setUserData] = useState({});
