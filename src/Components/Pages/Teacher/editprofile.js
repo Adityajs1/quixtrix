@@ -9,20 +9,28 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 
-const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
+const EditProfileTeacher = ({ onClose }) => {
+  // ✅ Get and parse the stored userData from localStorage
+  const userData = JSON.parse(localStorage.getItem("userData"));
+
+  // ✅ Extract teacherId and token from correct path
+  const teacherId = userData?.principal?.claims?.accountId;
+  const accessToken = userData?.principal?.tokenValue;
+
+  // ✅ Setup form with fallback values
   const [formData, setFormData] = useState({
-    firstName: userData?.firstName || "",
-    lastName: userData?.lastName || "",
-    phoneNumber: userData?.phoneNumber || "",
-    emailAddress: userData?.emailAddress || "",
-    gender: userData?.gender || "",
-    password: "", // not editable, added as required field
-    accountStatus: userData?.accountStatus || "CREATED",
+    firstName: userData?.principal?.claims?.firstName || "",
+    lastName: userData?.principal?.claims?.lastName || "",
+    phoneNumber: userData?.principal?.claims?.phoneNumber || "",
+    emailAddress: userData?.principal?.claims?.emailAddress || "",
+    gender: userData?.principal?.claims?.gender || "",
+    password: "", // API requires this
+    accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
     address: {
-      streetName: userData?.address?.streetName || "",
-      city: userData?.address?.city || "",
-      state: userData?.address?.state || "",
-      zipCode: userData?.address?.zipCode || "",
+      streetName: "",
+      city: "",
+      state: "",
+      zipCode: "",
     },
   });
 
@@ -46,8 +54,8 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
   };
 
   const handleSave = async () => {
-    if (!accessToken || !teacherId) {
-      Swal.fire("Missing Info", "Access token or teacherId is missing", "error");
+    if (!teacherId || !accessToken) {
+      Swal.fire("Error", "Missing teacherId or accessToken", "error");
       return;
     }
 
@@ -63,7 +71,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
           },
           body: JSON.stringify({
             ...formData,
-            password: "string", // required by API even if not changed
+            password: "string", // required by API even if not editable
           }),
         }
       );
@@ -71,11 +79,12 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
       if (response.ok) {
         Swal.fire({
           icon: "success",
-          title: "Profile updated successfully!",
+          title: "Profile updated!",
           showConfirmButton: false,
           timer: 1500,
+        }).then(() => {
+          onClose(); // ✅ close the modal
         });
-        onClose(); // ✅ close modal after save
       } else {
         const error = await response.json();
         Swal.fire("Error", error.detail || "Update failed", "error");
@@ -103,7 +112,6 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
             margin="normal"
           />
         </Grid>
-
         <Grid item xs={12} sm={6}>
           <TextField
             label="Last Name"
@@ -113,7 +121,6 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
             margin="normal"
           />
         </Grid>
-
         <Grid item xs={12}>
           <TextField
             label="Email"
@@ -123,7 +130,6 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
             margin="normal"
           />
         </Grid>
-
         <Grid item xs={12}>
           <TextField
             label="Phone Number"
@@ -133,7 +139,6 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
             margin="normal"
           />
         </Grid>
-
         <Grid item xs={12}>
           <TextField
             label="Gender"
@@ -147,7 +152,6 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
         <Grid item xs={12}>
           <Typography variant="subtitle1">Address</Typography>
         </Grid>
-
         <Grid item xs={12}>
           <TextField
             label="Street"
@@ -157,7 +161,6 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
             margin="normal"
           />
         </Grid>
-
         <Grid item xs={12} sm={6}>
           <TextField
             label="City"
@@ -167,8 +170,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
             margin="normal"
           />
         </Grid>
-
-        <Grid item xs={6} sm={3}>
+        <Grid item xs={12} sm={3}>
           <TextField
             label="State"
             fullWidth
@@ -177,8 +179,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
             margin="normal"
           />
         </Grid>
-
-        <Grid item xs={6} sm={3}>
+        <Grid item xs={12} sm={3}>
           <TextField
             label="Zip Code"
             fullWidth
