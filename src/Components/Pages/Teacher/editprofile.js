@@ -8,7 +8,8 @@ import {
   Grid,
 } from "@mui/material";
 import Swal from "sweetalert2";
-
+import { getAccessToken } from "../../../API/Auth";
+const accessToken = getAccessToken();
 const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
   const [formData, setFormData] = useState({
     firstName: userData.firstName || "",
