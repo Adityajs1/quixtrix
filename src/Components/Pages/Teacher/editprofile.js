@@ -18,25 +18,22 @@ const EditProfileTeacher = ({ onClose }) => {
     firstName: userData?.principal?.claims?.firstName || "",
     lastName: userData?.principal?.claims?.lastName || "",
     phoneNumber: userData?.principal?.claims?.phoneNumber || "",
-    emailAddress: userData?.principal?.claims?.emailAddress || "",
     gender: userData?.principal?.claims?.gender || "",
-    password: "", // Required by API
+    password: "", // required
     accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
     address: { streetName: "", city: "", state: "", zipCode: "" },
   });
 
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
+  const handleChange = (field, value) =>
+    setFormData(prev => ({ ...prev, [field]: value }));
 
-  const handleAddressChange = (field, value) => {
-    setFormData((prev) => ({
+  const handleAddressChange = (field, value) =>
+    setFormData(prev => ({
       ...prev,
       address: { ...prev.address, [field]: value },
     }));
-  };
 
   const handleSave = async () => {
     if (!teacherId || !accessToken) {
@@ -44,14 +41,15 @@ const EditProfileTeacher = ({ onClose }) => {
       return;
     }
 
+    // ✅ Build safe payload (minimal)
     const payload = {
       firstName: formData.firstName || "N/A",
       lastName: formData.lastName || "N/A",
       phoneNumber: formData.phoneNumber || "0000000000",
-      emailAddress: formData.emailAddress,
       gender: formData.gender || "OTHER",
       password: formData.password || "string",
       accountStatus: formData.accountStatus || "ACTIVE",
+      // Optional: include address only if you want
       address: {
         streetName: formData.address.streetName || "N/A",
         city: formData.address.city || "N/A",
@@ -76,6 +74,9 @@ const EditProfileTeacher = ({ onClose }) => {
         }
       );
 
+      const responseText = await response.text(); // Full raw response
+      console.log("📥 Raw response text:", responseText);
+
       if (response.ok) {
         Swal.fire({
           icon: "success",
@@ -84,9 +85,13 @@ const EditProfileTeacher = ({ onClose }) => {
           timer: 1500,
         }).then(onClose);
       } else {
-        const error = await response.json();
-        console.error("❌ API Error Response:", error);
-        Swal.fire("Error", error.detail || "Update failed", "error");
+        let errorDetail = responseText;
+        try {
+          const err = JSON.parse(responseText);
+          errorDetail = err.detail || responseText;
+        } catch {}
+        console.error("❌ API Error Response:", responseText);
+        Swal.fire("Error", errorDetail, "error");
       }
     } catch (err) {
       console.error("❌ Request Exception:", err);
@@ -105,7 +110,7 @@ const EditProfileTeacher = ({ onClose }) => {
             label="First Name"
             fullWidth
             value={formData.firstName}
-            onChange={(e) => handleChange("firstName", e.target.value)}
+            onChange={e => handleChange("firstName", e.target.value)}
             margin="normal"
           />
         </Grid>
@@ -114,16 +119,7 @@ const EditProfileTeacher = ({ onClose }) => {
             label="Last Name"
             fullWidth
             value={formData.lastName}
-            onChange={(e) => handleChange("lastName", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Email"
-            fullWidth
-            disabled
-            value={formData.emailAddress}
+            onChange={e => handleChange("lastName", e.target.value)}
             margin="normal"
           />
         </Grid>
@@ -132,7 +128,7 @@ const EditProfileTeacher = ({ onClose }) => {
             label="Phone Number"
             fullWidth
             value={formData.phoneNumber}
-            onChange={(e) => handleChange("phoneNumber", e.target.value)}
+            onChange={e => handleChange("phoneNumber", e.target.value)}
             margin="normal"
           />
         </Grid>
@@ -141,27 +137,61 @@ const EditProfileTeacher = ({ onClose }) => {
             label="Gender"
             fullWidth
             value={formData.gender}
-            onChange={(e) => handleChange("gender", e.target.value)}
+            onChange={e => handleChange("gender", e.target.value)}
             margin="normal"
           />
         </Grid>
-        <Grid item xs={12}><Typography variant="subtitle1">Address</Typography></Grid>
-        {["streetName", "city", "state", "zipCode"].map((f, idx) => (
-          <Grid item xs={12} sm={idx > 0 ? 6 : 12} key={f}>
-            <TextField
-              label={f === "zipCode" ? "Zip Code" : f.charAt(0).toUpperCase()+f.slice(1)}
-              fullWidth
-              value={formData.address[f]}
-              onChange={(e) => handleAddressChange(f, e.target.value)}
-              margin="normal"
-            />
-          </Grid>
-        ))}
+        <Grid item xs={12}>
+          <Typography variant="subtitle1">Address</Typography>
+        </Grid>
+        <Grid item xs={12} sm={12}>
+          <TextField
+            label="Street"
+            fullWidth
+            value={formData.address.streetName}
+            onChange={e => handleAddressChange("streetName", e.target.value)}
+            margin="normal"
+          />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField
+            label="City"
+            fullWidth
+            value={formData.address.city}
+            onChange={e => handleAddressChange("city", e.target.value)}
+            margin="normal"
+          />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField
+            label="State"
+            fullWidth
+            value={formData.address.state}
+            onChange={e => handleAddressChange("state", e.target.value)}
+            margin="normal"
+          />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <TextField
+            label="Zip Code"
+            fullWidth
+            value={formData.address.zipCode}
+            onChange={e => handleAddressChange("zipCode", e.target.value)}
+            margin="normal"
+          />
+        </Grid>
       </Grid>
       <Box display="flex" justifyContent="flex-end" gap={2} mt={3}>
-        <Button variant="outlined" onClick={onClose} disabled={loading}>Cancel</Button>
-        <Button variant="contained" color="primary" onClick={handleSave} disabled={loading}>
-          {loading ? <CircularProgress size={24}/> : "Save Changes"}
+        <Button variant="outlined" onClick={onClose} disabled={loading}>
+          Cancel
+        </Button>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={handleSave}
+          disabled={loading}
+        >
+          {loading ? <CircularProgress size={24} /> : "Save Changes"}
         </Button>
       </Box>
     </Box>
