@@ -21,7 +21,7 @@ const EditProfileTeacher = ({ onClose }) => {
     phoneNumber: userData?.principal?.claims?.phoneNumber || "",
     emailAddress: userData?.principal?.claims?.emailAddress || "",
     gender: userData?.principal?.claims?.gender || "",
-    password: "", // API requires password, but we'll set below
+    password: "", // required
     accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
     address: {
       streetName: "",
@@ -56,24 +56,24 @@ const EditProfileTeacher = ({ onClose }) => {
       return;
     }
 
-    // Prepare payload - minimal and correct
+    // ✅ Build safe payload with default fallbacks
     const payload = {
       firstName: formData.firstName,
       lastName: formData.lastName,
       phoneNumber: formData.phoneNumber,
       emailAddress: formData.emailAddress,
-      gender: formData.gender,
-      password: formData.password || "string", // you can keep "string" or real password
-      accountStatus: formData.accountStatus,
+      gender: formData.gender || "OTHER",
+      password: formData.password || "string",
+      accountStatus: formData.accountStatus || "ACTIVE",
       address: {
-        streetName: formData.address.streetName,
-        city: formData.address.city,
-        state: formData.address.state,
-        zipCode: formData.address.zipCode,
+        streetName: formData.address.streetName || "N/A",
+        city: formData.address.city || "N/A",
+        state: formData.address.state || "N/A",
+        zipCode: formData.address.zipCode || "000000",
       },
     };
 
-    console.log("Payload to send:", JSON.stringify(payload, null, 2));
+    console.log("Payload to send:", payload);
 
     setLoading(true);
     try {
