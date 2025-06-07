@@ -206,5 +206,5 @@ const EditProfileTeacher = ({ onClose }) => {
     </Box>
   );
 };
-
+  
 export default EditProfileTeacher;
