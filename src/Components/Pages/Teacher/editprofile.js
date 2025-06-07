@@ -11,13 +11,13 @@ import Swal from "sweetalert2";
 
 const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
   const [formData, setFormData] = useState({
-    firstName: userData.firstName || "",
-    lastName: userData.lastName || "",
-    phoneNumber: userData.phoneNumber || "",
-    emailAddress: userData.emailAddress || "",
-    gender: userData.gender || "",
-    password: "", // will send as required by API
-    accountStatus: userData.accountStatus || "CREATED",
+    firstName: userData?.firstName || "",
+    lastName: userData?.lastName || "",
+    phoneNumber: userData?.phoneNumber || "",
+    emailAddress: userData?.emailAddress || "",
+    gender: userData?.gender || "",
+    password: "", // not editable, added as required field
+    accountStatus: userData?.accountStatus || "CREATED",
     address: {
       streetName: userData?.address?.streetName || "",
       city: userData?.address?.city || "",
@@ -46,8 +46,8 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
   };
 
   const handleSave = async () => {
-    if (!teacherId || !accessToken) {
-      Swal.fire("Error", "Missing teacherId or access token.", "error");
+    if (!accessToken || !teacherId) {
+      Swal.fire("Missing Info", "Access token or teacherId is missing", "error");
       return;
     }
 
@@ -63,7 +63,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
           },
           body: JSON.stringify({
             ...formData,
-            password: "string", // required dummy password
+            password: "string", // required by API even if not changed
           }),
         }
       );
@@ -75,7 +75,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
           showConfirmButton: false,
           timer: 1500,
         });
-        onClose(); // Close modal
+        onClose(); // ✅ close modal after save
       } else {
         const error = await response.json();
         Swal.fire("Error", error.detail || "Update failed", "error");
@@ -116,7 +116,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
 
         <Grid item xs={12}>
           <TextField
-            label="Email Address"
+            label="Email"
             fullWidth
             disabled
             value={formData.emailAddress}
@@ -145,14 +145,12 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
         </Grid>
 
         <Grid item xs={12}>
-          <Typography variant="subtitle1" sx={{ mt: 2 }}>
-            Address
-          </Typography>
+          <Typography variant="subtitle1">Address</Typography>
         </Grid>
 
         <Grid item xs={12}>
           <TextField
-            label="Street Name"
+            label="Street"
             fullWidth
             value={formData.address.streetName}
             onChange={(e) => handleAddressChange("streetName", e.target.value)}
@@ -170,7 +168,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
           />
         </Grid>
 
-        <Grid item xs={12} sm={3}>
+        <Grid item xs={6} sm={3}>
           <TextField
             label="State"
             fullWidth
@@ -180,7 +178,7 @@ const EditProfileTeacher = ({ userData, accessToken, teacherId, onClose }) => {
           />
         </Grid>
 
-        <Grid item xs={12} sm={3}>
+        <Grid item xs={6} sm={3}>
           <TextField
             label="Zip Code"
             fullWidth
