@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import {
   Paper,
   Typography,
@@ -9,6 +9,11 @@ import {
   Avatar,
 } from "@mui/material";
 import { getAccessToken } from "../../../API/Auth";
+
+// Dynamic imports for edit profile components
+const EditProfileTeacher = lazy(() => import("../Teacher/editprofile"));
+const EditProfileAdmin = lazy(() => import("../Admin/editprofile"));
+const EditProfileStudent = lazy(() => import("../Student/editprofile"));
 
 const style = {
   position: "absolute",
@@ -24,7 +29,8 @@ const style = {
 
 function Profile() {
   const [userData, setUserData] = useState({});
-  const [openModal, setOpenModal] = useState(false);
+  const [openPasswordModal, setOpenPasswordModal] = useState(false);
+  const [openEditModal, setOpenEditModal] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
@@ -47,35 +53,29 @@ function Profile() {
               Authorization: `Bearer ${accessToken}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ token: accessToken }), // Add token to the body
+            body: JSON.stringify({ token: accessToken }),
           }
         );
 
         if (!response.ok) {
           const errorData = await response.json();
-          console.error("Error Response:", errorData);
           setError(errorData.detail || "Failed to fetch user data");
           return;
         }
 
         const data = await response.json();
-        console.log("Profile data:", data?.principal?.claims);
         if (data?.principal?.claims) {
-          setUserData(data?.principal?.claims);
+          setUserData(data.principal.claims);
         }
-        // Save updated userData to localStorage too
+
         localStorage.setItem("userData", JSON.stringify(data));
       } catch (error) {
-        console.error("Failed to fetch user data", error);
         setError("An error occurred while fetching user data.");
       }
     };
 
     fetchProfileData();
   }, []);
-
-  const handleOpenModal = () => setOpenModal(true);
-  const handleCloseModal = () => setOpenModal(false);
 
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
@@ -84,7 +84,7 @@ function Profile() {
     }
 
     try {
-      const accessToken = getAccessToken(); // Ensure you are using the correct method to get the token
+      const accessToken = getAccessToken();
       if (!accessToken) {
         alert("User not authenticated!");
         return;
@@ -104,83 +104,66 @@ function Profile() {
 
       if (response.ok) {
         alert("Password updated successfully!");
-        handleCloseModal();
+        setOpenPasswordModal(false);
         setNewPassword("");
         setConfirmPassword("");
       } else {
         const errorData = await response.json();
-        alert(
-          "Failed to update password: " + (errorData.message || "Unknown error")
-        );
+        alert("Failed to update password: " + (errorData.message || "Unknown error"));
       }
     } catch (error) {
-      console.error("Error updating password:", error);
       alert("An error occurred while updating the password.");
+    }
+  };
+
+  const renderEditProfileComponent = () => {
+    switch (userData.accountType) {
+      case "TEACHER":
+        return <EditProfileTeacher userData={userData} />;
+      case "ADMIN":
+        return <EditProfileAdmin userData={userData} />;
+      case "STUDENT":
+        return <EditProfileStudent userData={userData} />;
+      default:
+        return <Typography>Invalid user type</Typography>;
     }
   };
 
   return (
     <Box sx={{ p: 4 }}>
-      <Paper elevation={3} sx={{ p: 4, display: "flex", alignItems: "center" }}>
-        {/* Profile Picture (Avatar) */}
+      <Paper elevation={3} sx={{ p: 4, display: "flex", alignItems: "center", gap: 2 }}>
         <Avatar
           alt="Profile Picture"
           src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
-          sx={{ width: 80, height: 80, marginRight: 2 }}
+          sx={{ width: 80, height: 80 }}
         />
 
         <Box>
-          <Typography variant="h4" gutterBottom>
-            My Profile
-          </Typography>
+          <Typography variant="h4" gutterBottom>My Profile</Typography>
+          {error && <Typography color="error">{error}</Typography>}
 
-          {error && (
-            <Typography variant="body1" color="error" gutterBottom>
-              {error}
-            </Typography>
-          )}
+          <Typography><strong>Name:</strong> {userData.firstName ? `${userData.firstName} ${userData.lastName}` : "-"}</Typography>
+          <Typography><strong>Email:</strong> {userData.emailAddress}</Typography>
+          <Typography><strong>Phone Number:</strong> {userData.phoneNumber || "-"}</Typography>
 
-          <Typography variant="body1">
-            <strong>Name:</strong>{" "}
-            {userData.firstName
-              ? `${userData.firstName} ${userData.lastName}`
-              : "-"}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Email:</strong> {userData.emailAddress}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Phone Number:</strong> {userData.phoneNumber || "-"}
-          </Typography>
+          <Box sx={{ display: "flex", gap: 2, mt: 4 }}>
+            <Button variant="contained" color="primary" onClick={() => setOpenPasswordModal(true)}>
+              Change Password
+            </Button>
 
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ mt: 4 }}
-            onClick={handleOpenModal}
-          >
-            Change Password
-          </Button>
+            {userData.accountType === "TEACHER" && (
+              <Button variant="outlined" color="secondary" onClick={() => setOpenEditModal(true)}>
+                Edit Profile
+              </Button>
+            )}
+          </Box>
         </Box>
       </Paper>
 
       {/* Change Password Modal */}
-      <Modal
-        open={openModal}
-        onClose={handleCloseModal}
-        aria-labelledby="change-password-modal-title"
-        aria-describedby="change-password-modal-description"
-      >
+      <Modal open={openPasswordModal} onClose={() => setOpenPasswordModal(false)}>
         <Box sx={style}>
-          <Typography
-            id="change-password-modal-title"
-            variant="h6"
-            component="h2"
-            gutterBottom
-          >
-            Change Password
-          </Typography>
-
+          <Typography variant="h6">Change Password</Typography>
           <TextField
             label="New Password"
             type="password"
@@ -197,16 +180,18 @@ function Profile() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
-
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{ mt: 2 }}
-            fullWidth
-            onClick={handleChangePassword}
-          >
+          <Button fullWidth sx={{ mt: 2 }} variant="contained" onClick={handleChangePassword}>
             Update Password
           </Button>
+        </Box>
+      </Modal>
+
+      {/* Edit Profile Modal */}
+      <Modal open={openEditModal} onClose={() => setOpenEditModal(false)}>
+        <Box sx={{ ...style, width: 500, maxHeight: "80vh", overflowY: "auto" }}>
+          <Suspense fallback={<Typography>Loading...</Typography>}>
+            {renderEditProfileComponent()}
+          </Suspense>
         </Box>
       </Modal>
     </Box>
