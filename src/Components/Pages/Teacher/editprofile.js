@@ -18,15 +18,14 @@ const EditProfileTeacher = ({ onClose }) => {
     firstName: userData?.principal?.claims?.firstName || "",
     lastName: userData?.principal?.claims?.lastName || "",
     phoneNumber: userData?.principal?.claims?.phoneNumber || "",
-    emailAddress: userData?.principal?.claims?.emailAddress || "", // ✅ include email
+    emailAddress: userData?.principal?.claims?.emailAddress || "",
     gender: userData?.principal?.claims?.gender || "",
-    password: "", // required by API
     accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
     address: {
-      streetName: "N/A",
-      city: "N/A",
-      state: "N/A",
-      zipCode: "000000",
+      streetName: "1245 Main Street Way",
+      city: "Frisco",
+      state: "TX",
+      zipCode: "76229",
     },
   });
 
@@ -56,8 +55,19 @@ const EditProfileTeacher = ({ onClose }) => {
     }
 
     const payload = {
-      ...formData,
-      password: "string", // ✅ always provide even if not editable
+      accountStatus: formData.accountStatus,
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      emailAddress: formData.emailAddress,
+      phoneNumber: formData.phoneNumber,
+      gender: formData.gender,
+      personType: "teacher",
+      address: {
+        streetName: formData.address.streetName,
+        city: formData.address.city,
+        state: formData.address.state,
+        zipCode: formData.address.zipCode,
+      },
     };
 
     console.log("📦 Payload to send:", payload);
