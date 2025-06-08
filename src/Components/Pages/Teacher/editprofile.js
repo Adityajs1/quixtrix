@@ -1,221 +1,227 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from 'react';
 import {
-  Box,
   TextField,
   Button,
-  Typography,
-  CircularProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
   Grid,
-} from "@mui/material";
-import Swal from "sweetalert2";
+} from '@mui/material';
 
-const EditProfileTeacher = ({ onClose }) => {
-  const userData = JSON.parse(localStorage.getItem("userData"));
-  const teacherId = userData?.principal?.claims?.accountId;
-  const accessToken = userData?.principal?.tokenValue;
-
+const EditProfile = ({ open, onClose, initialData }) => {
   const [formData, setFormData] = useState({
-    firstName: userData?.principal?.claims?.firstName || "",
-    lastName: userData?.principal?.claims?.lastName || "",
-    phoneNumber: userData?.principal?.claims?.phoneNumber || "",
-    emailAddress: userData?.principal?.claims?.emailAddress || "",
-    gender: userData?.principal?.claims?.gender || "",
-    password: userData?.principal?.claims?.password || "",
-    accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
+    accountStatus: '',
+    firstName: '',
+    lastName: '',
+    emailAddress: '',
+    phoneNumber: '',
+    gender: '',
+    personType: '',
+    password: '',
     address: {
-      streetName: "1245 Main Street Way",
-      city: "Frisco",
-      state: "TX",
-      zipCode: "76229",
+      streetName: '',
+      city: '',
+      state: '',
+      zipCode: '',
     },
   });
 
-  const [loading, setLoading] = useState(false);
-
-  const handleChange = (field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  const handleAddressChange = (field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      address: {
-        ...prev.address,
-        [field]: value,
-      },
-    }));
-  };
-
-  const handleSave = async () => {
-    if (!teacherId || !accessToken) {
-      Swal.fire("Error", "Missing teacherId or token", "error");
-      return;
+  useEffect(() => {
+    if (initialData) {
+      setFormData(initialData);
     }
+  }, [initialData]);
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    if (name in formData.address) {
+      setFormData((prevData) => ({
+        ...prevData,
+        address: {
+          ...prevData.address,
+          [name]: value,
+        },
+      }));
+    } else {
+      setFormData((prevData) => ({
+        ...prevData,
+        [name]: value,
+      }));
+    }
+  };
+
+  const handleUpdate = async () => {
+    const userData = JSON.parse(localStorage.getItem('userData'));
+    const teacherId = userData.accountId;
+    const accessToken = userData.tokenValue;
 
     const payload = {
-      accountStatus: 'ACTIVE',
+      accountStatus: formData.accountStatus,
       firstName: formData.firstName,
       lastName: formData.lastName,
       emailAddress: formData.emailAddress,
       phoneNumber: formData.phoneNumber,
-      gender: formData.gender,
-      address: {
-        streetName: formData.address.streetName,
-        city: formData.address.city,
-        state: formData.address.state,
-        zipCode: formData.address.zipCode,
-      },
-      personType: "TEACHER",
+      gender: formData.gender?.toUpperCase(),
+      personType: formData.personType?.toUpperCase(),
+      streetName: formData.address?.streetName,
+      city: formData.address?.city,
+      state: formData.address?.state,
+      zipCode: formData.address?.zipCode,
     };
 
-
+    if (formData.password?.trim()) {
+      payload.password = formData.password;
+    }
 
     console.log("Payload to send:", payload);
 
-    setLoading(true);
     try {
       const response = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
         {
-          method: "PUT",
+          method: 'PUT',
           headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json",
+            'Authorization': `Bearer ${accessToken}`,
+            'Content-Type': 'application/json',
           },
           body: JSON.stringify(payload),
         }
       );
 
-      const raw = await response.text();
-      console.log("📥 Raw response text:", raw);
+      const rawText = await response.text();
+      console.log("📥 Raw response text:", rawText);
 
-      if (response.ok) {
-        Swal.fire("Success", "Profile updated", "success");
-        onClose();
+      if (!response.ok) {
+        console.error("❌ API Error Response:", JSON.parse(rawText));
       } else {
-        console.error("❌ API Error Response:", raw);
-        Swal.fire("Error", "Update failed", "error");
+        console.log("✅ Profile updated successfully");
+        onClose(); // Close the modal
       }
-    } catch (err) {
-      console.error("❌ Exception:", err);
-      Swal.fire("Error", "Something went wrong", "error");
-    } finally {
-      setLoading(false);
+    } catch (error) {
+      console.error("❌ Network error:", error);
     }
   };
 
   return (
-    <Box>
-      <Typography variant="h6" gutterBottom>
-        Edit Teacher Profile
-      </Typography>
-
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="First Name"
-            fullWidth
-            value={formData.firstName}
-            onChange={(e) => handleChange("firstName", e.target.value)}
-            margin="normal"
-          />
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Edit Teacher Profile</DialogTitle>
+      <DialogContent>
+        <Grid container spacing={2} mt={1}>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label="First Name"
+              name="firstName"
+              value={formData.firstName}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label="Last Name"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label="Email"
+              name="emailAddress"
+              value={formData.emailAddress}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label="Phone Number"
+              name="phoneNumber"
+              value={formData.phoneNumber}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label="Gender"
+              name="gender"
+              value={formData.gender}
+              onChange={handleChange}
+              fullWidth
+              placeholder="MALE / FEMALE"
+            />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label="Person Type"
+              name="personType"
+              value={formData.personType}
+              onChange={handleChange}
+              fullWidth
+              placeholder="TEACHER"
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              label="Password"
+              name="password"
+              type="password"
+              value={formData.password}
+              onChange={handleChange}
+              fullWidth
+              placeholder="Leave empty to keep unchanged"
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              label="Street Name"
+              name="streetName"
+              value={formData.address.streetName}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={4}>
+            <TextField
+              label="City"
+              name="city"
+              value={formData.address.city}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={4}>
+            <TextField
+              label="State"
+              name="state"
+              value={formData.address.state}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={4}>
+            <TextField
+              label="Zip Code"
+              name="zipCode"
+              value={formData.address.zipCode}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Grid>
         </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="Last Name"
-            fullWidth
-            value={formData.lastName}
-            onChange={(e) => handleChange("lastName", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Email"
-            fullWidth
-            disabled
-            value={formData.emailAddress}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Phone Number"
-            fullWidth
-            value={formData.phoneNumber}
-            onChange={(e) => handleChange("phoneNumber", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Gender"
-            fullWidth
-            value={formData.gender}
-            onChange={(e) => handleChange("gender", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <Typography variant="subtitle1">Address</Typography>
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Street"
-            fullWidth
-            value={formData.address.streetName}
-            onChange={(e) => handleAddressChange("streetName", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="City"
-            fullWidth
-            value={formData.address.city}
-            onChange={(e) => handleAddressChange("city", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12} sm={3}>
-          <TextField
-            label="State"
-            fullWidth
-            value={formData.address.state}
-            onChange={(e) => handleAddressChange("state", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12} sm={3}>
-          <TextField
-            label="Zip Code"
-            fullWidth
-            value={formData.address.zipCode}
-            onChange={(e) => handleAddressChange("zipCode", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-      </Grid>
-
-      <Box display="flex" justifyContent="flex-end" gap={2} mt={3}>
-        <Button variant="outlined" onClick={onClose} disabled={loading}>
-          Cancel
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button variant="contained" color="primary" onClick={handleUpdate}>
+          Update
         </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={handleSave}
-          disabled={loading}
-        >
-          {loading ? <CircularProgress size={24} /> : "Save Changes"}
-        </Button>
-      </Box>
-    </Box>
+      </DialogActions>
+    </Dialog>
   );
 };
 
-export default EditProfileTeacher;
+export default EditProfile;
