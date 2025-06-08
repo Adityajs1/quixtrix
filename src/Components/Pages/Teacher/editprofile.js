@@ -69,7 +69,6 @@ const EditProfileTeacher = ({ onClose }) => {
         state: formData.address.state,
         zipCode: formData.address.zipCode,
       },
-      password: formData.password,
       personType: "teacher",
     };
 
