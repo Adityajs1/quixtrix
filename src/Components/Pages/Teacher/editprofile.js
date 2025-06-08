@@ -20,6 +20,7 @@ const EditProfileTeacher = ({ onClose }) => {
     phoneNumber: userData?.principal?.claims?.phoneNumber || "",
     emailAddress: userData?.principal?.claims?.emailAddress || "",
     gender: userData?.principal?.claims?.gender || "",
+    password: userData?.principal?.claims?.password || "",
     accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
     address: {
       streetName: "1245 Main Street Way",
@@ -61,6 +62,7 @@ const EditProfileTeacher = ({ onClose }) => {
       emailAddress: formData.emailAddress,
       phoneNumber: formData.phoneNumber,
       gender: formData.gender,
+      password: formData.password,
       personType: "teacher",
       address: {
         streetName: formData.address.streetName,
@@ -70,7 +72,7 @@ const EditProfileTeacher = ({ onClose }) => {
       },
     };
 
-    console.log("📦 Payload to send:", payload);
+    console.log("Payload to send:", payload);
 
     setLoading(true);
     try {
