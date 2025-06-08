@@ -55,22 +55,25 @@ const EditProfileTeacher = ({ onClose }) => {
       return;
     }
 
+
     const payload = {
-      accountStatus: formData.accountStatus,
+      accountStatus: 'ACTIVE',
       firstName: formData.firstName,
       lastName: formData.lastName,
       emailAddress: formData.emailAddress,
       phoneNumber: formData.phoneNumber,
       gender: formData.gender,
-      password: formData.password,
-      personType: "teacher",
       address: {
         streetName: formData.address.streetName,
         city: formData.address.city,
         state: formData.address.state,
         zipCode: formData.address.zipCode,
       },
+      password: formData.password,
+      personType: "teacher",
     };
+
+
 
     console.log("Payload to send:", payload);
 
