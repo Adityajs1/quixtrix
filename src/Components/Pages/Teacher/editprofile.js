@@ -18,14 +18,15 @@ const EditProfileTeacher = ({ onClose }) => {
     firstName: userData?.principal?.claims?.firstName || "",
     lastName: userData?.principal?.claims?.lastName || "",
     phoneNumber: userData?.principal?.claims?.phoneNumber || "",
-    emailAddress: userData?.principal?.claims?.emailAddress || "", // email is disabled in form
+    emailAddress: userData?.principal?.claims?.emailAddress || "",
     gender: userData?.principal?.claims?.gender || "",
     accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
+    personType: "teacher",
     address: {
-      streetName: "N/A",
-      city: "N/A",
-      state: "N/A",
-      zipCode: "000000",
+      streetName: userData?.principal?.claims?.address?.streetName || "",
+      city: userData?.principal?.claims?.address?.city || "",
+      state: userData?.principal?.claims?.address?.state || "",
+      zipCode: userData?.principal?.claims?.address?.zipCode || "",
     },
   });
 
@@ -55,7 +56,7 @@ const EditProfileTeacher = ({ onClose }) => {
     }
 
     const payload = {
-      accountStatus: formData.accountStatus || "ACTIVE",
+      accountStatus: formData.accountStatus,
       firstName: formData.firstName,
       lastName: formData.lastName,
       emailAddress: formData.emailAddress,
@@ -156,6 +157,7 @@ const EditProfileTeacher = ({ onClose }) => {
             margin="normal"
           />
         </Grid>
+
         <Grid item xs={12}>
           <Typography variant="subtitle1">Address</Typography>
         </Grid>
