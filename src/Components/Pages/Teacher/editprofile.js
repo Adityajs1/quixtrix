@@ -21,12 +21,11 @@ const EditProfileTeacher = ({ onClose }) => {
     emailAddress: userData?.principal?.claims?.emailAddress || "",
     gender: userData?.principal?.claims?.gender || "",
     accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
-    personType: "teacher",
     address: {
-      streetName: userData?.principal?.claims?.address?.streetName || "",
-      city: userData?.principal?.claims?.address?.city || "",
-      state: userData?.principal?.claims?.address?.state || "",
-      zipCode: userData?.principal?.claims?.address?.zipCode || "",
+      streetName: "1245 Main Street Way",
+      city: "Frisco",
+      state: "TX",
+      zipCode: "76229",
     },
   });
 
@@ -62,7 +61,8 @@ const EditProfileTeacher = ({ onClose }) => {
       emailAddress: formData.emailAddress,
       phoneNumber: formData.phoneNumber,
       gender: formData.gender,
-      personType: "teacher",
+      personType: "TEACHER", // ✅ required
+      password: "string", // ✅ required by API
       address: {
         streetName: formData.address.streetName,
         city: formData.address.city,
@@ -71,7 +71,7 @@ const EditProfileTeacher = ({ onClose }) => {
       },
     };
 
-    console.log("📦 Payload to send:", payload);
+    console.log("📦 Final Payload to send:", payload);
 
     setLoading(true);
     try {
@@ -134,8 +134,8 @@ const EditProfileTeacher = ({ onClose }) => {
           <TextField
             label="Email"
             fullWidth
-            disabled
             value={formData.emailAddress}
+            onChange={(e) => handleChange("emailAddress", e.target.value)}
             margin="normal"
           />
         </Grid>
