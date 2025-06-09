@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   TextField,
@@ -15,21 +15,71 @@ const EditProfileTeacher = ({ onClose }) => {
   const accessToken = userData?.principal?.tokenValue;
 
   const [formData, setFormData] = useState({
-    firstName: userData?.principal?.claims?.firstName || "",
-    lastName: userData?.principal?.claims?.lastName || "",
-    phoneNumber: userData?.principal?.claims?.phoneNumber || "",
-    emailAddress: userData?.principal?.claims?.emailAddress || "",
-    gender: userData?.principal?.claims?.gender || "",
-    accountStatus: userData?.principal?.claims?.accountStatus || "ACTIVE",
+    firstName: "",
+    lastName: "",
+    phoneNumber: "",
+    emailAddress: "",
+    gender: "",
+    accountStatus: "ACTIVE",
     address: {
-      streetName: "1245 Main Street Way",
-      city: "Frisco",
-      state: "TX",
-      zipCode: "76229",
+      streetName: "",
+      city: "",
+      state: "",
+      zipCode: "",
     },
   });
 
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchTeacherData = async () => {
+      if (!teacherId || !accessToken) {
+        Swal.fire("Error", "Missing teacherId or token", "error");
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const response = await fetch(
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch teacher data");
+        }
+
+        const data = await response.json();
+
+        setFormData({
+          firstName: data.firstName || "",
+          lastName: data.lastName || "",
+          phoneNumber: data.phoneNumber || "",
+          emailAddress: data.emailAddress || "",
+          gender: data.gender || "",
+          accountStatus: data.accountStatus || "ACTIVE",
+          address: {
+            streetName: data.address?.streetName || "",
+            city: data.address?.city || "",
+            state: data.address?.state || "",
+            zipCode: data.address?.zipCode || "",
+          },
+        });
+      } catch (err) {
+        Swal.fire("Error", "Failed to fetch teacher data", "error");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTeacherData();
+  }, [teacherId, accessToken]);
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({
@@ -61,8 +111,7 @@ const EditProfileTeacher = ({ onClose }) => {
       emailAddress: formData.emailAddress,
       phoneNumber: formData.phoneNumber,
       gender: formData.gender,
-      personType: "TEACHER", // ✅ required
-      password: "string", // ✅ required by API
+      personType: "teacher", 
       address: {
         streetName: formData.address.streetName,
         city: formData.address.city,
@@ -70,9 +119,6 @@ const EditProfileTeacher = ({ onClose }) => {
         zipCode: formData.address.zipCode,
       },
     };
-
-    console.log("📦 Final Payload to send:", payload);
-
     setLoading(true);
     try {
       const response = await fetch(
@@ -88,17 +134,14 @@ const EditProfileTeacher = ({ onClose }) => {
       );
 
       const raw = await response.text();
-      console.log("📥 Raw response text:", raw);
 
       if (response.ok) {
         Swal.fire("Success", "Profile updated", "success");
         onClose();
       } else {
-        console.error("❌ API Error Response:", raw);
         Swal.fire("Error", "Update failed", "error");
       }
     } catch (err) {
-      console.error("❌ Exception:", err);
       Swal.fire("Error", "Something went wrong", "error");
     } finally {
       setLoading(false);
@@ -111,107 +154,117 @@ const EditProfileTeacher = ({ onClose }) => {
         Edit Teacher Profile
       </Typography>
 
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="First Name"
-            fullWidth
-            value={formData.firstName}
-            onChange={(e) => handleChange("firstName", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="Last Name"
-            fullWidth
-            value={formData.lastName}
-            onChange={(e) => handleChange("lastName", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Email"
-            fullWidth
-            value={formData.emailAddress}
-            onChange={(e) => handleChange("emailAddress", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Phone Number"
-            fullWidth
-            value={formData.phoneNumber}
-            onChange={(e) => handleChange("phoneNumber", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Gender"
-            fullWidth
-            value={formData.gender}
-            onChange={(e) => handleChange("gender", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
+      {loading ? (
+        <Box display="flex" justifyContent="center" mt={4}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="First Name"
+                fullWidth
+                value={formData.firstName}
+                onChange={(e) => handleChange("firstName", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Last Name"
+                fullWidth
+                value={formData.lastName}
+                onChange={(e) => handleChange("lastName", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                label="Email"
+                fullWidth
+                value={formData.emailAddress}
+                onChange={(e) => handleChange("emailAddress", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                label="Phone Number"
+                fullWidth
+                value={formData.phoneNumber}
+                onChange={(e) => handleChange("phoneNumber", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                label="Gender"
+                fullWidth
+                value={formData.gender}
+                onChange={(e) => handleChange("gender", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
 
-        <Grid item xs={12}>
-          <Typography variant="subtitle1">Address</Typography>
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Street"
-            fullWidth
-            value={formData.address.streetName}
-            onChange={(e) => handleAddressChange("streetName", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="City"
-            fullWidth
-            value={formData.address.city}
-            onChange={(e) => handleAddressChange("city", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12} sm={3}>
-          <TextField
-            label="State"
-            fullWidth
-            value={formData.address.state}
-            onChange={(e) => handleAddressChange("state", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-        <Grid item xs={12} sm={3}>
-          <TextField
-            label="Zip Code"
-            fullWidth
-            value={formData.address.zipCode}
-            onChange={(e) => handleAddressChange("zipCode", e.target.value)}
-            margin="normal"
-          />
-        </Grid>
-      </Grid>
+            <Grid item xs={12}>
+              <Typography variant="subtitle1">Address</Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                label="Street"
+                fullWidth
+                value={formData.address.streetName}
+                onChange={(e) =>
+                  handleAddressChange("streetName", e.target.value)
+                }
+                margin="normal"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="City"
+                fullWidth
+                value={formData.address.city}
+                onChange={(e) => handleAddressChange("city", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <TextField
+                label="State"
+                fullWidth
+                value={formData.address.state}
+                onChange={(e) => handleAddressChange("state", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <TextField
+                label="Zip Code"
+                fullWidth
+                value={formData.address.zipCode}
+                onChange={(e) => handleAddressChange("zipCode", e.target.value)}
+                margin="normal"
+              />
+            </Grid>
+          </Grid>
 
-      <Box display="flex" justifyContent="flex-end" gap={2} mt={3}>
-        <Button variant="outlined" onClick={onClose} disabled={loading}>
-          Cancel
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={handleSave}
-          disabled={loading}
-        >
-          {loading ? <CircularProgress size={24} /> : "Save Changes"}
-        </Button>
-      </Box>
+          <Box display="flex" justifyContent="flex-end" gap={2} mt={3}>
+            <Button variant="outlined" onClick={onClose} disabled={loading}>
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSave}
+              disabled={loading}
+            >
+              Save Changes
+            </Button>
+          </Box>
+        </>
+      )}
     </Box>
   );
 };
