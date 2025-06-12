@@ -135,7 +135,7 @@ const Questions = () => {
       <Fab
         color="primary"
         onClick={handleOpen}
-        sx={{ position: 'fixed', bottom: 24, left: 24 }}
+        sx={{ position: 'relative', bottom: -37, left: -35 }}
       >
         <AddIcon />
       </Fab>
