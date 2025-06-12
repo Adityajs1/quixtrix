@@ -25,12 +25,14 @@ import {
   ChevronLeft,
   Menu as MenuIcon,
 } from "@mui/icons-material";
+import { HelpOutline as MenuBookIcon } from "@mui/icons-material";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getAccessToken, getUserRole } from "../../../API/Auth";
 import CreateStudentForm from "../Teacher/CreateStudent";
 import StudentTableList from "../Teacher/StudentList";
 import AdminDashboard from "../Admin/AdminDashbaord";
 import Profile from "./Profile";
+import Questions from "../Admin/Questions";
 import ExamDashboard from "../Admin/ExamDashboard";
 
 function Dashboard({ children }) {
@@ -165,6 +167,7 @@ function Dashboard({ children }) {
   const adminItems = [
     { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
     { text: "Exams", icon: <ExamsIcon />, key: "exams" },
+    { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
   ];
   const teacherItems = [
     { text: "Create Student", icon: <StudentsIcon />, key: "createStudent" },
@@ -246,6 +249,7 @@ function Dashboard({ children }) {
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
         {role === "ADMIN" && selectedMenu === "exams" && <ExamDashboard />}
+        {role === "ADMIN" && selectedMenu === "questions" && <Questions />}
         {role === "ADMIN" && selectedMenu === "students" && (
           <StudentTableList />
         )}
@@ -264,3 +268,6 @@ function Dashboard({ children }) {
 }
 
 export default Dashboard;
+
+
+
