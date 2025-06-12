@@ -17,7 +17,8 @@ import {
   TableHead,
   TableRow,
   TextField,
-  MenuItem
+  MenuItem,
+  Paper
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -44,6 +45,13 @@ const dummyQuestions = [
     id: 3,
     question: '_______ is responsible for measuring the velocity of the team.',
     type: 'Paragraph',
+    difficulty: 'Hard',
+    reviewers: ['B', 'C']
+  },
+  {
+    id: 4,
+    question: 'Write 200 words short essay on American Civil War.',
+    type: 'Fill in the blanks',
     difficulty: 'Hard',
     reviewers: ['B', 'C']
   }
@@ -79,47 +87,49 @@ const Questions = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h5" mb={2}>Questions</Typography>
+    <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
+        <Typography variant="h5" fontWeight="bold" mb={2}>Questions</Typography>
 
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Sno</TableCell>
-            <TableCell>Question</TableCell>
-            <TableCell>Type</TableCell>
-            <TableCell>Difficulty</TableCell>
-            <TableCell>Reviewers</TableCell>
-            <TableCell>Options</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {questions.map((q, idx) => (
-            <TableRow key={q.id}>
-              <TableCell>{idx + 1}</TableCell>
-              <TableCell>{q.question.slice(0, 50)}...</TableCell>
-              <TableCell>{q.type}</TableCell>
-              <TableCell>{q.difficulty}</TableCell>
-              <TableCell>
-                {q.reviewers.map((r, i) => (
-                  <Avatar key={i} sx={{ width: 24, height: 24, mr: 0.5, display: 'inline-block' }}>{r}</Avatar>
-                ))}
-                <Tooltip title="Add Reviewer">
-                  <Avatar sx={{ width: 24, height: 24, bgcolor: '#eee', display: 'inline-block' }}>+</Avatar>
-                </Tooltip>
-              </TableCell>
-              <TableCell>
-                <Tooltip title="Edit">
-                  <IconButton><EditIcon fontSize="small" /></IconButton>
-                </Tooltip>
-                <Tooltip title="Delete">
-                  <IconButton><DeleteIcon fontSize="small" /></IconButton>
-                </Tooltip>
-              </TableCell>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell><strong>Sno</strong></TableCell>
+              <TableCell><strong>Question</strong></TableCell>
+              <TableCell><strong>Type</strong></TableCell>
+              <TableCell><strong>Difficulty</strong></TableCell>
+              <TableCell><strong>Reviewers</strong></TableCell>
+              <TableCell><strong>Options</strong></TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {questions.map((q, idx) => (
+              <TableRow key={q.id} hover>
+                <TableCell>{idx + 1}</TableCell>
+                <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
+                <TableCell>{q.type}</TableCell>
+                <TableCell>{q.difficulty}</TableCell>
+                <TableCell>
+                  {q.reviewers.map((r, i) => (
+                    <Avatar key={i} sx={{ width: 24, height: 24, mr: 0.5, display: 'inline-block', fontSize: 12 }}>{r}</Avatar>
+                  ))}
+                  <Tooltip title="Add Reviewer">
+                    <Avatar sx={{ width: 24, height: 24, bgcolor: '#eee', display: 'inline-block', fontSize: 16 }}>+</Avatar>
+                  </Tooltip>
+                </TableCell>
+                <TableCell>
+                  <Tooltip title="Edit">
+                    <IconButton><EditIcon fontSize="small" /></IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete">
+                    <IconButton><DeleteIcon fontSize="small" /></IconButton>
+                  </Tooltip>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Paper>
 
       {/* Floating Button */}
       <Fab
@@ -131,9 +141,9 @@ const Questions = () => {
       </Fab>
 
       {/* Create Question Modal */}
-      <Dialog open={open} onClose={handleClose}>
+      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>Create Question</DialogTitle>
-        <DialogContent>
+        <DialogContent dividers>
           <TextField
             fullWidth
             name="question"
@@ -169,7 +179,7 @@ const Questions = () => {
             <MenuItem value="Medium">Medium</MenuItem>
             <MenuItem value="Hard">Hard</MenuItem>
           </TextField>
-        </DialogContent> 
+        </DialogContent>
         <DialogActions>
           <Button onClick={handleClose} color="inherit">Cancel</Button>
           <Button onClick={handleCreate} variant="contained">Create</Button>
