@@ -7,7 +7,6 @@ import {
   ListItemText,
   Divider,
   Typography,
-  Paper,
   IconButton,
   Tooltip,
 } from "@mui/material";
@@ -26,14 +25,13 @@ import {
   ChevronLeft,
   Menu as MenuIcon,
 } from "@mui/icons-material";
-import { useNavigate, useLocation, Navigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { getAccessToken, getUserRole } from "../../../API/Auth";
 import CreateStudentForm from "../Teacher/CreateStudent";
 import StudentTableList from "../Teacher/StudentList";
 import AdminDashboard from "../Admin/AdminDashbaord";
 import Profile from "./Profile";
 import ExamDashboard from "../Admin/ExamDashboard";
-
 
 function Dashboard({ children }) {
   const navigate = useNavigate();
@@ -42,12 +40,22 @@ function Dashboard({ children }) {
   const [selectedMenu, setSelectedMenu] = useState("home");
   const [collapsed, setCollapsed] = useState(false);
   const currentDrawerWidth = collapsed ? 70 : 240;
+
   const [userData, setUserData] = useState({
     firstName: "",
     lastName: "",
     emailAddress: "",
     phoneNumber: "",
   });
+
+  const loadUserDataFromLocalStorage = () => {
+    setUserData({
+      firstName: localStorage.getItem("firstName") || "",
+      lastName: localStorage.getItem("lastName") || "",
+      emailAddress: localStorage.getItem("emailAddress") || "",
+      phoneNumber: localStorage.getItem("phoneNumber") || "",
+    });
+  };
 
   useEffect(() => {
     if (!role) {
@@ -60,32 +68,23 @@ function Dashboard({ children }) {
     setSelectedMenu(path);
   }, [location]);
 
+  useEffect(() => {
+    loadUserDataFromLocalStorage();
+  }, []);
+
   const handleMenuItemClick = async (menuKey) => {
     setSelectedMenu(menuKey);
-if (menuKey === "logout") {
-  const confirmLogout = window.confirm("Are you sure you want to logout?");
-  
-  if (!confirmLogout) {
-    // User clicked "Cancel", do nothing
-    return;
-  }
 
-  if (role === "ADMIN") {
-    console.log('i am here');
-    localStorage.clear();
-    sessionStorage.clear();
-    navigate("/login");
-    window.location.reload();
-  } else {
-    console.log('i am there');
-    localStorage.clear();
-    sessionStorage.clear();
-    navigate("/");
-    window.location.reload();
-  }
+    if (menuKey === "logout") {
+      const confirmLogout = window.confirm("Are you sure you want to logout?");
+      if (!confirmLogout) return;
 
-  return;
-}
+      localStorage.clear();
+      sessionStorage.clear();
+      navigate("/login");
+      window.location.reload();
+      return;
+    }
 
     if (menuKey === "profile") {
       const accessToken = getAccessToken();
@@ -102,25 +101,28 @@ if (menuKey === "logout") {
       );
 
       const data = await response.json();
-      localStorage.setItem("firstName", data?.principal?.claims?.firstName);
-      localStorage.setItem("lastName", data?.principal?.claims?.lastName);
-      localStorage.setItem(
-        "emailAddress",
-        data?.principal?.claims?.emailAddress
-      );
-      localStorage.setItem("phoneNumber", data?.principal?.claims?.phoneNumber);
+      const claims = data?.principal?.claims || {};
+      localStorage.setItem("firstName", claims.firstName || "");
+      localStorage.setItem("lastName", claims.lastName || "");
+      localStorage.setItem("emailAddress", claims.emailAddress || "");
+      localStorage.setItem("phoneNumber", claims.phoneNumber || "");
+
+      loadUserDataFromLocalStorage();
       return;
     }
 
-    try {
-      const accessToken = localStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken");
-      if (!accessToken) {
-        console.error("Access token not found.");
-        return;
-      }
+    // Agar students ka menu click hua, fetch data
+    if (menuKey === "students") {
+      try {
+        const accessToken =
+          localStorage.getItem("accessToken") ||
+          sessionStorage.getItem("accessToken");
 
-      if (menuKey === "students") {
+        if (!accessToken) {
+          console.error("Access token not found.");
+          return;
+        }
+
         let apiUrl = "";
 
         if (role === "ADMIN") {
@@ -149,66 +151,24 @@ if (menuKey === "logout") {
         } else {
           console.error("Failed to fetch students:", response.statusText);
         }
+      } catch (error) {
+        console.error("Error during menu item handling:", error);
       }
-    } catch (error) {
-      console.error("Error during menu item handling:", error);
     }
   };
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const accessToken = getAccessToken();
-        const response = await fetch(
-          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        if (!response.ok) throw new Error("Authentication failed");
-
-        const data = await response.json();
-        const claims = data?.principal?.claims || {};
-        setUserData({
-          firstName: claims?.firstName,
-          lastName: claims?.lastName,
-          emailAddress: claims?.emailAddress,
-          phoneNumber: claims?.phoneNumber,
-        });
-
-        localStorage.setItem("firstName", claims.firstName);
-        localStorage.setItem("lastName", claims.lastName);
-        localStorage.setItem("emailAddress", claims.emailAddress);
-        localStorage.setItem("phoneNumber", claims.phoneNumber);
-      } catch (error) {
-        console.error("Fetch error:", error);
-      }
-    };
-
-    fetchUserData();
-  }, []);
-
   const homeItem = { text: "Home", icon: <HomeIcon />, key: "home" };
-
   const commonItems = [
     { text: "Profile", icon: <ProfileIcon />, key: "profile" },
     { text: "Logout", icon: <LogoutIcon />, key: "logout" },
   ];
-
   const adminItems = [
     { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
     { text: "Exams", icon: <ExamsIcon />, key: "exams" },
   ];
-
   const teacherItems = [
     { text: "Create Student", icon: <StudentsIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
-    
   ];
 
   const roleItems = role === "ADMIN" ? adminItems : teacherItems;
@@ -252,7 +212,7 @@ if (menuKey === "logout") {
               <ListItemText
                 primary={
                   <Typography variant="subtitle1" fontWeight="bold">
-                    {userData?.firstName || "John"} {userData?.lastName || "Doe"}
+                    {userData.firstName || "John"} {userData.lastName || "Doe"}
                   </Typography>
                 }
               />
@@ -260,6 +220,7 @@ if (menuKey === "logout") {
           </ListItem>
 
           <Divider sx={{ my: 1 }} />
+
           {[homeItem, ...roleItems, ...commonItems].map((item, index) => (
             <Tooltip
               key={index}
@@ -280,46 +241,23 @@ if (menuKey === "logout") {
       </Box>
 
       {/* Main Content */}
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          p: 2,
-          transition: "margin-left 0.3s",
-        }}
-      >
+      <Box sx={{ flexGrow: 1, p: 2 }}>
         {role === "ADMIN" && selectedMenu === "teachers" && (
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
-
-      {role === "ADMIN" && selectedMenu === "exams" && (
-  <ExamDashboard />
-)}
+        {role === "ADMIN" && selectedMenu === "exams" && <ExamDashboard />}
         {role === "ADMIN" && selectedMenu === "students" && (
-          <Paper elevation={3} sx={{ p: 4 }}>
-            <Typography variant="h5" gutterBottom>
-              Students List
-            </Typography>
-            <StudentTableList />
-          </Paper>
+          <StudentTableList />
         )}
-
         {role === "TEACHER" && selectedMenu === "students" && (
           <StudentTableList />
         )}
-
         {role === "TEACHER" && selectedMenu === "createStudent" && (
           <CreateStudentForm />
         )}
-
         {selectedMenu === "profile" && <Profile />}
-
-        {selectedMenu !== "teachers" &&
-          selectedMenu !== "students" &&
-          selectedMenu !== "createStudent" &&
-          selectedMenu !== "profile" &&
-          selectedMenu !== "exams" &&
-          children}
+        {/* Children (Home page content etc.) */}
+        {selectedMenu === "home" && children}
       </Box>
     </Box>
   );

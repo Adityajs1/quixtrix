@@ -192,8 +192,9 @@ function Profile() {
       </Modal>
 
       {/* Edit Profile Modal */}
+      
       <Modal open={openEditModal} onClose={() => setOpenEditModal(false)}>
-        <Box sx={{ ...style, width: 500, maxHeight: "80vh", overflowY: "auto" }}>
+        <Box sx={{ ...style, width: 600, maxHeight: "90vh", overflowY: "auto" }}>
           <Suspense fallback={<Typography>Loading...</Typography>}>
             {renderEditProfileComponent()}
           </Suspense>
