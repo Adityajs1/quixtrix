@@ -164,6 +164,14 @@ const EditProfileTeacher = ({ onClose }) => {
 </Grid>
     </Grid>
   )}
+
+    <style>
+        {`
+      .css-mur6j8 {
+        margin-left: 35px;
+}
+    `}
+      </style>
 </Box>
 
   );
