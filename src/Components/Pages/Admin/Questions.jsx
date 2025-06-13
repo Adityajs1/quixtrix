@@ -107,7 +107,7 @@ const Questions = () => {
               <TableRow key={q.id} hover>
                 <TableCell>{idx + 1}</TableCell>
                 <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
-                <TableCell>{q.type}</TableCell>
+                <TableCell>{q.subject}</TableCell>
                 <TableCell>{q.difficulty}</TableCell>
                 {/* <TableCell>
                   {q.reviewers.map((r, i) => (
