@@ -30,28 +30,28 @@ const dummyQuestions = [
   {
     id: 1,
     question: 'In an Agile environment, what is the main responsibility of a Scrum Master?',
-    type: 'Single-select',
+    subject: 'English',
     difficulty: 'Easy',
     reviewers: ['A', 'B']
   },
   {
     id: 2,
     question: 'In an Agile environment, what is the main role of a Product Owner?',
-    type: 'Multi-select',
+    subject: 'English',
     difficulty: 'Medium',
     reviewers: ['A', 'C']
   },
   {
     id: 3,
     question: '_______ is responsible for measuring the velocity of the team.',
-    type: 'Paragraph',
+     subject: 'English',
     difficulty: 'Hard',
     reviewers: ['B', 'C']
   },
   {
     id: 4,
     question: 'Write 200 words short essay on American Civil War.',
-    type: 'Fill in the blanks',
+    subject: 'English',
     difficulty: 'Hard',
     reviewers: ['B', 'C']
   }
@@ -96,9 +96,9 @@ const Questions = () => {
             <TableRow>
               <TableCell><strong>Sno</strong></TableCell>
               <TableCell><strong>Question</strong></TableCell>
-              <TableCell><strong>Type</strong></TableCell>
+              <TableCell><strong>Subject</strong></TableCell>
               <TableCell><strong>Difficulty</strong></TableCell>
-              <TableCell><strong>Reviewers</strong></TableCell>
+              {/* <TableCell><strong>Reviewers</strong></TableCell> */}
               <TableCell><strong>Options</strong></TableCell>
             </TableRow>
           </TableHead>
@@ -109,14 +109,14 @@ const Questions = () => {
                 <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
                 <TableCell>{q.type}</TableCell>
                 <TableCell>{q.difficulty}</TableCell>
-                <TableCell>
+                {/* <TableCell>
                   {q.reviewers.map((r, i) => (
                     <Avatar key={i} sx={{ width: 24, height: 24, mr: 0.5, display: 'inline-block', fontSize: 12 }}>{r}</Avatar>
                   ))}
                   <Tooltip title="Add Reviewer">
                     <Avatar sx={{ width: 24, height: 24, bgcolor: '#eee', display: 'inline-block', fontSize: 16 }}>+</Avatar>
                   </Tooltip>
-                </TableCell>
+                </TableCell> */}
                 <TableCell>
                   <Tooltip title="Edit">
                     <IconButton><EditIcon fontSize="small" /></IconButton>
