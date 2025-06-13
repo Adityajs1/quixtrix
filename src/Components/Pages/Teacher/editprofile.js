@@ -153,12 +153,16 @@ const EditProfileTeacher = ({ onClose }) => {
 </Grid>
 
 <Grid item xs={12}>
-   <Box
-    display="flex"
-    justifyContent="center"
-    mt={6}
-    sx={{ width: '-webkit-fill-available' }}
-  >
+<Box
+  display="flex"
+  justifyContent="center"
+  sx={{
+    width: '-webkit-fill-available',
+    mt: 0, 
+    marginTop: '40px',
+    marginLeft: '-110px',
+  }}
+>
     <Button variant="outlined" onClick={onClose} sx={{ mr: 2 }}>
       Cancel
     </Button>
