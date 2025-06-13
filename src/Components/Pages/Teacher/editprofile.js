@@ -159,7 +159,7 @@ const EditProfileTeacher = ({ onClose }) => {
   sx={{
     width: '-webkit-fill-available',
     mt: 0, 
-    marginTop: '40px',
+    marginTop: '90px',
     marginLeft: '-110px',
   }}
 >
