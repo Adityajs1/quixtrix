@@ -106,116 +106,85 @@ const EditProfileTeacher = ({ onClose }) => {
     }
   };
 
- return (
-  <Box sx={{ maxWidth: '800px', margin: '0 auto' }}>
-    <Typography variant="h6">Edit Teacher Profile</Typography>
-
-    {loading ? (
-      <Box textAlign="center" mt={3}>
-        <CircularProgress />
-      </Box>
-    ) : (
-      <Grid container spacing={2} mt={2}>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="First Name"
-            fullWidth
-            value={formData.firstName}
-            onChange={(e) => handleChange("firstName", e.target.value)}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="Last Name"
-            fullWidth
-            value={formData.lastName}
-            onChange={(e) => handleChange("lastName", e.target.value)}
-          />
-        </Grid>
-
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="Phone Number"
-            fullWidth
-            value={formData.phoneNumber}
-            onChange={(e) => handleChange("phoneNumber", e.target.value)}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="Street"
-            fullWidth
-            value={formData.address.streetName}
-            onChange={(e) => handleAddressChange("streetName", e.target.value)}
-          />
-        </Grid>
-
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="City"
-            fullWidth
-            value={formData.address.city}
-            onChange={(e) => handleAddressChange("city", e.target.value)}
-          />
-        </Grid>
-        <Grid item xs={12} sm={3}>
-          <FormControl fullWidth>
-            <InputLabel>State</InputLabel>
-            <Select
-              value={formData.address.state}
-              onChange={(e) => handleAddressChange("state", e.target.value)}
-              label="State"
-            >
-              <MenuItem value="">Select State</MenuItem>
-              {usStates.map((state) => (
-                <MenuItem key={state} value={state}>
-                  {state}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
-
-        <Grid item xs={12}>
-          <TextField
-            label="Zip Code"
-            fullWidth
-            value={formData.address.zipCode}
-            onChange={(e) => handleAddressChange("zipCode", e.target.value)}
-          />
-        </Grid>
-
-        <Grid item xs={12}>
-          <Box
-            display="flex"
-            justifyContent="center"
-            sx={{ mt: 4, width: '-webkit-fill-available' }}
-          >
-            <Button variant="outlined" onClick={onClose} sx={{ mr: 2 }}>
-              Cancel
-            </Button>
-            <Button variant="contained" onClick={handleSave}>
-              Save
-            </Button>
-          </Box>
-        </Grid>
+  return (
+    <Box sx={{ maxWidth: '800px', margin: '0 auto' }}>
+  <Typography variant="h6">Edit Teacher Profile</Typography>
+  {loading ? (
+    <Box textAlign="center" mt={3}><CircularProgress /></Box>
+  ) : (
+    <Grid container spacing={2} mt={2}>
+      <Grid item xs={12} sm={6}>
+        <TextField label="First Name" fullWidth value={formData.firstName}
+          onChange={(e) => handleChange("firstName", e.target.value)} />
       </Grid>
-    )}
+      <Grid item xs={12} sm={6}>
+        <TextField label="Last Name" fullWidth value={formData.lastName}
+          onChange={(e) => handleChange("lastName", e.target.value)} />
+      </Grid>
+
+      <Grid item xs={12} sm={6}>
+        <TextField label="Phone Number" fullWidth value={formData.phoneNumber}
+          onChange={(e) => handleChange("phoneNumber", e.target.value)} />
+      </Grid>
+      <Grid item xs={12} sm={6}>
+        <TextField label="Street" fullWidth value={formData.address.streetName}
+          onChange={(e) => handleAddressChange("streetName", e.target.value)} />
+      </Grid>
+
+      <Grid item xs={12} sm={6}>
+        <TextField label="City" fullWidth value={formData.address.city}
+          onChange={(e) => handleAddressChange("city", e.target.value)} />
+      </Grid>
+      <Grid item xs={12} sm={3}>
+        <FormControl fullWidth>
+          <InputLabel>State</InputLabel>
+          <Select value={formData.address.state}
+            onChange={(e) => handleAddressChange("state", e.target.value)} label="State">
+            <MenuItem value="">Select State</MenuItem>
+            {usStates.map((state) => (
+              <MenuItem key={state} value={state}>{state}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12}>
+  <TextField label="Zip Code" fullWidth value={formData.address.zipCode}
+    onChange={(e) => handleAddressChange("zipCode", e.target.value)} />
+</Grid>
+
+<Grid item xs={12}>
+   <Box
+    display="flex"
+    justifyContent="center"
+    mt={6}
+    sx={{ width: '-webkit-fill-available' }}
+  >
+    <Button variant="outlined" onClick={onClose} sx={{ mr: 2 }}>
+      Cancel
+    </Button>
+    <Button variant="contained" onClick={handleSave}>
+      Save
+    </Button>
+  </Box>
+</Grid>
+    </Grid>
+  )}
 
     <style>
-      {`
-        .css-mur6j8 {
-          margin-left: 35px;
-        }
+        {`
+      .css-mur6j8 {
+        margin-left: 35px;
+}
 
-        .css-mp9f0v.css-mp9f0v.css-mp9f0v {
-          padding-right: 144px;
-        }
-      `}
-    </style>
-  </Box>
-);
+.css-mp9f0v.css-mp9f0v.css-mp9f0v {
+    padding-right: 144px;
+}
+    `}
+    
+      </style>
+</Box>
 
+  );
 };
 
 export default EditProfileTeacher;
