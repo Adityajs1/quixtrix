@@ -132,19 +132,20 @@ const Questions = () => {
       </Paper>
 
       {/* Floating Button */}
-      <Fab
+      {/* <Fab
         color="primary"
         onClick={handleOpen}
         sx={{ position: 'relative', bottom: -37, left: -35 }}
       >
         <AddIcon />
-      </Fab>
+      </Fab> */}
        <Button
                 variant="contained"
                 color="primary"
                 onClick={handleOpen}
+                sx={{ position: 'relative', bottom: -37, left: -35 }}
               >
-                Create Exam
+                Create Question
               </Button>
 
       {/* Create Question Modal */}
