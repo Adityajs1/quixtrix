@@ -147,7 +147,7 @@ const EditProfileTeacher = ({ onClose }) => {
           </Select>
         </FormControl>
       </Grid>
-      <Grid item xs={12} sm={3}>
+      <Grid item xs={12} >
         <TextField label="Zip Code" fullWidth value={formData.address.zipCode}
           onChange={(e) => handleAddressChange("zipCode", e.target.value)} />
       </Grid>
@@ -170,7 +170,12 @@ const EditProfileTeacher = ({ onClose }) => {
       .css-mur6j8 {
         margin-left: 35px;
 }
+
+.css-mp9f0v.css-mp9f0v.css-mp9f0v {
+    padding-right: 144px;
+}
     `}
+    
       </style>
 </Box>
 
