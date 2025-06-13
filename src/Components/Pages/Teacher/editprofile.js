@@ -147,13 +147,13 @@ const EditProfileTeacher = ({ onClose }) => {
           </Select>
         </FormControl>
       </Grid>
-      <Grid item xs={12} >
-        <TextField label="Zip Code" fullWidth value={formData.address.zipCode}
-          onChange={(e) => handleAddressChange("zipCode", e.target.value)} />
-      </Grid>
-
       <Grid item xs={12}>
-  <Box display="flex" justifyContent="center" mt={3}>
+  <TextField label="Zip Code" fullWidth value={formData.address.zipCode}
+    onChange={(e) => handleAddressChange("zipCode", e.target.value)} />
+</Grid>
+
+<Grid item xs={12}>
+  <Box display="flex" justifyContent="center" mt={2}>
     <Button variant="outlined" onClick={onClose} sx={{ mr: 2 }}>
       Cancel
     </Button>
