@@ -156,7 +156,7 @@ const EditProfileTeacher = ({ onClose }) => {
    <Box
     display="flex"
     justifyContent="center"
-    mt={2}
+    mt={4}
     sx={{ width: '-webkit-fill-available' }}
   >
     <Button variant="outlined" onClick={onClose} sx={{ mr: 2 }}>
