@@ -139,6 +139,13 @@ const Questions = () => {
       >
         <AddIcon />
       </Fab>
+       <Button
+                variant="contained"
+                color="primary"
+                onClick={handleOpen}
+              >
+                Create Exam
+              </Button>
 
       {/* Create Question Modal */}
       <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
