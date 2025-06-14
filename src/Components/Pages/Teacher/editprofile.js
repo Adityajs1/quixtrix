@@ -184,7 +184,7 @@ const EditProfileTeacher = ({ onClose }) => {
         <TextField label="City" fullWidth value={formData.address.city}
           onChange={(e) => handleAddressChange("city", e.target.value)} />
       </Grid>
-      <Grid item xs={12} sm={3}>
+      <Grid item xs={12} sm={6}>
         <FormControl fullWidth>
           <InputLabel>State</InputLabel>
           <Select value={formData.address.state}
