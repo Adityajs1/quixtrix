@@ -185,7 +185,7 @@ const EditProfileTeacher = ({ onClose }) => {
               onChange={(e) => handleAddressChange("city", e.target.value)} />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <FormControl  sx={{ width: '80%', display: 'block', margin: '0 auto' }}>
+            <FormControl  sx={{ width: '80%' }}>
               <InputLabel>State</InputLabel>
               <Select
                 fullWidth 
