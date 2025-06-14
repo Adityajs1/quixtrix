@@ -87,7 +87,16 @@ const Questions = () => {
   };
 
   return (
+    
     <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
+        <Button
+                variant="contained"
+                color="primary"
+                onClick={handleOpen}
+                sx={{ position: 'relative', bottom: -37, left: -35 }}
+              >
+                Create Question
+              </Button>
       <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight="bold" mb={2}>Questions</Typography>
 
