@@ -87,18 +87,14 @@ const Questions = () => {
   };
 
   return (
-    
     <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
-              <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
-        <Typography variant="h5" fontWeight="bold" mb={2}>Questions</Typography>
-        <Button
-                variant="contained"
-                color="primary"
-                onClick={handleOpen}
-                sx={{ position: 'relative', bottom: -37, left: -35 }}
-              >
-                Create Question
-              </Button>
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+          <Typography variant="h5" fontWeight="bold">Questions</Typography>
+          <Button variant="contained" color="primary" onClick={handleOpen}>
+            Create Question
+          </Button>
+        </Box>
 
         <Table>
           <TableHead>
@@ -107,7 +103,6 @@ const Questions = () => {
               <TableCell><strong>Question</strong></TableCell>
               <TableCell><strong>Subject</strong></TableCell>
               <TableCell><strong>Difficulty</strong></TableCell>
-              {/* <TableCell><strong>Reviewers</strong></TableCell> */}
               <TableCell><strong>Options</strong></TableCell>
             </TableRow>
           </TableHead>
@@ -118,14 +113,6 @@ const Questions = () => {
                 <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
                 <TableCell>{q.subject}</TableCell>
                 <TableCell>{q.difficulty}</TableCell>
-                {/* <TableCell>
-                  {q.reviewers.map((r, i) => (
-                    <Avatar key={i} sx={{ width: 24, height: 24, mr: 0.5, display: 'inline-block', fontSize: 12 }}>{r}</Avatar>
-                  ))}
-                  <Tooltip title="Add Reviewer">
-                    <Avatar sx={{ width: 24, height: 24, bgcolor: '#eee', display: 'inline-block', fontSize: 16 }}>+</Avatar>
-                  </Tooltip>
-                </TableCell> */}
                 <TableCell>
                   <Tooltip title="Edit">
                     <IconButton><EditIcon fontSize="small" /></IconButton>
@@ -140,17 +127,7 @@ const Questions = () => {
         </Table>
       </Paper>
 
-      {/* Floating Button */}
-      {/* <Fab
-        color="primary"
-        onClick={handleOpen}
-        sx={{ position: 'relative', bottom: -37, left: -35 }}
-      >
-        <AddIcon />
-      </Fab> */}
- 
-
-      {/* Create Question Modal */}
+      {/* Modal */}
       <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>Create Question</DialogTitle>
         <DialogContent dividers>
