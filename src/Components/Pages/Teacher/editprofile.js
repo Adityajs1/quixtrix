@@ -189,7 +189,6 @@ const EditProfileTeacher = ({ onClose }) => {
               <InputLabel>State</InputLabel>
               <Select
                 fullWidth 
-                sx={{ minWidth: 200 }} 
                 value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
                 label="State"
