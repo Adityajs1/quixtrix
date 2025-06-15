@@ -150,13 +150,13 @@ function Profile() {
   const renderEditProfileComponent = () => {
     switch (userData.accountType) {
       case "TEACHER":
-        return <EditProfileTeacher
-          userData={userData}
-          accessToken={getAccessToken()}
-          teacherId={userData.teacherId}
-          onClose={() => setOpenEditModal(false)}
-          onProfileUpdate={refreshUserData}
-        />;
+        return<EditProfileTeacher
+  userData={userData}
+  accessToken={getAccessToken()}
+  teacherId={userData.teacherId}
+  onClose={() => setOpenEditModal(false)}
+  onProfileUpdate={fetchProfileData} // ✅ Pass this function
+/>;
       case "ADMIN":
         return <EditProfileAdmin userData={userData} />;
       case "STUDENT":
