@@ -186,7 +186,7 @@ const EditProfileTeacher = ({ onClose }) => {
           </Grid>
           <Grid item xs={6}>
             <FormControl  error={!!errors.state}   sx={{
-    width: "250px"
+    width: "224px"
   }} >
               <InputLabel id="state-label" fullWidth >State</InputLabel>
          <Select
@@ -196,7 +196,6 @@ const EditProfileTeacher = ({ onClose }) => {
                                    value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
                                 >
-                                  <MenuItem value="">Select State</MenuItem>
                                   {[
                                     "Alabama",
                                     "Alaska",
