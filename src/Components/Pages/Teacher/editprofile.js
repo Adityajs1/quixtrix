@@ -185,8 +185,8 @@ const EditProfileTeacher = ({ onClose }) => {
             />
           </Grid>
           <Grid item xs={6}>
-            <FormControl fullWidth error={!!errors.state}>
-              <InputLabel id="state-label">State</InputLabel>
+            <FormControl fullWidth error={!!errors.state}  className="testing-nitish" >
+              <InputLabel id="state-label" fullWidth >State</InputLabel>
          <Select
                                   labelId="state-label"
                                   label="State"
