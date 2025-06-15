@@ -35,6 +35,37 @@ function Profile() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
 
+
+  const refreshUserData = async () => {
+    const accessToken = getAccessToken();
+
+    try {
+      const response = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ token: accessToken }),
+        }
+      );
+
+      const data = await response.json();
+      if (data?.principal?.claims) {
+        setUserData(data.principal.claims);
+      }
+
+      localStorage.setItem("userData", JSON.stringify(data));
+    } catch (error) {
+      setError("An error occurred while refreshing user data.");
+    }
+  };
+
+
+
+
   useEffect(() => {
     const fetchProfileData = async () => {
       const accessToken = getAccessToken();
@@ -124,6 +155,7 @@ function Profile() {
           accessToken={getAccessToken()}
           teacherId={userData.teacherId}
           onClose={() => setOpenEditModal(false)}
+          onProfileUpdate={refreshUserData}
         />;
       case "ADMIN":
         return <EditProfileAdmin userData={userData} />;
@@ -192,7 +224,7 @@ function Profile() {
       </Modal>
 
       {/* Edit Profile Modal */}
-      
+
       <Modal open={openEditModal} onClose={() => setOpenEditModal(false)}>
         <Box sx={{ ...style, width: 600, maxHeight: "90vh", overflowY: "auto" }}>
           <Suspense fallback={<Typography>Loading...</Typography>}>
