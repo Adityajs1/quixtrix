@@ -65,6 +65,7 @@ const Questions = () => {
     type: '',
     difficulty: ''
   });
+const subjects = ["Math", "Science", "English", "History"];
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => {
