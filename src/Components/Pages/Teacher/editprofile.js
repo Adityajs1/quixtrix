@@ -5,7 +5,7 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 
-const EditProfileTeacher = ({ onClose }) => {
+const EditProfileTeacher = ({ onClose, teacherId, accessToken, onProfileUpdate }) => {
   const teacherId = localStorage.getItem("teacherAccountId");
   const accessToken = JSON.parse(localStorage.getItem("userData"))?.principal?.tokenValue;
 
