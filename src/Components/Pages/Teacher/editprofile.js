@@ -5,7 +5,7 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 
-const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
+const EditProfileTeacher = ({ onClose }) => {
   const teacherId = localStorage.getItem("teacherAccountId");
   const accessToken = JSON.parse(localStorage.getItem("userData"))?.principal?.tokenValue;
 
@@ -79,46 +79,51 @@ const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
     }));
   };
 
-const handleSave = async () => {
-  setLoading(true);
-  try {
-    const res = await fetch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
-      {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          phoneNumber: formData.phoneNumber,
-          personType: "teacher",
-          address: formData.address
-        })
+  const handleSave = async () => {
+    if (!validate()) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            phoneNumber: formData.phoneNumber,
+            personType: "teacher",
+            address: formData.address
+          })
+        }
+      );
+
+      if (res.ok) {
+        const getRes = await fetch(
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const updatedData = await getRes.json();
+
+        localStorage.setItem("firstName", updatedData.firstName || "");
+        localStorage.setItem("lastName", updatedData.lastName || "");
+        localStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
+
+        Swal.fire("Success", "Profile updated", "success");
+        onClose();
+      } else {
+        Swal.fire("Error", "Update failed", "error");
       }
-    );
-
-    if (res.ok) {
-      Swal.fire("Success", "Profile updated", "success");
-
-      // 🔁 Refresh the profile in parent without reloading
-      if (typeof onProfileUpdate === "function") {
-        await onProfileUpdate();
-      }
-
-      onClose();
-    } else {
-      Swal.fire("Error", "Update failed", "error");
+    } catch (err) {
+      Swal.fire("Error", "Something went wrong", "error");
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    Swal.fire("Error", "Something went wrong", "error");
-  } finally {
-    setLoading(false);
-  }
-};
-
+  };
 
   return (
     <Box sx={{ maxWidth: "800px", margin: "0 auto" }}>
@@ -191,6 +196,7 @@ const handleSave = async () => {
                                    value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
                                 >
+                                  <MenuItem value="">Select State</MenuItem>
                                   {[
                                     "Alabama",
                                     "Alaska",
