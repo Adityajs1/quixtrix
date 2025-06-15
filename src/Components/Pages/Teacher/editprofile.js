@@ -79,45 +79,45 @@ const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
     }));
   };
 
-  const handleSave = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            phoneNumber: formData.phoneNumber,
-            personType: "teacher",
-            address: formData.address
-          })
-        }
-      );
-
-      if (res.ok) {
-        Swal.fire("Success", "Profile updated", "success");
-        onProfileUpdate();
-        // 🔁 Refresh the profile in parent without reloading
-        if (typeof onProfileUpdate === "function") {
-          await onProfileUpdate();
-        }
-
-        onClose();
-      } else {
-        Swal.fire("Error", "Update failed", "error");
+const handleSave = async () => {
+  setLoading(true);
+  try {
+    const res = await fetch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          phoneNumber: formData.phoneNumber,
+          personType: "teacher",
+          address: formData.address
+        })
       }
-    } catch (err) {
-      Swal.fire("Error", "Something went wrong", "error");
-    } finally {
-      setLoading(false);
+    );
+
+    if (res.ok) {
+      Swal.fire("Success", "Profile updated", "success");
+
+      // 🔁 Refresh the profile in parent without reloading
+      if (typeof onProfileUpdate === "function") {
+        await onProfileUpdate();
+      }
+
+      onClose();
+    } else {
+      Swal.fire("Error", "Update failed", "error");
     }
-  };
+  } catch (err) {
+    Swal.fire("Error", "Something went wrong", "error");
+  } finally {
+    setLoading(false);
+  }
+};
 
 
   return (
@@ -180,74 +180,74 @@ const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
             />
           </Grid>
           <Grid item xs={6}>
-            <FormControl error={!!errors.state} sx={{
-              width: "224px"
-            }} >
+            <FormControl  error={!!errors.state}   sx={{
+    width: "224px"
+  }} >
               <InputLabel id="state-label" fullWidth >State</InputLabel>
-              <Select
-                labelId="state-label"
-                label="State"
-                fullWidth
-                value={formData.address.state}
+         <Select
+                                  labelId="state-label"
+                                  label="State"
+                                  fullWidth
+                                   value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
-              >
-                {[
-                  "Alabama",
-                  "Alaska",
-                  "Arizona",
-                  "Arkansas",
-                  "California",
-                  "Colorado",
-                  "Connecticut",
-                  "Delaware",
-                  "Florida",
-                  "Georgia",
-                  "Hawaii",
-                  "Idaho",
-                  "Illinois",
-                  "Indiana",
-                  "Iowa",
-                  "Kansas",
-                  "Kentucky",
-                  "Louisiana",
-                  "Maine",
-                  "Maryland",
-                  "Massachusetts",
-                  "Michigan",
-                  "Minnesota",
-                  "Mississippi",
-                  "Missouri",
-                  "Montana",
-                  "Nebraska",
-                  "Nevada",
-                  "New Hampshire",
-                  "New Jersey",
-                  "New Mexico",
-                  "New York",
-                  "North Carolina",
-                  "North Dakota",
-                  "Ohio",
-                  "Oklahoma",
-                  "Oregon",
-                  "Pennsylvania",
-                  "Rhode Island",
-                  "South Carolina",
-                  "South Dakota",
-                  "Tennessee",
-                  "Texas",
-                  "Utah",
-                  "Vermont",
-                  "Virginia",
-                  "Washington",
-                  "West Virginia",
-                  "Wisconsin",
-                  "Wyoming",
-                ].map((state) => (
-                  <MenuItem key={state} value={state}>
-                    {state}
-                  </MenuItem>
-                ))}
-              </Select>
+                                >
+                                  {[
+                                    "Alabama",
+                                    "Alaska",
+                                    "Arizona",
+                                    "Arkansas",
+                                    "California",
+                                    "Colorado",
+                                    "Connecticut",
+                                    "Delaware",
+                                    "Florida",
+                                    "Georgia",
+                                    "Hawaii",
+                                    "Idaho",
+                                    "Illinois",
+                                    "Indiana",
+                                    "Iowa",
+                                    "Kansas",
+                                    "Kentucky",
+                                    "Louisiana",
+                                    "Maine",
+                                    "Maryland",
+                                    "Massachusetts",
+                                    "Michigan",
+                                    "Minnesota",
+                                    "Mississippi",
+                                    "Missouri",
+                                    "Montana",
+                                    "Nebraska",
+                                    "Nevada",
+                                    "New Hampshire",
+                                    "New Jersey",
+                                    "New Mexico",
+                                    "New York",
+                                    "North Carolina",
+                                    "North Dakota",
+                                    "Ohio",
+                                    "Oklahoma",
+                                    "Oregon",
+                                    "Pennsylvania",
+                                    "Rhode Island",
+                                    "South Carolina",
+                                    "South Dakota",
+                                    "Tennessee",
+                                    "Texas",
+                                    "Utah",
+                                    "Vermont",
+                                    "Virginia",
+                                    "Washington",
+                                    "West Virginia",
+                                    "Wisconsin",
+                                    "Wyoming",
+                                  ].map((state) => (
+                                    <MenuItem key={state} value={state}>
+                                      {state}
+                                    </MenuItem>
+                                  ))}
+                                </Select>
               {errors.state && (
                 <Typography variant="caption" color="error">
                   {errors.state}
