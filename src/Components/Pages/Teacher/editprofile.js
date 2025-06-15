@@ -185,7 +185,9 @@ const EditProfileTeacher = ({ onClose }) => {
             />
           </Grid>
           <Grid item xs={6}>
-            <FormControl fullWidth error={!!errors.state}  className="testing-nitish" >
+            <FormControl  error={!!errors.state}   sx={{
+    width: "250px"
+  }} >
               <InputLabel id="state-label" fullWidth >State</InputLabel>
          <Select
                                   labelId="state-label"
@@ -194,7 +196,7 @@ const EditProfileTeacher = ({ onClose }) => {
                                    value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
                                 >
-                                  {/* <MenuItem value="">Select State</MenuItem> */}
+                                  <MenuItem value="">Select State</MenuItem>
                                   {[
                                     "Alabama",
                                     "Alaska",
