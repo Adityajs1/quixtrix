@@ -44,7 +44,7 @@ const dummyQuestions = [
   {
     id: 3,
     question: '_______ is responsible for measuring the velocity of the team.',
-     subject: 'English',
+    subject: 'English',
     difficulty: 'Hard',
     reviewers: ['B', 'C']
   },
@@ -135,24 +135,48 @@ const Questions = () => {
             fullWidth
             name="question"
             label="Question"
+            placeholder="Enter the question here"
             value={formData.question}
             onChange={handleChange}
             margin="dense"
           />
+
+          <Box mt={2}>
+            <Typography>Options:</Typography>
+            {['A', 'B', 'C', 'D'].map((option, index) => (
+              <Box key={option} display="flex" alignItems="center" mt={1}>
+                <Radio
+                  checked={formData.correctOption === option}
+                  onChange={() => setFormData({ ...formData, correctOption: option })}
+                />
+                <Typography>{option}:</Typography>
+                <TextField
+                  fullWidth
+                  name={`option${option}`}
+                  value={formData[`option${option}`]}
+                  onChange={handleChange}
+                  margin="dense"
+                  sx={{ ml: 1 }}
+                />
+              </Box>
+            ))}
+          </Box>
+
           <TextField
             fullWidth
             select
-            name="type"
-            label="Type"
-            value={formData.type}
+            name="subject"
+            label="Subject"
+            value={formData.subject}
             onChange={handleChange}
             margin="dense"
+            sx={{ mt: 2 }}
           >
-            <MenuItem value="Single-select">Single-select</MenuItem>
-            <MenuItem value="Multi-select">Multi-select</MenuItem>
-            <MenuItem value="Paragraph">Paragraph</MenuItem>
-            <MenuItem value="Fill in the blanks">Fill in the blanks</MenuItem>
+            {subjects.map((subj) => (
+              <MenuItem key={subj} value={subj}>{subj}</MenuItem>
+            ))}
           </TextField>
+
           <TextField
             fullWidth
             select
@@ -166,12 +190,34 @@ const Questions = () => {
             <MenuItem value="Medium">Medium</MenuItem>
             <MenuItem value="Hard">Hard</MenuItem>
           </TextField>
+
+          <Box mt={2}>
+            <Typography>Upload Image:</Typography>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setFormData({ ...formData, image: e.target.files[0] })}
+            />
+          </Box>
+
+          <TextField
+            fullWidth
+            multiline
+            rows={3}
+            name="explanation"
+            label="Explanation"
+            value={formData.explanation}
+            onChange={handleChange}
+            margin="dense"
+            sx={{ mt: 2 }}
+          />
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose} color="inherit">Cancel</Button>
-          <Button onClick={handleCreate} variant="contained">Create</Button>
+          <Button onClick={handleCreate} variant="contained">Save Question</Button>
         </DialogActions>
       </Dialog>
+
     </Box>
   );
 };
