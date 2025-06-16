@@ -8,19 +8,17 @@ import {
   DialogContent,
   DialogActions,
   Button,
-  Fab,
-  Avatar,
+  TextField,
+  MenuItem,
+  Paper,
   Tooltip,
+  Radio,
   Table,
   TableBody,
   TableCell,
   TableHead,
-  TableRow,
-  TextField,
-  MenuItem,
-  Paper
+  TableRow
 } from '@mui/material';
-import Radio from '@mui/material/Radio';
 import {
   Add as AddIcon,
   Delete as DeleteIcon,
@@ -41,50 +39,74 @@ const dummyQuestions = [
     subject: 'English',
     difficulty: 'Medium',
     reviewers: ['A', 'C']
-  },
-  {
-    id: 3,
-    question: '_______ is responsible for measuring the velocity of the team.',
-    subject: 'English',
-    difficulty: 'Hard',
-    reviewers: ['B', 'C']
-  },
-  {
-    id: 4,
-    question: 'Write 200 words short essay on American Civil War.',
-    subject: 'English',
-    difficulty: 'Hard',
-    reviewers: ['B', 'C']
   }
 ];
+
+const subjects = ["Math", "Science", "English", "History"];
+
+const initialForm = {
+  question: '',
+  subject: '',
+  difficulty: '',
+  correctOption: '',
+  optionA: '',
+  optionB: '',
+  optionC: '',
+  optionD: '',
+  explanation: '',
+  image: null
+};
 
 const Questions = () => {
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState(dummyQuestions);
-  const [formData, setFormData] = useState({
-    question: '',
-    type: '',
-    difficulty: ''
-  });
-const subjects = ["Math", "Science", "English", "History"];
+  const [formList, setFormList] = useState([initialForm]);
 
   const handleOpen = () => setOpen(true);
+
   const handleClose = () => {
     setOpen(false);
-    setFormData({ question: '', type: '', difficulty: '' });
+    setFormList([initialForm]);
   };
 
-  const handleChange = (e) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const handleChange = (index, e) => {
+    const { name, value } = e.target;
+    const updated = [...formList];
+    updated[index][name] = value;
+    setFormList(updated);
+  };
+
+  const handleOptionChange = (index, option) => {
+    const updated = [...formList];
+    updated[index].correctOption = option;
+    setFormList(updated);
+  };
+
+  const handleImageChange = (index, file) => {
+    const updated = [...formList];
+    updated[index].image = file;
+    setFormList(updated);
+  };
+
+  const handleAddForm = () => {
+    if (formList.length < 5) {
+      setFormList([...formList, initialForm]);
+    }
+  };
+
+  const handleRemoveForm = (index) => {
+    const updated = [...formList];
+    updated.splice(index, 1);
+    setFormList(updated);
   };
 
   const handleCreate = () => {
-    const newQuestion = {
-      id: questions.length + 1,
-      ...formData,
+    const newQuestions = formList.map((form, i) => ({
+      id: questions.length + i + 1,
+      ...form,
       reviewers: []
-    };
-    setQuestions(prev => [...prev, newQuestion]);
+    }));
+    setQuestions(prev => [...prev, ...newQuestions]);
     handleClose();
   };
 
@@ -129,97 +151,129 @@ const subjects = ["Math", "Science", "English", "History"];
         </Table>
       </Paper>
 
-      {/* Modal */}
-      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-        <DialogTitle>Create Question</DialogTitle>
+      {/* Modal for creating multiple questions */}
+      <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+        <DialogTitle>Create Questions</DialogTitle>
         <DialogContent dividers>
-          <TextField
-            fullWidth
-            name="question"
-            label="Question"
-            placeholder="Enter the question here"
-            value={formData.question}
-            onChange={handleChange}
-            margin="dense"
-          />
+          {formList.map((formData, index) => (
+            <Paper key={index} variant="outlined" sx={{ p: 2, mb: 3, position: 'relative' }}>
+              {formList.length > 1 && (
+                <IconButton
+                  size="small"
+                  onClick={() => handleRemoveForm(index)}
+                  sx={{ position: 'absolute', top: 8, right: 8 }}
+                >
+                  <DeleteIcon />
+                </IconButton>
+              )}
+              <Typography variant="subtitle1" gutterBottom>Question {index + 1}</Typography>
 
-          <Box mt={2}>
-            <Typography>Options:</Typography>
-            {['A', 'B', 'C', 'D'].map((option, index) => (
-              <Box key={option} display="flex" alignItems="center" mt={1}>
-                <Radio
-                  checked={formData.correctOption === option}
-                  onChange={() => setFormData({ ...formData, correctOption: option })}
-                />
-                <Typography>{option}:</Typography>
-                <TextField
-                  fullWidth
-                  name={`option${option}`}
-                  value={formData[`option${option}`]}
-                  onChange={handleChange}
-                  margin="dense"
-                  sx={{ ml: 1 }}
+              <TextField
+                fullWidth
+                name="question"
+                label="Question"
+                placeholder="Enter the question here"
+                value={formData.question}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              />
+
+              <Box mt={2}>
+                <Typography>Options:</Typography>
+                {['A', 'B', 'C', 'D'].map((option) => (
+                  <Box key={option} display="flex" alignItems="center" mt={1}>
+                    <Radio
+                      checked={formData.correctOption === option}
+                      onChange={() => handleOptionChange(index, option)}
+                    />
+                    <Typography>{option}:</Typography>
+                    <TextField
+                      fullWidth
+                      name={`option${option}`}
+                      value={formData[`option${option}`]}
+                      onChange={(e) => handleChange(index, e)}
+                      margin="dense"
+                      sx={{ ml: 1 }}
+                    />
+                  </Box>
+                ))}
+              </Box>
+
+              <TextField
+                fullWidth
+                select
+                name="subject"
+                label="Subject"
+                value={formData.subject}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+                sx={{ mt: 2 }}
+              >
+                {subjects.map((subj) => (
+                  <MenuItem key={subj} value={subj}>{subj}</MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                fullWidth
+                select
+                name="difficulty"
+                label="Difficulty"
+                value={formData.difficulty}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              >
+                <MenuItem value="Easy">Easy</MenuItem>
+                <MenuItem value="Medium">Medium</MenuItem>
+                <MenuItem value="Hard">Hard</MenuItem>
+              </TextField>
+
+              <Box mt={2}>
+                <Typography>Upload Image:</Typography>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageChange(index, e.target.files[0])}
                 />
               </Box>
-            ))}
-          </Box>
 
-          <TextField
-            fullWidth
-            select
-            name="subject"
-            label="Subject"
-            value={formData.subject}
-            onChange={handleChange}
-            margin="dense"
-            sx={{ mt: 2 }}
-          >
-            {subjects.map((subj) => (
-              <MenuItem key={subj} value={subj}>{subj}</MenuItem>
-            ))}
-          </TextField>
+              <TextField
+                fullWidth
+                multiline
+                rows={3}
+                name="explanation"
+                label="Explanation"
+                value={formData.explanation}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+                sx={{ mt: 2 }}
+              />
+            </Paper>
+          ))}
 
-          <TextField
-            fullWidth
-            select
-            name="difficulty"
-            label="Difficulty"
-            value={formData.difficulty}
-            onChange={handleChange}
-            margin="dense"
-          >
-            <MenuItem value="Easy">Easy</MenuItem>
-            <MenuItem value="Medium">Medium</MenuItem>
-            <MenuItem value="Hard">Hard</MenuItem>
-          </TextField>
-
-          <Box mt={2}>
-            <Typography>Upload Image:</Typography>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={(e) => setFormData({ ...formData, image: e.target.files[0] })}
-            />
-          </Box>
-
-          <TextField
-            fullWidth
-            multiline
-            rows={3}
-            name="explanation"
-            label="Explanation"
-            value={formData.explanation}
-            onChange={handleChange}
-            margin="dense"
-            sx={{ mt: 2 }}
-          />
+          {formList.length < 5 && (
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={handleAddForm}
+              fullWidth
+              sx={{ mt: 2 }}
+            >
+              Add More Question
+            </Button>
+          )}
+          {formList.length >= 5 && (
+            <Typography color="error" align="center" mt={2}>
+              Maximum 5 questions allowed.
+            </Typography>
+          )}
         </DialogContent>
+
         <DialogActions>
           <Button onClick={handleClose} color="inherit">Cancel</Button>
-          <Button onClick={handleCreate} variant="contained">Save Question</Button>
+          <Button onClick={handleCreate} variant="contained">Save All</Button>
         </DialogActions>
       </Dialog>
-
     </Box>
   );
 };
