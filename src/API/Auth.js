@@ -15,11 +15,11 @@ const API_BASE_URL = 'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/acc
 
     const { accessToken, refreshToken, role: responseRole, username } = response.data;
 
-    // Save tokens and user info to localStorage
-    localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
-    localStorage.setItem('userRole', responseRole);
-    localStorage.setItem('username', username);
+    // Save tokens and user info to sessionStorage
+    sessionStorage.setItem('accessToken', accessToken);
+    sessionStorage.setItem('refreshToken', refreshToken);
+    sessionStorage.setItem('userRole', responseRole);
+    sessionStorage.setItem('username', username);
 
     return response.data;
   } catch (error) {
@@ -33,19 +33,19 @@ const API_BASE_URL = 'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/acc
 
 // Function to get the user role
 export const getUserRole = () => {
-  const userRole = localStorage.getItem('userRole');
+  const userRole = sessionStorage.getItem('userRole');
   console.log('User role:', userRole);
   return userRole;
 };
 
 // Function to get the username
 export const getUsername = () => {
-  return localStorage.getItem('username');
+  return sessionStorage.getItem('username');
 };
 
 // Function to get the access token
 export const getAccessToken = () => {
-  const accessToken = localStorage.getItem('accessToken') ||
+  const accessToken = sessionStorage.getItem('accessToken') ||
   sessionStorage.getItem("accessToken");
   console.log("accessToken", accessToken);
   return accessToken;
@@ -66,13 +66,13 @@ export const isTokenExpired = (token) => {
 
 // Function to logout
 export const logout = (redirectToLogin = true) => {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('userRole');
-  localStorage.removeItem('username');
-  localStorage.removeItem("rememberedEmail");
-  localStorage.removeItem("rememberedPassword");
-  localStorage.removeItem("rememberMe");
+  sessionStorage.removeItem('accessToken');
+  sessionStorage.removeItem('refreshToken');
+  sessionStorage.removeItem('userRole');
+  sessionStorage.removeItem('username');
+  sessionStorage.removeItem("rememberedEmail");
+  sessionStorage.removeItem("rememberedPassword");
+  sessionStorage.removeItem("rememberMe");
   sessionStorage.removeItem("accessToken");
   if (redirectToLogin) {
     window.location.href = '/teacher-login';
@@ -80,10 +80,10 @@ export const logout = (redirectToLogin = true) => {
 };
 
 export const adminlogout = (redirectToLogin = true) => {
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('userRole');
-  localStorage.removeItem('username');
+  sessionStorage.removeItem('accessToken');
+  sessionStorage.removeItem('refreshToken');
+  sessionStorage.removeItem('userRole');
+  sessionStorage.removeItem('username');
 
   if (redirectToLogin) {
     window.location.href = '/teacher-login';
@@ -93,7 +93,7 @@ export const adminlogout = (redirectToLogin = true) => {
 // Function to refresh the access token
 export const refreshAccessToken = async () => {
   try {
-    const refreshToken = localStorage.getItem('refreshToken');
+    const refreshToken = sessionStorage.getItem('refreshToken');
     if (!refreshToken) throw new Error('No refresh token available');
 
     const response = await axios.post(`${API_BASE_URL}/refresh`, {
@@ -101,7 +101,7 @@ export const refreshAccessToken = async () => {
     });
 
     const { accessToken } = response.data;
-    localStorage.setItem('accessToken', accessToken);
+    sessionStorage.setItem('accessToken', accessToken);
     sessionStorage.getItem('accessToken', accessToken);
     
     return accessToken;

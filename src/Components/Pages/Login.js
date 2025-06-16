@@ -25,10 +25,10 @@ function Login() {
   const location = useLocation();
 
   useEffect(() => {
-    const remembered = localStorage.getItem("rememberMe") === "true";
+    const remembered = sessionStorage.getItem("rememberMe") === "true";
     if (remembered) {
-      const rememberedEmail = localStorage.getItem("rememberedEmail");
-      const rememberedPassword = localStorage.getItem("rememberedPassword");
+      const rememberedEmail = sessionStorage.getItem("rememberedEmail");
+      const rememberedPassword = sessionStorage.getItem("rememberedPassword");
 
       if (rememberedEmail) setEmail(rememberedEmail);
       if (rememberedPassword) setPassword(rememberedPassword);
@@ -84,16 +84,16 @@ function Login() {
         return;
       }
 
-      //localStorage.setItem("accessToken", data.accessToken);
+      //sessionStorage.setItem("accessToken", data.accessToken);
       //sessionStorage.setItem("accessToken", data.accessToken);
 
       if (rememberMe) {
-        localStorage.setItem("rememberedEmail", email);
-        localStorage.setItem("rememberMe", "true");
-        localStorage.setItem("accessToken", data.accessToken);
+        sessionStorage.setItem("rememberedEmail", email);
+        sessionStorage.setItem("rememberMe", "true");
+        sessionStorage.setItem("accessToken", data.accessToken);
       } else {
-        localStorage.removeItem("rememberedEmail");
-        localStorage.removeItem("rememberMe");
+        sessionStorage.removeItem("rememberedEmail");
+        sessionStorage.removeItem("rememberMe");
         sessionStorage.setItem("accessToken", data.accessToken);
       }
 
@@ -124,8 +124,8 @@ function Login() {
           return;
         }
 
-        localStorage.setItem("userRole", authority);
-        localStorage.setItem("username", username);
+        sessionStorage.setItem("userRole", authority);
+        sessionStorage.setItem("username", username);
 
         setLoginState("success");
         setTimeout(() => {

@@ -31,7 +31,7 @@ function CreateStudentForm() {
   };
 
   const handleSubmit = async (e) => {
-    const accessToken = localStorage.getItem("accessToken") ||
+    const accessToken = sessionStorage.getItem("accessToken") ||
   sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
@@ -86,7 +86,7 @@ function CreateStudentForm() {
 
       console.log('Access Token:', accessToken);
 
-      const apiEndpoint = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${localStorage.getItem("teacherAccountId")}/students`;
+      const apiEndpoint = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${sessionStorage.getItem("teacherAccountId")}/students`;
       console.log('API Endpoint:', apiEndpoint);
 
       const response = await fetch(apiEndpoint, {
@@ -116,8 +116,8 @@ function CreateStudentForm() {
 
       const responseData = await response.json();
       console.log('Successful Response Data:', responseData);
-      //   localStorage.setItem('studentAccountId', responseData?.studentId || '');
-      //   console.log("localStorage studentAccountId",  localStorage.getItem('studentAccountId' ))
+      //   sessionStorage.setItem('studentAccountId', responseData?.studentId || '');
+      //   console.log("sessionStorage studentAccountId",  sessionStorage.getItem('studentAccountId' ))
 
       Swal.fire({
         title: 'Success!',
@@ -256,7 +256,7 @@ function CreateStudentForm() {
   <TextField
     label="Teacher ID"
     name="teacherId"
-    value={formData.teacherId || localStorage.getItem("teacherAccountId") || ''}
+    value={formData.teacherId || sessionStorage.getItem("teacherAccountId") || ''}
     onChange={handleChange}
     fullWidth
     disabled

@@ -50,12 +50,12 @@ function Dashboard({ children }) {
     phoneNumber: "",
   });
 
-  const loadUserDataFromLocalStorage = () => {
+  const loadUserDataFromsessionStorage = () => {
     setUserData({
-      firstName: localStorage.getItem("firstName") || "",
-      lastName: localStorage.getItem("lastName") || "",
-      emailAddress: localStorage.getItem("emailAddress") || "",
-      phoneNumber: localStorage.getItem("phoneNumber") || "",
+      firstName: sessionStorage.getItem("firstName") || "",
+      lastName: sessionStorage.getItem("lastName") || "",
+      emailAddress: sessionStorage.getItem("emailAddress") || "",
+      phoneNumber: sessionStorage.getItem("phoneNumber") || "",
     });
   };
 
@@ -71,7 +71,7 @@ function Dashboard({ children }) {
   }, [location]);
 
   useEffect(() => {
-    loadUserDataFromLocalStorage();
+    loadUserDataFromsessionStorage();
   }, []);
 
   const handleMenuItemClick = async (menuKey) => {
@@ -81,7 +81,7 @@ function Dashboard({ children }) {
       const confirmLogout = window.confirm("Are you sure you want to logout?");
       if (!confirmLogout) return;
 
-      localStorage.clear();
+      sessionStorage.clear();
       sessionStorage.clear();
       navigate("/login");
       window.location.reload();
@@ -104,12 +104,12 @@ function Dashboard({ children }) {
 
       const data = await response.json();
       const claims = data?.principal?.claims || {};
-      localStorage.setItem("firstName", claims.firstName || "");
-      localStorage.setItem("lastName", claims.lastName || "");
-      localStorage.setItem("emailAddress", claims.emailAddress || "");
-      localStorage.setItem("phoneNumber", claims.phoneNumber || "");
+      sessionStorage.setItem("firstName", claims.firstName || "");
+      sessionStorage.setItem("lastName", claims.lastName || "");
+      sessionStorage.setItem("emailAddress", claims.emailAddress || "");
+      sessionStorage.setItem("phoneNumber", claims.phoneNumber || "");
 
-      loadUserDataFromLocalStorage();
+      loadUserDataFromsessionStorage();
       return;
     }
 
@@ -117,7 +117,7 @@ function Dashboard({ children }) {
     if (menuKey === "students") {
       try {
         const accessToken =
-          localStorage.getItem("accessToken") ||
+          sessionStorage.getItem("accessToken") ||
           sessionStorage.getItem("accessToken");
 
         if (!accessToken) {
@@ -131,7 +131,7 @@ function Dashboard({ children }) {
           apiUrl =
             "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50";
         } else if (role === "TEACHER") {
-          const teacherId = localStorage.getItem("teacherAccountId");
+          const teacherId = sessionStorage.getItem("teacherAccountId");
           if (!teacherId) {
             console.error("Teacher ID not found.");
             return;

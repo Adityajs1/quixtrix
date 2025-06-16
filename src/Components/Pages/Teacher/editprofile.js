@@ -6,13 +6,13 @@ import {
 import Swal from "sweetalert2";
 
 const EditProfileTeacher = ({ onClose }) => {
-  const teacherId = localStorage.getItem("teacherAccountId");
-  const accessToken = JSON.parse(localStorage.getItem("userData"))?.principal?.tokenValue;
+  const teacherId = sessionStorage.getItem("teacherAccountId");
+  const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
 
   const [formData, setFormData] = useState({
-    firstName: localStorage.getItem("firstName") || "",
-    lastName: localStorage.getItem("lastName") || "",
-    phoneNumber: localStorage.getItem("phoneNumber") || "",
+    firstName: sessionStorage.getItem("firstName") || "",
+    lastName: sessionStorage.getItem("lastName") || "",
+    phoneNumber: sessionStorage.getItem("phoneNumber") || "",
     address: { streetName: "", city: "", state: "", zipCode: "" }
   });
 
@@ -68,7 +68,7 @@ const EditProfileTeacher = ({ onClose }) => {
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    localStorage.setItem(field, value);
+    sessionStorage.setItem(field, value);
     window.dispatchEvent(new Event("storage"));
   };
 
@@ -109,9 +109,9 @@ const EditProfileTeacher = ({ onClose }) => {
         );
         const updatedData = await getRes.json();
 
-        localStorage.setItem("firstName", updatedData.firstName || "");
-        localStorage.setItem("lastName", updatedData.lastName || "");
-        localStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
+        sessionStorage.setItem("firstName", updatedData.firstName || "");
+        sessionStorage.setItem("lastName", updatedData.lastName || "");
+        sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
 
         Swal.fire("Success", "Profile updated", "success");
         onClose();

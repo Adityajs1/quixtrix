@@ -25,15 +25,15 @@ import ForgotPassword from "./Components/Pages/ForgotPassword";
 
 // Authentication check function
 const isAuthenticated = () => {
-  const token = localStorage.getItem("accessToken") ||
+  const token = sessionStorage.getItem("accessToken") ||
   sessionStorage.getItem("accessToken");
   console.log("Token:", token); // Debug: check if the token exists
   return token;
 };
 
-// Function to get user role from localStorage
+// Function to get user role from sessionStorage
 const getUserRole = () => {
-  const authData = JSON.parse(localStorage.getItem("authData"));
+  const authData = JSON.parse(sessionStorage.getItem("authData"));
   if (authData && authData.authorities && authData.authorities.length > 0) {
     return authData.authorities[0].authority; // Extract role from authorities
   }

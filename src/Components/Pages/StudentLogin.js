@@ -25,7 +25,7 @@ function StudentLogin() {
   const location = useLocation();
 
   useEffect(() => {
-    const rememberedEmail = localStorage.getItem("rememberedEmail");
+    const rememberedEmail = sessionStorage.getItem("rememberedEmail");
     if (rememberedEmail) {
       setEmail(rememberedEmail);
       setRememberMe(true);
@@ -81,13 +81,13 @@ function StudentLogin() {
       }
 
       if (rememberMe) {
-        localStorage.setItem("rememberedEmail", email);
-        localStorage.setItem("rememberMe", "true");
-        localStorage.setItem("accessToken", data.accessToken);
+        sessionStorage.setItem("rememberedEmail", email);
+        sessionStorage.setItem("rememberMe", "true");
+        sessionStorage.setItem("accessToken", data.accessToken);
       } else {
-        localStorage.removeItem("rememberedEmail");
-        localStorage.removeItem("rememberedPassword");
-        localStorage.removeItem("rememberMe");
+        sessionStorage.removeItem("rememberedEmail");
+        sessionStorage.removeItem("rememberedPassword");
+        sessionStorage.removeItem("rememberMe");
         sessionStorage.setItem("accessToken", data.accessToken);
       }
       const authRes = await fetch(
@@ -106,10 +106,10 @@ function StudentLogin() {
         const accountId = claims?.accountId || "";
         const username = result.username || email;
 
-        localStorage.setItem("userRole", authority);
-        localStorage.setItem("username", username);
+        sessionStorage.setItem("userRole", authority);
+        sessionStorage.setItem("username", username);
         if (authority === "TEACHER") {
-          localStorage.setItem("teacherAccountId", accountId || null);
+          sessionStorage.setItem("teacherAccountId", accountId || null);
         }
 
         setInputStatus("success");

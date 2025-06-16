@@ -59,7 +59,7 @@ function AdminDashboard({ selectedMenu }) {
   };
   // Fetch Teachers
   const fetchTeachers = async () => {
-    const accessToken = localStorage.getItem("accessToken") ||
+    const accessToken = sessionStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
@@ -94,7 +94,7 @@ function AdminDashboard({ selectedMenu }) {
 
   // Fetch Students
   const fetchStudents = async () => {
-    const accessToken = localStorage.getItem("accessToken") ||
+    const accessToken = sessionStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
     if (!accessToken) {
       alert("Access token not found. Please log in again.");
@@ -238,7 +238,7 @@ function AdminDashboard({ selectedMenu }) {
   };
 
   const handleUpdateTeacher = async () => {
-    const accessToken = localStorage.getItem('accessToken') ||
+    const accessToken = sessionStorage.getItem('accessToken') ||
       sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
