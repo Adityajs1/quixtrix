@@ -113,11 +113,19 @@ function Login() {
         const accountId = claims?.accountId || "";
         const username = result.username || email;
 
+        if (authority !== "ADMIN") {
+          setLoginState("error");
+          Swal.fire({
+            title: "Access Denied",
+            text: "Please login with admin credentials.",
+            icon: "error",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
         localStorage.setItem("userRole", authority);
         localStorage.setItem("username", username);
-        if (authority === "TEACHER") {
-          localStorage.setItem("teacherAccountId", accountId || null);
-        }
 
         setLoginState("success");
         setTimeout(() => {
@@ -132,6 +140,7 @@ function Login() {
           });
         }, 500);
       } else {
+
         setLoginState("error");
         Swal.fire({
           title: "Unauthorized",
@@ -196,16 +205,16 @@ function Login() {
                   loginState === "error"
                     ? "red"
                     : loginState === "success"
-                    ? "green"
-                    : undefined,
+                      ? "green"
+                      : undefined,
               },
               "&:hover fieldset": {
                 borderColor:
                   loginState === "error"
                     ? "red"
                     : loginState === "success"
-                    ? "green"
-                    : undefined,
+                      ? "green"
+                      : undefined,
               },
             },
           }}
@@ -238,16 +247,16 @@ function Login() {
                   loginState === "error"
                     ? "red"
                     : loginState === "success"
-                    ? "green"
-                    : undefined,
+                      ? "green"
+                      : undefined,
               },
               "&:hover fieldset": {
                 borderColor:
                   loginState === "error"
                     ? "red"
                     : loginState === "success"
-                    ? "green"
-                    : undefined,
+                      ? "green"
+                      : undefined,
               },
             },
           }}
