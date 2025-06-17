@@ -9,17 +9,13 @@ const EditProfileTeacher = ({ onClose }) => {
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
 
-const [formData, setFormData] = useState({
-  firstName: sessionStorage.getItem("firstName") || "",
-  lastName: sessionStorage.getItem("lastName") || "",
-  phoneNumber: sessionStorage.getItem("phoneNumber") || "",
-  address: JSON.parse(sessionStorage.getItem("address")) || {
-    streetName: "",
-    city: "",
-    state: "",
-    zipCode: "",
-  }
-});
+  const [formData, setFormData] = useState({
+    firstName: sessionStorage.getItem("firstName") || "",
+    lastName: sessionStorage.getItem("lastName") || "",
+    phoneNumber: sessionStorage.getItem("phoneNumber") || "",
+    address: { streetName: "", city: "", state: "", zipCode: "" }
+  });
+
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
