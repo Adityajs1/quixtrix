@@ -9,13 +9,17 @@ const EditProfileTeacher = ({ onClose }) => {
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
 
-  const [formData, setFormData] = useState({
-    firstName: sessionStorage.getItem("firstName") || "",
-    lastName: sessionStorage.getItem("lastName") || "",
-    phoneNumber: sessionStorage.getItem("phoneNumber") || "",
-    address: { streetName: "", city: "", state: "", zipCode: "" }
-  });
-
+const [formData, setFormData] = useState({
+  firstName: sessionStorage.getItem("firstName") || "",
+  lastName: sessionStorage.getItem("lastName") || "",
+  phoneNumber: sessionStorage.getItem("phoneNumber") || "",
+  address: JSON.parse(sessionStorage.getItem("address")) || {
+    streetName: "",
+    city: "",
+    state: "",
+    zipCode: "",
+  }
+});
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
@@ -66,19 +70,24 @@ const EditProfileTeacher = ({ onClose }) => {
     fetchTeacherData();
   }, [teacherId, accessToken]);
 
+// Single handleChange for top-level fields with sessionStorage update
 const handleChange = (field, value) => {
   setFormData((prev) => ({ ...prev, [field]: value }));
   sessionStorage.setItem(field, value);
   console.log("Saved to sessionStorage:", field, value);
-  window.dispatchEvent(new Event("storage"));
 };
 
-  const handleAddressChange = (field, value) => {
-    setFormData((prev) => ({
+// For address, stringify the entire address object and save it
+const handleAddressChange = (field, value) => {
+  setFormData((prev) => {
+    const updatedAddress = { ...prev.address, [field]: value };
+    sessionStorage.setItem("address", JSON.stringify(updatedAddress));
+    return {
       ...prev,
-      address: { ...prev.address, [field]: value }
-    }));
-  };
+      address: updatedAddress,
+    };
+  });
+};
 
   const handleSave = async () => {
     if (!validate()) return;
