@@ -66,11 +66,12 @@ const EditProfileTeacher = ({ onClose }) => {
     fetchTeacherData();
   }, [teacherId, accessToken]);
 
-  const handleChange = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    sessionStorage.setItem(field, value);
-    window.dispatchEvent(new Event("storage"));
-  };
+const handleChange = (field, value) => {
+  setFormData((prev) => ({ ...prev, [field]: value }));
+  sessionStorage.setItem(field, value);
+  console.log("Saved to sessionStorage:", field, value);
+  window.dispatchEvent(new Event("storage"));
+};
 
   const handleAddressChange = (field, value) => {
     setFormData((prev) => ({
