@@ -111,7 +111,11 @@ function TeacherLogin() {
         const username = result.username || email;
 
         sessionStorage.setItem("userRole", authority);
-        sessionStorage.setItem("username", username);
+sessionStorage.setItem("username", username);
+sessionStorage.setItem("emailAddress", claims?.emailAddress || email); // fallback to login email
+sessionStorage.setItem("firstName", claims?.firstName || "");
+sessionStorage.setItem("lastName", claims?.lastName || "");
+sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
         if (authority === "TEACHER") {
           if (accountId) {
             sessionStorage.setItem("teacherAccountId", accountId);
