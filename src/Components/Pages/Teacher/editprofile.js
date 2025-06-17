@@ -10,9 +10,9 @@ const EditProfileTeacher = ({ onClose }) => {
   const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
 
   const [formData, setFormData] = useState({
-    firstName: sessionStorage.getItem("firstName") || "",
-    lastName: sessionStorage.getItem("lastName") || "",
-    phoneNumber: sessionStorage.getItem("phoneNumber") || "",
+    firstName: "",
+    lastName: "",
+    phoneNumber: "",
     address: { streetName: "", city: "", state: "", zipCode: "" }
   });
 
@@ -68,8 +68,6 @@ const EditProfileTeacher = ({ onClose }) => {
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    sessionStorage.setItem(field, value);
-    window.dispatchEvent(new Event("storage"));
   };
 
   const handleAddressChange = (field, value) => {
@@ -109,12 +107,24 @@ const EditProfileTeacher = ({ onClose }) => {
         );
         const updatedData = await getRes.json();
 
+        // ✅ Update sessionStorage
         sessionStorage.setItem("firstName", updatedData.firstName || "");
         sessionStorage.setItem("lastName", updatedData.lastName || "");
         sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
 
-        Swal.fire("Success", "Profile updated", "success");
-        onClose();
+        // ✅ Update full userData (claims inside principal)
+        const userData = JSON.parse(sessionStorage.getItem("userData"));
+        if (userData?.principal?.claims) {
+          userData.principal.claims.firstName = updatedData.firstName;
+          userData.principal.claims.lastName = updatedData.lastName;
+          userData.principal.claims.phoneNumber = updatedData.phoneNumber;
+          sessionStorage.setItem("userData", JSON.stringify(userData));
+        }
+
+        Swal.fire("Success", "Profile updated", "success").then(() => {
+          onClose();
+          window.location.reload(); // ✅ reload to reflect new data everywhere
+        });
       } else {
         Swal.fire("Error", "Update failed", "error");
       }
@@ -129,9 +139,7 @@ const EditProfileTeacher = ({ onClose }) => {
     <Box sx={{ maxWidth: "800px", margin: "0 auto" }}>
       <Typography variant="h6">Edit Teacher Profile</Typography>
       {loading ? (
-        <Box textAlign="center" mt={3}>
-          <CircularProgress />
-        </Box>
+        <Box textAlign="center" mt={3}><CircularProgress /></Box>
       ) : (
         <Grid container spacing={2} mt={2}>
           <Grid item xs={12} sm={6}>
@@ -185,75 +193,29 @@ const EditProfileTeacher = ({ onClose }) => {
             />
           </Grid>
           <Grid item xs={6}>
-            <FormControl  error={!!errors.state}   sx={{
-    width: "224px"
-  }} >
-              <InputLabel id="state-label" fullWidth >State</InputLabel>
-         <Select
-                                  labelId="state-label"
-                                  label="State"
-                                  fullWidth
-                                   value={formData.address.state}
+            <FormControl error={!!errors.state} sx={{ width: "224px" }}>
+              <InputLabel id="state-label" fullWidth>State</InputLabel>
+              <Select
+                labelId="state-label"
+                label="State"
+                fullWidth
+                value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
-                                >
-                                  <MenuItem value="">Select State</MenuItem>
-                                  {[
-                                    "Alabama",
-                                    "Alaska",
-                                    "Arizona",
-                                    "Arkansas",
-                                    "California",
-                                    "Colorado",
-                                    "Connecticut",
-                                    "Delaware",
-                                    "Florida",
-                                    "Georgia",
-                                    "Hawaii",
-                                    "Idaho",
-                                    "Illinois",
-                                    "Indiana",
-                                    "Iowa",
-                                    "Kansas",
-                                    "Kentucky",
-                                    "Louisiana",
-                                    "Maine",
-                                    "Maryland",
-                                    "Massachusetts",
-                                    "Michigan",
-                                    "Minnesota",
-                                    "Mississippi",
-                                    "Missouri",
-                                    "Montana",
-                                    "Nebraska",
-                                    "Nevada",
-                                    "New Hampshire",
-                                    "New Jersey",
-                                    "New Mexico",
-                                    "New York",
-                                    "North Carolina",
-                                    "North Dakota",
-                                    "Ohio",
-                                    "Oklahoma",
-                                    "Oregon",
-                                    "Pennsylvania",
-                                    "Rhode Island",
-                                    "South Carolina",
-                                    "South Dakota",
-                                    "Tennessee",
-                                    "Texas",
-                                    "Utah",
-                                    "Vermont",
-                                    "Virginia",
-                                    "Washington",
-                                    "West Virginia",
-                                    "Wisconsin",
-                                    "Wyoming",
-                                  ].map((state) => (
-                                    <MenuItem key={state} value={state}>
-                                      {state}
-                                    </MenuItem>
-                                  ))}
-                                </Select>
+              >
+                <MenuItem value="">Select State</MenuItem>
+                {[
+                  "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut",
+                  "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa",
+                  "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan",
+                  "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire",
+                  "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio",
+                  "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota",
+                  "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia",
+                  "Wisconsin", "Wyoming"
+                ].map((state) => (
+                  <MenuItem key={state} value={state}>{state}</MenuItem>
+                ))}
+              </Select>
               {errors.state && (
                 <Typography variant="caption" color="error">
                   {errors.state}
@@ -272,15 +234,7 @@ const EditProfileTeacher = ({ onClose }) => {
             />
           </Grid>
           <Grid item xs={12}>
-            <Box
-              display="flex"
-              justifyContent="center"
-              sx={{
-                width: "-webkit-fill-available",
-                marginTop: "90px",
-                marginLeft: "-110px"
-              }}
-            >
+            <Box display="flex" justifyContent="center" sx={{ width: "100%", mt: "90px", ml: "-110px" }}>
               <Button variant="outlined" onClick={onClose} sx={{ mr: 2 }}>
                 Cancel
               </Button>
