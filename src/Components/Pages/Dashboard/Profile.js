@@ -68,7 +68,7 @@ function Profile() {
           setUserData(data.principal.claims);
         }
 
-        sessionStorage.setItem("userData", JSON.stringify(data));
+        // sessionStorage.setItem("userData", JSON.stringify(data));
       } catch (error) {
         setError("An error occurred while fetching user data.");
       }
