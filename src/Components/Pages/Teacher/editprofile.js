@@ -66,24 +66,24 @@ const EditProfileTeacher = ({ onClose }) => {
     fetchTeacherData();
   }, [teacherId, accessToken]);
 
-// Single handleChange for top-level fields with sessionStorage update
-const handleChange = (field, value) => {
-  setFormData((prev) => ({ ...prev, [field]: value }));
-  sessionStorage.setItem(field, value);
-  console.log("Saved to sessionStorage:", field, value);
-};
+  // Single handleChange for top-level fields with sessionStorage update
+  const handleChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    sessionStorage.setItem(field, value);
+    console.log("Saved to sessionStorage:", field, value);
+  };
 
-// For address, stringify the entire address object and save it
-const handleAddressChange = (field, value) => {
-  setFormData((prev) => {
-    const updatedAddress = { ...prev.address, [field]: value };
-    sessionStorage.setItem("address", JSON.stringify(updatedAddress));
-    return {
-      ...prev,
-      address: updatedAddress,
-    };
-  });
-};
+  // For address, stringify the entire address object and save it
+  const handleAddressChange = (field, value) => {
+    setFormData((prev) => {
+      const updatedAddress = { ...prev.address, [field]: value };
+      sessionStorage.setItem("address", JSON.stringify(updatedAddress));
+      return {
+        ...prev,
+        address: updatedAddress,
+      };
+    });
+  };
 
   const handleSave = async () => {
     if (!validate()) return;
@@ -118,6 +118,20 @@ const handleAddressChange = (field, value) => {
         sessionStorage.setItem("firstName", updatedData.firstName || "");
         sessionStorage.setItem("lastName", updatedData.lastName || "");
         sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
+
+        // Also update userData
+        const currentUserData = JSON.parse(sessionStorage.getItem("userData")) || {};
+        const updatedUserData = {
+          ...currentUserData,
+          principal: {
+            ...currentUserData.principal,
+            firstName: updatedData.firstName || "",
+            lastName: updatedData.lastName || "",
+            phoneNumber: updatedData.phoneNumber || ""
+          }
+        };
+        sessionStorage.setItem("userData", JSON.stringify(updatedUserData));
+
 
         Swal.fire("Success", "Profile updated", "success");
         onClose();
@@ -191,75 +205,75 @@ const handleAddressChange = (field, value) => {
             />
           </Grid>
           <Grid item xs={6}>
-            <FormControl  error={!!errors.state}   sx={{
-    width: "224px"
-  }} >
+            <FormControl error={!!errors.state} sx={{
+              width: "224px"
+            }} >
               <InputLabel id="state-label" fullWidth >State</InputLabel>
-         <Select
-                                  labelId="state-label"
-                                  label="State"
-                                  fullWidth
-                                   value={formData.address.state}
+              <Select
+                labelId="state-label"
+                label="State"
+                fullWidth
+                value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
-                                >
-                                  <MenuItem value="">Select State</MenuItem>
-                                  {[
-                                    "Alabama",
-                                    "Alaska",
-                                    "Arizona",
-                                    "Arkansas",
-                                    "California",
-                                    "Colorado",
-                                    "Connecticut",
-                                    "Delaware",
-                                    "Florida",
-                                    "Georgia",
-                                    "Hawaii",
-                                    "Idaho",
-                                    "Illinois",
-                                    "Indiana",
-                                    "Iowa",
-                                    "Kansas",
-                                    "Kentucky",
-                                    "Louisiana",
-                                    "Maine",
-                                    "Maryland",
-                                    "Massachusetts",
-                                    "Michigan",
-                                    "Minnesota",
-                                    "Mississippi",
-                                    "Missouri",
-                                    "Montana",
-                                    "Nebraska",
-                                    "Nevada",
-                                    "New Hampshire",
-                                    "New Jersey",
-                                    "New Mexico",
-                                    "New York",
-                                    "North Carolina",
-                                    "North Dakota",
-                                    "Ohio",
-                                    "Oklahoma",
-                                    "Oregon",
-                                    "Pennsylvania",
-                                    "Rhode Island",
-                                    "South Carolina",
-                                    "South Dakota",
-                                    "Tennessee",
-                                    "Texas",
-                                    "Utah",
-                                    "Vermont",
-                                    "Virginia",
-                                    "Washington",
-                                    "West Virginia",
-                                    "Wisconsin",
-                                    "Wyoming",
-                                  ].map((state) => (
-                                    <MenuItem key={state} value={state}>
-                                      {state}
-                                    </MenuItem>
-                                  ))}
-                                </Select>
+              >
+                <MenuItem value="">Select State</MenuItem>
+                {[
+                  "Alabama",
+                  "Alaska",
+                  "Arizona",
+                  "Arkansas",
+                  "California",
+                  "Colorado",
+                  "Connecticut",
+                  "Delaware",
+                  "Florida",
+                  "Georgia",
+                  "Hawaii",
+                  "Idaho",
+                  "Illinois",
+                  "Indiana",
+                  "Iowa",
+                  "Kansas",
+                  "Kentucky",
+                  "Louisiana",
+                  "Maine",
+                  "Maryland",
+                  "Massachusetts",
+                  "Michigan",
+                  "Minnesota",
+                  "Mississippi",
+                  "Missouri",
+                  "Montana",
+                  "Nebraska",
+                  "Nevada",
+                  "New Hampshire",
+                  "New Jersey",
+                  "New Mexico",
+                  "New York",
+                  "North Carolina",
+                  "North Dakota",
+                  "Ohio",
+                  "Oklahoma",
+                  "Oregon",
+                  "Pennsylvania",
+                  "Rhode Island",
+                  "South Carolina",
+                  "South Dakota",
+                  "Tennessee",
+                  "Texas",
+                  "Utah",
+                  "Vermont",
+                  "Virginia",
+                  "Washington",
+                  "West Virginia",
+                  "Wisconsin",
+                  "Wyoming",
+                ].map((state) => (
+                  <MenuItem key={state} value={state}>
+                    {state}
+                  </MenuItem>
+                ))}
+              </Select>
               {errors.state && (
                 <Typography variant="caption" color="error">
                   {errors.state}
