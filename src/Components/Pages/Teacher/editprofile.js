@@ -5,9 +5,11 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 
+
 const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
+
 
   const [formData, setFormData] = useState({
     firstName: sessionStorage.getItem("firstName") || "",
@@ -16,16 +18,20 @@ const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
     address: { streetName: "", city: "", state: "", zipCode: "" }
   });
 
+
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
+
   const validate = () => {
     const newErrors = {};
+
 
     if (!formData.firstName.trim()) newErrors.firstName = "First name is required";
     if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
     if (!formData.phoneNumber.trim()) newErrors.phoneNumber = "Phone number is required";
     else if (!/^\d{10}$/.test(formData.phoneNumber)) newErrors.phoneNumber = "Phone number must be 10 digits";
+
 
     if (!formData.address.streetName.trim()) newErrors.streetName = "Street is required";
     if (!formData.address.city.trim()) newErrors.city = "City is required";
@@ -33,11 +39,12 @@ const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
     if (!formData.address.zipCode.trim()) newErrors.zipCode = "Zip code is required";
     else if (!/^\d{5}$/.test(formData.address.zipCode)) newErrors.zipCode = "Zip code must be 5 digits";
 
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  useEffect(() => {
+useEffect(() => {
     const fetchTeacherData = async () => {
       setLoading(true);
       try {
@@ -66,12 +73,14 @@ const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
     fetchTeacherData();
   }, [teacherId, accessToken]);
 
+
 // Single handleChange for top-level fields with sessionStorage update
 const handleChange = (field, value) => {
   setFormData((prev) => ({ ...prev, [field]: value }));
   sessionStorage.setItem(field, value);
   console.log("Saved to sessionStorage:", field, value);
 };
+
 
 // For address, stringify the entire address object and save it
 const handleAddressChange = (field, value) => {
@@ -85,8 +94,9 @@ const handleAddressChange = (field, value) => {
   });
 };
 
-  const handleSave = async () => {
+const handleSave = async () => {
     if (!validate()) return;
+
 
     setLoading(true);
     try {
@@ -108,6 +118,7 @@ const handleAddressChange = (field, value) => {
         }
       );
 
+
       if (res.ok) {
         const getRes = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
@@ -115,9 +126,11 @@ const handleAddressChange = (field, value) => {
         );
         const updatedData = await getRes.json();
 
+
         sessionStorage.setItem("firstName", updatedData.firstName || "");
         sessionStorage.setItem("lastName", updatedData.lastName || "");
         sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
+
 
         Swal.fire("Success", "Profile updated", "success");
             onProfileUpdate(updatedData);
@@ -130,9 +143,7 @@ const handleAddressChange = (field, value) => {
     } finally {
       setLoading(false);
     }
-  };
-
-  return (
+  }; return (
     <Box sx={{ maxWidth: "800px", margin: "0 auto" }}>
       <Typography variant="h6">Edit Teacher Profile</Typography>
       {loading ? (
@@ -301,5 +312,6 @@ const handleAddressChange = (field, value) => {
     </Box>
   );
 };
+
 
 export default EditProfileTeacher;
