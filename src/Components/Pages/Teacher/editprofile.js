@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from "react";
 import {
-  Box, TextField, Button, Typography, CircularProgress, FormControl,
-  InputLabel, Select, MenuItem, Grid
+  Box,
+  TextField,
+  Button,
+  Typography,
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Grid,
 } from "@mui/material";
 import Swal from "sweetalert2";
 
@@ -9,11 +17,16 @@ const EditProfileTeacher = ({ onClose }) => {
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
 
+  // Initialize address from sessionStorage if available
+  const addressFromSession = sessionStorage.getItem("address");
+
   const [formData, setFormData] = useState({
     firstName: sessionStorage.getItem("firstName") || "",
     lastName: sessionStorage.getItem("lastName") || "",
     phoneNumber: sessionStorage.getItem("phoneNumber") || "",
-    address: { streetName: "", city: "", state: "", zipCode: "" }
+    address: addressFromSession
+      ? JSON.parse(addressFromSession)
+      : { streetName: "", city: "", state: "", zipCode: "" },
   });
 
   const [errors, setErrors] = useState({});
@@ -25,13 +38,15 @@ const EditProfileTeacher = ({ onClose }) => {
     if (!formData.firstName.trim()) newErrors.firstName = "First name is required";
     if (!formData.lastName.trim()) newErrors.lastName = "Last name is required";
     if (!formData.phoneNumber.trim()) newErrors.phoneNumber = "Phone number is required";
-    else if (!/^\d{10}$/.test(formData.phoneNumber)) newErrors.phoneNumber = "Phone number must be 10 digits";
+    else if (!/^\d{10}$/.test(formData.phoneNumber))
+      newErrors.phoneNumber = "Phone number must be 10 digits";
 
     if (!formData.address.streetName.trim()) newErrors.streetName = "Street is required";
     if (!formData.address.city.trim()) newErrors.city = "City is required";
     if (!formData.address.state.trim()) newErrors.state = "State is required";
     if (!formData.address.zipCode.trim()) newErrors.zipCode = "Zip code is required";
-    else if (!/^\d{5}$/.test(formData.address.zipCode)) newErrors.zipCode = "Zip code must be 5 digits";
+    else if (!/^\d{5}$/.test(formData.address.zipCode))
+      newErrors.zipCode = "Zip code must be 5 digits";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -46,6 +61,7 @@ const EditProfileTeacher = ({ onClose }) => {
           { headers: { Authorization: `Bearer ${accessToken}` } }
         );
         const data = await res.json();
+
         setFormData({
           firstName: data.firstName || "",
           lastName: data.lastName || "",
@@ -55,8 +71,19 @@ const EditProfileTeacher = ({ onClose }) => {
             city: data.address?.city || "",
             state: data.address?.state || "",
             zipCode: data.address?.zipCode || "",
-          }
+          },
         });
+
+        // Update sessionStorage with fetched data
+        sessionStorage.setItem("firstName", data.firstName || "");
+        sessionStorage.setItem("lastName", data.lastName || "");
+        sessionStorage.setItem("phoneNumber", data.phoneNumber || "");
+        sessionStorage.setItem(
+          "address",
+          JSON.stringify(
+            data.address || { streetName: "", city: "", state: "", zipCode: "" }
+          )
+        );
       } catch (err) {
         Swal.fire("Error", "Failed to fetch data", "error");
       } finally {
@@ -66,24 +93,24 @@ const EditProfileTeacher = ({ onClose }) => {
     fetchTeacherData();
   }, [teacherId, accessToken]);
 
-// Single handleChange for top-level fields with sessionStorage update
-const handleChange = (field, value) => {
-  setFormData((prev) => ({ ...prev, [field]: value }));
-  sessionStorage.setItem(field, value);
-  console.log("Saved to sessionStorage:", field, value);
-};
+  // Handle change for top-level fields and update sessionStorage
+  const handleChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    sessionStorage.setItem(field, value);
+    console.log("Saved to sessionStorage:", field, value);
+  };
 
-// For address, stringify the entire address object and save it
-const handleAddressChange = (field, value) => {
-  setFormData((prev) => {
-    const updatedAddress = { ...prev.address, [field]: value };
-    sessionStorage.setItem("address", JSON.stringify(updatedAddress));
-    return {
-      ...prev,
-      address: updatedAddress,
-    };
-  });
-};
+  // Handle change for address fields and update sessionStorage
+  const handleAddressChange = (field, value) => {
+    setFormData((prev) => {
+      const updatedAddress = { ...prev.address, [field]: value };
+      sessionStorage.setItem("address", JSON.stringify(updatedAddress));
+      return {
+        ...prev,
+        address: updatedAddress,
+      };
+    });
+  };
 
   const handleSave = async () => {
     if (!validate()) return;
@@ -96,28 +123,36 @@ const handleAddressChange = (field, value) => {
           method: "PUT",
           headers: {
             Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             firstName: formData.firstName,
             lastName: formData.lastName,
             phoneNumber: formData.phoneNumber,
             personType: "teacher",
-            address: formData.address
-          })
+            address: formData.address,
+          }),
         }
       );
 
       if (res.ok) {
+        // Fetch updated data after save
         const getRes = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
           { headers: { Authorization: `Bearer ${accessToken}` } }
         );
         const updatedData = await getRes.json();
 
+        // Update sessionStorage with updated data
         sessionStorage.setItem("firstName", updatedData.firstName || "");
         sessionStorage.setItem("lastName", updatedData.lastName || "");
         sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
+        sessionStorage.setItem(
+          "address",
+          JSON.stringify(
+            updatedData.address || { streetName: "", city: "", state: "", zipCode: "" }
+          )
+        );
 
         Swal.fire("Success", "Profile updated", "success");
         onClose();
@@ -191,75 +226,75 @@ const handleAddressChange = (field, value) => {
             />
           </Grid>
           <Grid item xs={6}>
-            <FormControl  error={!!errors.state}   sx={{
-    width: "224px"
-  }} >
-              <InputLabel id="state-label" fullWidth >State</InputLabel>
-         <Select
-                                  labelId="state-label"
-                                  label="State"
-                                  fullWidth
-                                   value={formData.address.state}
+            <FormControl error={!!errors.state} sx={{ width: "224px" }}>
+              <InputLabel id="state-label" fullWidth>
+                State
+              </InputLabel>
+              <Select
+                labelId="state-label"
+                label="State"
+                fullWidth
+                value={formData.address.state}
                 onChange={(e) => handleAddressChange("state", e.target.value)}
-                                >
-                                  <MenuItem value="">Select State</MenuItem>
-                                  {[
-                                    "Alabama",
-                                    "Alaska",
-                                    "Arizona",
-                                    "Arkansas",
-                                    "California",
-                                    "Colorado",
-                                    "Connecticut",
-                                    "Delaware",
-                                    "Florida",
-                                    "Georgia",
-                                    "Hawaii",
-                                    "Idaho",
-                                    "Illinois",
-                                    "Indiana",
-                                    "Iowa",
-                                    "Kansas",
-                                    "Kentucky",
-                                    "Louisiana",
-                                    "Maine",
-                                    "Maryland",
-                                    "Massachusetts",
-                                    "Michigan",
-                                    "Minnesota",
-                                    "Mississippi",
-                                    "Missouri",
-                                    "Montana",
-                                    "Nebraska",
-                                    "Nevada",
-                                    "New Hampshire",
-                                    "New Jersey",
-                                    "New Mexico",
-                                    "New York",
-                                    "North Carolina",
-                                    "North Dakota",
-                                    "Ohio",
-                                    "Oklahoma",
-                                    "Oregon",
-                                    "Pennsylvania",
-                                    "Rhode Island",
-                                    "South Carolina",
-                                    "South Dakota",
-                                    "Tennessee",
-                                    "Texas",
-                                    "Utah",
-                                    "Vermont",
-                                    "Virginia",
-                                    "Washington",
-                                    "West Virginia",
-                                    "Wisconsin",
-                                    "Wyoming",
-                                  ].map((state) => (
-                                    <MenuItem key={state} value={state}>
-                                      {state}
-                                    </MenuItem>
-                                  ))}
-                                </Select>
+              >
+                <MenuItem value="">Select State</MenuItem>
+                {[
+                  "Alabama",
+                  "Alaska",
+                  "Arizona",
+                  "Arkansas",
+                  "California",
+                  "Colorado",
+                  "Connecticut",
+                  "Delaware",
+                  "Florida",
+                  "Georgia",
+                  "Hawaii",
+                  "Idaho",
+                  "Illinois",
+                  "Indiana",
+                  "Iowa",
+                  "Kansas",
+                  "Kentucky",
+                  "Louisiana",
+                  "Maine",
+                  "Maryland",
+                  "Massachusetts",
+                  "Michigan",
+                  "Minnesota",
+                  "Mississippi",
+                  "Missouri",
+                  "Montana",
+                  "Nebraska",
+                  "Nevada",
+                  "New Hampshire",
+                  "New Jersey",
+                  "New Mexico",
+                  "New York",
+                  "North Carolina",
+                  "North Dakota",
+                  "Ohio",
+                  "Oklahoma",
+                  "Oregon",
+                  "Pennsylvania",
+                  "Rhode Island",
+                  "South Carolina",
+                  "South Dakota",
+                  "Tennessee",
+                  "Texas",
+                  "Utah",
+                  "Vermont",
+                  "Virginia",
+                  "Washington",
+                  "West Virginia",
+                  "Wisconsin",
+                  "Wyoming",
+                ].map((state) => (
+                  <MenuItem key={state} value={state}>
+                    {state}
+                  </MenuItem>
+                ))}
+              </Select>
               {errors.state && (
                 <Typography variant="caption" color="error">
                   {errors.state}
@@ -284,7 +319,7 @@ const handleAddressChange = (field, value) => {
               sx={{
                 width: "-webkit-fill-available",
                 marginTop: "90px",
-                marginLeft: "-110px"
+                marginLeft: "-110px",
               }}
             >
               <Button variant="outlined" onClick={onClose} sx={{ mr: 2 }}>
