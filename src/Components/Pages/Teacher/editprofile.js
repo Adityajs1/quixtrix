@@ -4,11 +4,13 @@ import {
   InputLabel, Select, MenuItem, Grid
 } from "@mui/material";
 import Swal from "sweetalert2";
+import { getAccessToken } from "../../../API/Auth";
 
 
 const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
   const teacherId = sessionStorage.getItem("teacherAccountId");
-  const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
+  //const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
+  const accessToken = getAccessToken();
 
 
   const [formData, setFormData] = useState({
@@ -117,24 +119,30 @@ const handleSave = async () => {
           })
         }
       );
+      
 
+      if (res.status === 200 || res.status === 204) {
+        try {
+              const getRes = await fetch(
+                `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
+                { headers: { Authorization: `Bearer ${accessToken}` } }
+              );
+              
+              const updatedData = await getRes.json();
+              console.log('updatedData',updatedData);
+              sessionStorage.setItem("firstName", updatedData.firstName || "");
+              sessionStorage.setItem("lastName", updatedData.lastName || "");
+              sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
 
-      if (res.ok) {
-        const getRes = await fetch(
-          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
-          { headers: { Authorization: `Bearer ${accessToken}` } }
-        );
-        const updatedData = await getRes.json();
-
-
-        sessionStorage.setItem("firstName", updatedData.firstName || "");
-        sessionStorage.setItem("lastName", updatedData.lastName || "");
-        sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
-
-
-        Swal.fire("Success", "Profile updated", "success");
-            onProfileUpdate(updatedData);
-        onClose();
+              window.dispatchEvent(new CustomEvent("userDataUpdated", { detail: { type: "PROFILE_UPDATED" } }));
+              onClose();
+              Swal.fire("Success", "Profile updated", "success");
+              onProfileUpdate(updatedData); 
+              
+            } 
+        catch (e) {
+          Swal.fire("Success", "Profile updated", "success");
+        }       
       } else {
         Swal.fire("Error", "Update failed", "error");
       }

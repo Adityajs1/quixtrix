@@ -126,6 +126,9 @@ function Login() {
 
         sessionStorage.setItem("userRole", authority);
         sessionStorage.setItem("username", username);
+        sessionStorage.setItem("firstName", claims?.firstName || "");
+        sessionStorage.setItem("lastName", claims?.lastName || "");
+        sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
 
         setLoginState("success");
         setTimeout(() => {

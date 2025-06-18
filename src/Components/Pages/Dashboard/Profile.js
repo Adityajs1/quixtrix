@@ -34,7 +34,7 @@ function Profile() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
-
+  const teacherId = sessionStorage.getItem("teacherAccountId");
   useEffect(() => {
     const fetchProfileData = async () => {
       const accessToken = getAccessToken();
@@ -45,38 +45,64 @@ function Profile() {
           return;
         }
 
-        const response = await fetch(
-          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ token: accessToken }),
+        let response;
+        let data;
+        if(sessionStorage.getItem("userRole") === 'TEACHER')
+        {
+          response = await fetch(
+            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
+            {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          data = await response.json();
+          setUserData(data);
+          sessionStorage.setItem("userData", JSON.stringify({ principal: { claims: data } }));
+        }
+        else{
+          response = await fetch(
+            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ token: accessToken }),
+            }
+          );
+          data = await response.json();
+          if (data?.principal?.claims) {
+            setUserData(data.principal.claims);
           }
-        );
-
+        }
+        
         if (!response.ok) {
           const errorData = await response.json();
           setError(errorData.detail || "Failed to fetch user data");
           return;
         }
-
-        const data = await response.json();
-        if (data?.principal?.claims) {
-          setUserData(data.principal.claims);
-        }
-
-        sessionStorage.setItem("userData", JSON.stringify(data));
+        //sessionStorage.setItem("userData", JSON.stringify(data));
       } catch (error) {
         setError("An error occurred while fetching user data.");
       }
     };
 
     fetchProfileData();
-  }, []);
+    const handleUserDataUpdated = (event) => {
+      if (event.detail?.type === "PROFILE_UPDATED") {
+        fetchProfileData();
+      }
+    };
 
+    window.addEventListener("userDataUpdated", handleUserDataUpdated);
+    return () => window.removeEventListener("userDataUpdated", handleUserDataUpdated);
+  }, []);
+  
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
       alert("Passwords do not match!");
@@ -117,8 +143,8 @@ function Profile() {
   };
 
   const renderEditProfileComponent = () => {
-    switch (userData.accountType) {
-      case "TEACHER":
+    switch (userData.personType) {
+      case "teacher":
         return <EditProfileTeacher
           userData={userData}
           accessToken={getAccessToken()}
@@ -156,7 +182,7 @@ function Profile() {
               Change Password
             </Button>
 
-            {userData.accountType === "TEACHER" && (
+            {userData.accountType === "TEACHER" || userData.personType === "teacher" && (
               <Button variant="outlined" color="secondary" onClick={() => setOpenEditModal(true)}>
                 Edit Profile
               </Button>

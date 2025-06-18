@@ -58,6 +58,31 @@ function Dashboard({ children }) {
       phoneNumber: sessionStorage.getItem("phoneNumber") || "",
     });
   };
+  useEffect(() => {
+  const loadUserDataFromsessionStorage = () => {
+    setUserData({
+      firstName: sessionStorage.getItem("firstName") || "",
+      lastName: sessionStorage.getItem("lastName") || "",
+      emailAddress: sessionStorage.getItem("emailAddress") || "",
+      phoneNumber: sessionStorage.getItem("phoneNumber") || "",
+    });
+  };
+
+ 
+  loadUserDataFromsessionStorage();
+
+  const handleUserDataUpdated = (e) => {
+    if (e.detail?.type === "PROFILE_UPDATED") {
+      loadUserDataFromsessionStorage();
+    }
+  };
+
+  window.addEventListener("userDataUpdated", handleUserDataUpdated);
+
+  return () => {
+    window.removeEventListener("userDataUpdated", handleUserDataUpdated);
+  };
+}, []);
 
   useEffect(() => {
     if (!role) {
@@ -89,27 +114,28 @@ function Dashboard({ children }) {
     }
 
     if (menuKey === "profile") {
-      const accessToken = getAccessToken();
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ token: accessToken }),
-        }
-      );
+      // const accessToken = getAccessToken();
+      // const response = await fetch(
+      //   `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
+      //   {
+      //     method: "POST",
+      //     headers: {
+      //       Authorization: `Bearer ${accessToken}`,
+      //       "Content-Type": "application/json",
+      //     },
+      //     body: JSON.stringify({ token: accessToken }),
+      //   }
+      // );
 
-      const data = await response.json();
-      const claims = data?.principal?.claims || {};
-      sessionStorage.setItem("firstName", claims.firstName || "");
-      sessionStorage.setItem("lastName", claims.lastName || "");
-      sessionStorage.setItem("emailAddress", claims.emailAddress || "");
-      sessionStorage.setItem("phoneNumber", claims.phoneNumber || "");
+      // const data = await response.json();
+      // const claims = data?.principal?.claims || {};
+      //sessionStorage.getItem("firstName");
+      sessionStorage.getItem("firstName");
+      sessionStorage.getItem("lastName");
+      sessionStorage.getItem("emailAddress");
+      sessionStorage.getItem("phoneNumber");
 
-      loadUserDataFromsessionStorage();
+      //loadUserDataFromsessionStorage();
       return;
     }
 
