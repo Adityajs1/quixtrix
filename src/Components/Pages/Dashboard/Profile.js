@@ -117,14 +117,19 @@ function Profile() {
   };
 
   const renderEditProfileComponent = () => {
+    const handleProfileUpdate = (updatedData) => {
+      setUserData(updatedData); // this will trigger a re-render
+      setOpenEditModal(false); // close modal
+    };
     switch (userData.accountType) {
       case "TEACHER":
         return <EditProfileTeacher
-          userData={userData}
-          accessToken={getAccessToken()}
-          teacherId={userData.teacherId}
           onClose={() => setOpenEditModal(false)}
-        />;
+          onProfileUpdate={(updatedData) => {
+            setUserData(updatedData); // 🔁 triggers re-render
+            setOpenEditModal(false);  // close modal
+          }}
+        />
       case "ADMIN":
         return <EditProfileAdmin userData={userData} />;
       case "STUDENT":
@@ -192,7 +197,7 @@ function Profile() {
       </Modal>
 
       {/* Edit Profile Modal */}
-      
+
       <Modal open={openEditModal} onClose={() => setOpenEditModal(false)}>
         <Box sx={{ ...style, width: 600, maxHeight: "90vh", overflowY: "auto" }}>
           <Suspense fallback={<Typography>Loading...</Typography>}>

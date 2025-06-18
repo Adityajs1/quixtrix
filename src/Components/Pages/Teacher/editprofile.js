@@ -5,7 +5,7 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 
-const EditProfileTeacher = ({ onClose }) => {
+const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const accessToken = JSON.parse(sessionStorage.getItem("userData"))?.principal?.tokenValue;
 
@@ -120,6 +120,7 @@ const handleAddressChange = (field, value) => {
         sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
 
         Swal.fire("Success", "Profile updated", "success");
+        onProfileUpdate(updatedData);
         onClose();
       } else {
         Swal.fire("Error", "Update failed", "error");
