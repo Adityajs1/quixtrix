@@ -68,22 +68,10 @@ const EditProfileTeacher = ({ onClose }) => {
 
 // Single handleChange for top-level fields with sessionStorage update
 const handleChange = (field, value) => {
-  // Get current value from sessionStorage
-  const currentValue = sessionStorage.getItem(field);
-
-  // Update sessionStorage only if value has changed
-  if (currentValue !== value) {
-    sessionStorage.setItem(field, value);
-    console.log("Updated in sessionStorage:", field, value);
-  }
-
-  // Update form state
-  setFormData((prev) => ({
-    ...prev,
-    [field]: value,
-  }));
+  setFormData((prev) => ({ ...prev, [field]: value }));
+  sessionStorage.setItem(field, value);
+  console.log("Saved to sessionStorage:", field, value);
 };
-
 
 // For address, stringify the entire address object and save it
 const handleAddressChange = (field, value) => {
