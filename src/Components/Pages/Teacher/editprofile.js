@@ -120,7 +120,7 @@ const handleAddressChange = (field, value) => {
         sessionStorage.setItem("phoneNumber", updatedData.phoneNumber || "");
 
         Swal.fire("Success", "Profile updated", "success");
-        onProfileUpdate(updatedData);
+            onProfileUpdate(updatedData);
         onClose();
       } else {
         Swal.fire("Error", "Update failed", "error");
