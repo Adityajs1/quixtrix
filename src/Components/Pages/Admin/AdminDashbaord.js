@@ -175,9 +175,11 @@ function AdminDashboard({ selectedMenu }) {
     setFilteredTeachers(filteredData);
   };
 
-  const handleNameClick = (teacher) => {
-    navigate(`/teacher-details/${teacher.accountId}`);
-  };
+const handleNameClick = (teacher) => {
+  console.log("Teacher object:", teacher);
+  navigate(`/teacher-details/${teacher.teacherId}`);
+};
+
 
   const handleOpenDeleteModal = (teacherId) => {
     setCurrentTeacherId(teacherId);
