@@ -59,30 +59,30 @@ function Dashboard({ children }) {
     });
   };
   useEffect(() => {
-  const loadUserDataFromsessionStorage = () => {
-    setUserData({
-      firstName: sessionStorage.getItem("firstName") || "",
-      lastName: sessionStorage.getItem("lastName") || "",
-      emailAddress: sessionStorage.getItem("emailAddress") || "",
-      phoneNumber: sessionStorage.getItem("phoneNumber") || "",
-    });
-  };
+    const loadUserDataFromsessionStorage = () => {
+      setUserData({
+        firstName: sessionStorage.getItem("firstName") || "",
+        lastName: sessionStorage.getItem("lastName") || "",
+        emailAddress: sessionStorage.getItem("emailAddress") || "",
+        phoneNumber: sessionStorage.getItem("phoneNumber") || "",
+      });
+    };
 
- 
-  loadUserDataFromsessionStorage();
 
-  const handleUserDataUpdated = (e) => {
-    if (e.detail?.type === "PROFILE_UPDATED") {
-      loadUserDataFromsessionStorage();
-    }
-  };
+    loadUserDataFromsessionStorage();
 
-  window.addEventListener("userDataUpdated", handleUserDataUpdated);
+    const handleUserDataUpdated = (e) => {
+      if (e.detail?.type === "PROFILE_UPDATED") {
+        loadUserDataFromsessionStorage();
+      }
+    };
 
-  return () => {
-    window.removeEventListener("userDataUpdated", handleUserDataUpdated);
-  };
-}, []);
+    window.addEventListener("userDataUpdated", handleUserDataUpdated);
+
+    return () => {
+      window.removeEventListener("userDataUpdated", handleUserDataUpdated);
+    };
+  }, []);
 
   useEffect(() => {
     if (!role) {
@@ -107,13 +107,16 @@ function Dashboard({ children }) {
       const confirmLogout = window.confirm("Are you sure you want to logout?");
       if (!confirmLogout) return;
       sessionStorage.clear();
-      sessionStorage.clear();
-      navigate("/login");
+      if (role !== "ADMIN") {
+        navigate("/");
+      } else {
+        navigate("/login");
+      }
       window.location.reload();
       return;
     }
 
-    if (menuKey === "profile") {
+       if (menuKey === "profile") {
       // const accessToken = getAccessToken();
       // const response = await fetch(
       //   `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
