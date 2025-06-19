@@ -168,6 +168,16 @@ const Questions = () => {
               )}
               <Typography variant="subtitle1" gutterBottom>Question {index + 1}</Typography>
 
+
+              <TextField
+                fullWidth
+                name="description"
+                label="Description (Optional)"
+                placeholder="Optional description about the question"
+                value={formData.description || ''}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              />
               <TextField
                 fullWidth
                 name="question"
@@ -227,6 +237,16 @@ const Questions = () => {
                 <MenuItem value="Medium">Medium</MenuItem>
                 <MenuItem value="Hard">Hard</MenuItem>
               </TextField>
+
+              <TextField
+                fullWidth
+                name="gradeLevel"
+                label="Grade Level"
+                placeholder="Enter grade level (e.g., 5th, 6th)"
+                value={formData.gradeLevel || ''}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              />
 
               <Box mt={2}>
                 <Typography>Upload Image:</Typography>
