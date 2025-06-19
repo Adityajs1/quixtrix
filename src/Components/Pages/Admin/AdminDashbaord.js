@@ -177,7 +177,8 @@ function AdminDashboard({ selectedMenu }) {
 
 const handleNameClick = (teacher) => {
   console.log("Teacher object:", teacher);
-  navigate(`/teacher-details/${teacher.teacherId}`);
+navigate(`/teacher-details/${teacher.accountId}`);
+
 };
 
 
