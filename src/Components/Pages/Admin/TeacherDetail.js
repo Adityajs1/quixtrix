@@ -59,7 +59,7 @@ function TeacherDetails() {
   };
   // Function to fetch teacher details
   const fetchTeacherDetails = async () => {
-    const accessToken = sessionStorage.getItem('accessToken') ||
+    const accessToken = sessionStorage.getItem('accessToken');
       sessionStorage.getItem("accessToken");
     if (!accessToken) {
       setError('Access token not found. Please log in again.');
