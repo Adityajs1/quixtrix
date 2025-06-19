@@ -26,7 +26,7 @@ import ForgotPassword from "./Components/Pages/ForgotPassword";
 // Authentication check function
 const isAuthenticated = () => {
   const token = sessionStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken");
+    sessionStorage.getItem("accessToken");
   console.log("Token:", token); // Debug: check if the token exists
   return token;
 };
@@ -79,59 +79,59 @@ function App() {
             */}
             <Route path="/" element={<RoleSelection />} />
             <Route path="/" element={
-                isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
-                ) : (
-                  <Navigate to="/login" />
-                )
-              } />
+              isAuthenticated() ? (
+                <Dashboard>
+                  <AdminDashboard />
+                </Dashboard>
+              ) : (
+                <Navigate to="/login" />
+              )
+            } />
             <Route path="/login" element={
-                isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
-                ) : (
-                  <Login />
-                )
-              } />
+              isAuthenticated() ? (
+                <Dashboard>
+                  <AdminDashboard />
+                </Dashboard>
+              ) : (
+                <Login />
+              )
+            } />
             <Route path="/student-login" element={
-                isAuthenticated() ? (
-                  <Dashboard>
-                   <StudentDashboard />
-                  </Dashboard>
-                ) : (
-                  <StudentLogin />
-                )
-              } />
+              isAuthenticated() ? (
+                <Dashboard>
+                  <StudentDashboard />
+                </Dashboard>
+              ) : (
+                <StudentLogin />
+              )
+            } />
             <Route path="/teacher-login" element={
               isAuthenticated() ? (
-                  <Dashboard>
-                    <TeacherDashboard />
-                  </Dashboard>
-                ) : (
-                  <TeacherLogin />
-                )
-              } />
+                <Dashboard>
+                  <TeacherDashboard />
+                </Dashboard>
+              ) : (
+                <TeacherLogin />
+              )
+            } />
             <Route path="/signup" element={
               isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
-                ) : (
-                  <Signup />
-                )
-              } />
+                <Dashboard>
+                  <AdminDashboard />
+                </Dashboard>
+              ) : (
+                <Signup />
+              )
+            } />
             <Route path="/forgot-password" element={
               isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
-                ) : (
-                  <ForgotPassword />
-                )
-              } />
+                <Dashboard>
+                  <AdminDashboard />
+                </Dashboard>
+              ) : (
+                <ForgotPassword />
+              )
+            } />
 
             {/* Redirect based on role after login */}
             <Route path="/redirect" element={<RedirectToRoleDashboard />} />
@@ -180,7 +180,7 @@ function App() {
               element={
                 isAuthenticated() ? (
                   <Dashboard>
-                    <TeacherDetails />
+                    <TeacherDetails key={window.location.pathname} />
                   </Dashboard>
                 ) : (
                   <Navigate to="/login" />
