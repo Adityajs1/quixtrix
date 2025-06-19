@@ -17,7 +17,8 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TableRow
+  TableRow,
+  Select
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -31,29 +32,31 @@ const dummyQuestions = [
     question: 'In an Agile environment, what is the main responsibility of a Scrum Master?',
     subject: 'English',
     difficulty: 'Easy',
-    reviewers: ['A', 'B']
-  },
-  {
-    id: 2,
-    question: 'In an Agile environment, what is the main role of a Product Owner?',
-    subject: 'English',
-    difficulty: 'Medium',
-    reviewers: ['A', 'C']
+    grade: 'Grade 1',
+    description: '',
+    correctOption: 'A',
+    options: {
+      A: 'Option A',
+      B: 'Option B',
+      C: 'Option C',
+      D: 'Option D'
+    },
+    image: null
   }
 ];
 
 const subjects = ["Math", "Science", "English", "History"];
+const grades = ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5"];
+const optionsLabels = ['A', 'B', 'C', 'D', 'E'];
 
 const initialForm = {
+  description: '',
   question: '',
   subject: '',
   difficulty: '',
+  grade: '',
   correctOption: '',
-  optionA: '',
-  optionB: '',
-  optionC: '',
-  optionD: '',
-  explanation: '',
+  options: { A: '', B: '', C: '', D: '' },
   image: null
 };
 
@@ -61,24 +64,29 @@ const Questions = () => {
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState(dummyQuestions);
   const [formList, setFormList] = useState([initialForm]);
+  const [optionCount, setOptionCount] = useState(4);
 
   const handleOpen = () => setOpen(true);
-
   const handleClose = () => {
     setOpen(false);
     setFormList([initialForm]);
+    setOptionCount(4);
   };
 
   const handleChange = (index, e) => {
     const { name, value } = e.target;
     const updated = [...formList];
-    updated[index][name] = value;
+    if (name in updated[index]) {
+      updated[index][name] = value;
+    } else {
+      updated[index].options[name] = value;
+    }
     setFormList(updated);
   };
 
-  const handleOptionChange = (index, option) => {
+  const handleCorrectOptionChange = (index, value) => {
     const updated = [...formList];
-    updated[index].correctOption = option;
+    updated[index].correctOption = value;
     setFormList(updated);
   };
 
@@ -89,9 +97,7 @@ const Questions = () => {
   };
 
   const handleAddForm = () => {
-    if (formList.length < 5) {
-      setFormList([...formList, initialForm]);
-    }
+    if (formList.length < 5) setFormList([...formList, initialForm]);
   };
 
   const handleRemoveForm = (index) => {
@@ -100,11 +106,14 @@ const Questions = () => {
     setFormList(updated);
   };
 
+  const handleAddOption = () => {
+    if (optionCount < 5) setOptionCount(optionCount + 1);
+  };
+
   const handleCreate = () => {
     const newQuestions = formList.map((form, i) => ({
       id: questions.length + i + 1,
-      ...form,
-      reviewers: []
+      ...form
     }));
     setQuestions(prev => [...prev, ...newQuestions]);
     handleClose();
@@ -115,128 +124,74 @@ const Questions = () => {
       <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
           <Typography variant="h5" fontWeight="bold">Questions</Typography>
-          <Button variant="contained" color="primary" onClick={handleOpen}>
-            Create Question
-          </Button>
+          <Button variant="contained" color="primary" onClick={handleOpen}>Create Question</Button>
         </Box>
-
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell><strong>Sno</strong></TableCell>
-              <TableCell><strong>Question</strong></TableCell>
-              <TableCell><strong>Subject</strong></TableCell>
-              <TableCell><strong>Difficulty</strong></TableCell>
-              <TableCell><strong>Options</strong></TableCell>
+              <TableCell>Sno</TableCell>
+              <TableCell>Question</TableCell>
+              <TableCell>Subject</TableCell>
+              <TableCell>Difficulty</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {questions.map((q, idx) => (
               <TableRow key={q.id} hover>
                 <TableCell>{idx + 1}</TableCell>
-                <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
+                <TableCell>{q.question}</TableCell>
                 <TableCell>{q.subject}</TableCell>
                 <TableCell>{q.difficulty}</TableCell>
-                <TableCell>
-                  <Tooltip title="Edit">
-                    <IconButton><EditIcon fontSize="small" /></IconButton>
-                  </Tooltip>
-                  <Tooltip title="Delete">
-                    <IconButton><DeleteIcon fontSize="small" /></IconButton>
-                  </Tooltip>
-                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </Paper>
 
-      {/* Modal for creating multiple questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>Create Questions</DialogTitle>
         <DialogContent dividers>
           {formList.map((formData, index) => (
-            <Paper key={index} variant="outlined" sx={{ p: 2, mb: 3, position: 'relative' }}>
-              {formList.length > 1 && (
-                <IconButton
-                  size="small"
-                  onClick={() => handleRemoveForm(index)}
-                  sx={{ position: 'absolute', top: 8, right: 8 }}
-                >
-                  <DeleteIcon />
-                </IconButton>
-              )}
-              <Typography variant="subtitle1" gutterBottom>Question {index + 1}</Typography>
-
-              {/* Optional Description */}
+            <Paper key={index} sx={{ p: 2, mb: 3, position: 'relative' }}>
+              <IconButton size="small" onClick={() => handleRemoveForm(index)} sx={{ position: 'absolute', top: 8, right: 8 }}>
+                <DeleteIcon />
+              </IconButton>
               <TextField
                 fullWidth
                 name="description"
                 label="Description (Optional)"
-                placeholder="Optional description about the question"
-                value={formData.description || ''}
+                value={formData.description}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
               />
-
-              {/* Question */}
               <TextField
                 fullWidth
                 name="question"
                 label="Question"
-                placeholder="Enter the question here"
                 value={formData.question}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
-                sx={{ mt: 1 }}
               />
-
-              {/* Options */}
-              <Box mt={2}>
-                <Typography>Options:</Typography>
-                {['A', 'B', 'C', 'D', 'E'].map((option, optIdx) => {
-                  // Show only A-D initially; show E if it's filled or index is 4
-                  if (optIdx > 3 && !formData[`option${option}`]) return null;
-
-                  return (
-                    <Box key={option} display="flex" alignItems="center" mt={1}>
-                      <Typography>{option}:</Typography>
-                      <TextField
-                        fullWidth
-                        name={`option${option}`}
-                        placeholder={`Option ${option}`}
-                        value={formData[`option${option}`] || ''}
-                        onChange={(e) => handleChange(index, e)}
-                        margin="dense"
-                        sx={{ ml: 1 }}
-                      />
-                    </Box>
-                  );
-                })}
-              </Box>
-
-              {/* Correct Answer Spinner */}
-              <TextField
-                fullWidth
-                select
-                name="correctOption"
-                label="Correct Answer"
-                value={formData.correctOption}
-                onChange={(e) => handleChange(index, e)}
-                margin="dense"
-                sx={{ mt: 2 }}
-              >
-                {['A', 'B', 'C', 'D', 'E'].map(
-                  (option) =>
-                    formData[`option${option}`] && (
-                      <MenuItem key={option} value={option}>
-                        {option}
-                      </MenuItem>
-                    )
-                )}
-              </TextField>
-
-              {/* Subject */}
+              {optionsLabels.slice(0, optionCount).map((label) => (
+                <Box key={label} display="flex" alignItems="center" mt={1}>
+                  <Radio
+                    checked={formData.correctOption === label}
+                    onChange={() => handleCorrectOptionChange(index, label)}
+                  />
+                  <Typography>{label}:</Typography>
+                  <TextField
+                    name={label}
+                    value={formData.options[label]}
+                    onChange={(e) => handleChange(index, e)}
+                    margin="dense"
+                    fullWidth
+                    sx={{ ml: 1 }}
+                  />
+                </Box>
+              ))}
+              {optionCount < 5 && (
+                <Button size="small" onClick={handleAddOption} sx={{ mt: 1 }}>+ Add Option</Button>
+              )}
               <TextField
                 fullWidth
                 select
@@ -251,8 +206,6 @@ const Questions = () => {
                   <MenuItem key={subj} value={subj}>{subj}</MenuItem>
                 ))}
               </TextField>
-
-              {/* Difficulty */}
               <TextField
                 fullWidth
                 select
@@ -266,36 +219,19 @@ const Questions = () => {
                 <MenuItem value="Medium">Medium</MenuItem>
                 <MenuItem value="Hard">Hard</MenuItem>
               </TextField>
-
-              {/* Grade Level */}
-              <TextField
-                fullWidth
-                name="gradeLevel"
-                label="Grade Level"
-                placeholder="Enter grade level (e.g., 5th, 6th)"
-                value={formData.gradeLevel || ''}
-                onChange={(e) => handleChange(index, e)}
-                margin="dense"
-              />
-
-              {/* Reviewer a–z Spinner */}
               <TextField
                 fullWidth
                 select
-                name="reviewer"
-                label="Reviewer (a-z)"
-                value={formData.reviewer || ''}
+                name="grade"
+                label="Grade Level"
+                value={formData.grade}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
               >
-                {[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((char) => (
-                  <MenuItem key={char} value={char}>
-                    {char}
-                  </MenuItem>
+                {grades.map((grade) => (
+                  <MenuItem key={grade} value={grade}>{grade}</MenuItem>
                 ))}
               </TextField>
-
-              {/* Image Upload */}
               <Box mt={2}>
                 <Typography>Upload Image:</Typography>
                 <input
@@ -306,8 +242,6 @@ const Questions = () => {
               </Box>
             </Paper>
           ))}
-
-          {/* Add Button */}
           {formList.length < 5 && (
             <Button
               variant="outlined"
@@ -319,14 +253,7 @@ const Questions = () => {
               Add More Question
             </Button>
           )}
-          {formList.length >= 5 && (
-            <Typography color="error" align="center" mt={2}>
-              Maximum 5 questions allowed.
-            </Typography>
-          )}
         </DialogContent>
-
-
         <DialogActions>
           <Button onClick={handleClose} color="inherit">Cancel</Button>
           <Button onClick={handleCreate} variant="contained">Save All</Button>
