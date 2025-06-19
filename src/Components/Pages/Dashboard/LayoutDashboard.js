@@ -103,7 +103,6 @@ function Dashboard({ children }) {
     setSelectedMenu(menuKey);
 
     if (menuKey === "logout") {
-      alert(`Current user role: ${role}`);
       const confirmLogout = window.confirm("Are you sure you want to logout?");
       if (!confirmLogout) return;
       sessionStorage.clear();
