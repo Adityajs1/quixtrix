@@ -57,6 +57,23 @@ function TeacherDetails() {
       },
     },
   };
+
+useEffect(() => {
+  const checkTokenAndFetch = () => {
+    const token = sessionStorage.getItem('accessToken');
+    if (!token) {
+      // Retry after short delay (e.g. 500ms)
+      setTimeout(checkTokenAndFetch, 500);
+    } else {
+      fetchTeacherDetails();
+      fetchStudents();
+    }
+  };
+
+  checkTokenAndFetch();
+}, [teacherId]);
+
+
   // Function to fetch teacher details
   const fetchTeacherDetails = async () => {
     const accessToken = sessionStorage.getItem('accessToken') ||
