@@ -90,10 +90,23 @@ function Dashboard({ children }) {
     }
   }, [role, navigate]);
 
+  // useEffect(() => {
+  //   const path = location.pathname.split("/")[1];
+  //   setSelectedMenu(path);
+  // }, [location]);
+
   useEffect(() => {
-    const path = location.pathname.split("/")[1];
+  const path = location.pathname.split("/")[1];
+  if (
+    path === "admin-dashboard" ||
+    path === "teacher-dashboard" ||
+    path === "student-dashboard"
+  ) {
+    setSelectedMenu("home");
+  } else {
     setSelectedMenu(path);
-  }, [location]);
+  }
+}, [location]);
 
   useEffect(() => {
     loadUserDataFromsessionStorage();
@@ -115,7 +128,7 @@ function Dashboard({ children }) {
       return;
     }
 
-       if (menuKey === "profile") {
+      if (menuKey === "profile") {
       // const accessToken = getAccessToken();
       // const response = await fetch(
       //   `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
@@ -128,7 +141,6 @@ function Dashboard({ children }) {
       //     body: JSON.stringify({ token: accessToken }),
       //   }
       // );
-
       // const data = await response.json();
       // const claims = data?.principal?.claims || {};
       //sessionStorage.getItem("firstName");
@@ -136,7 +148,6 @@ function Dashboard({ children }) {
       sessionStorage.getItem("lastName");
       sessionStorage.getItem("emailAddress");
       sessionStorage.getItem("phoneNumber");
-
       //loadUserDataFromsessionStorage();
       return;
     }
