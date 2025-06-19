@@ -168,6 +168,18 @@ const Questions = () => {
               )}
               <Typography variant="subtitle1" gutterBottom>Question {index + 1}</Typography>
 
+              {/* Optional Description */}
+              <TextField
+                fullWidth
+                name="description"
+                label="Description (Optional)"
+                placeholder="Optional description about the question"
+                value={formData.description || ''}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              />
+
+              {/* Question */}
               <TextField
                 fullWidth
                 name="question"
@@ -176,29 +188,55 @@ const Questions = () => {
                 value={formData.question}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
+                sx={{ mt: 1 }}
               />
 
+              {/* Options */}
               <Box mt={2}>
                 <Typography>Options:</Typography>
-                {['A', 'B', 'C', 'D'].map((option) => (
-                  <Box key={option} display="flex" alignItems="center" mt={1}>
-                    <Radio
-                      checked={formData.correctOption === option}
-                      onChange={() => handleOptionChange(index, option)}
-                    />
-                    <Typography>{option}:</Typography>
-                    <TextField
-                      fullWidth
-                      name={`option${option}`}
-                      value={formData[`option${option}`]}
-                      onChange={(e) => handleChange(index, e)}
-                      margin="dense"
-                      sx={{ ml: 1 }}
-                    />
-                  </Box>
-                ))}
+                {['A', 'B', 'C', 'D', 'E'].map((option, optIdx) => {
+                  // Show only A-D initially; show E if it's filled or index is 4
+                  if (optIdx > 3 && !formData[`option${option}`]) return null;
+
+                  return (
+                    <Box key={option} display="flex" alignItems="center" mt={1}>
+                      <Typography>{option}:</Typography>
+                      <TextField
+                        fullWidth
+                        name={`option${option}`}
+                        placeholder={`Option ${option}`}
+                        value={formData[`option${option}`] || ''}
+                        onChange={(e) => handleChange(index, e)}
+                        margin="dense"
+                        sx={{ ml: 1 }}
+                      />
+                    </Box>
+                  );
+                })}
               </Box>
 
+              {/* Correct Answer Spinner */}
+              <TextField
+                fullWidth
+                select
+                name="correctOption"
+                label="Correct Answer"
+                value={formData.correctOption}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+                sx={{ mt: 2 }}
+              >
+                {['A', 'B', 'C', 'D', 'E'].map(
+                  (option) =>
+                    formData[`option${option}`] && (
+                      <MenuItem key={option} value={option}>
+                        {option}
+                      </MenuItem>
+                    )
+                )}
+              </TextField>
+
+              {/* Subject */}
               <TextField
                 fullWidth
                 select
@@ -214,6 +252,7 @@ const Questions = () => {
                 ))}
               </TextField>
 
+              {/* Difficulty */}
               <TextField
                 fullWidth
                 select
@@ -228,6 +267,35 @@ const Questions = () => {
                 <MenuItem value="Hard">Hard</MenuItem>
               </TextField>
 
+              {/* Grade Level */}
+              <TextField
+                fullWidth
+                name="gradeLevel"
+                label="Grade Level"
+                placeholder="Enter grade level (e.g., 5th, 6th)"
+                value={formData.gradeLevel || ''}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              />
+
+              {/* Reviewer a–z Spinner */}
+              <TextField
+                fullWidth
+                select
+                name="reviewer"
+                label="Reviewer (a-z)"
+                value={formData.reviewer || ''}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              >
+                {[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((char) => (
+                  <MenuItem key={char} value={char}>
+                    {char}
+                  </MenuItem>
+                ))}
+              </TextField>
+
+              {/* Image Upload */}
               <Box mt={2}>
                 <Typography>Upload Image:</Typography>
                 <input
@@ -236,21 +304,10 @@ const Questions = () => {
                   onChange={(e) => handleImageChange(index, e.target.files[0])}
                 />
               </Box>
-
-              <TextField
-                fullWidth
-                multiline
-                rows={3}
-                name="explanation"
-                label="Explanation"
-                value={formData.explanation}
-                onChange={(e) => handleChange(index, e)}
-                margin="dense"
-                sx={{ mt: 2 }}
-              />
             </Paper>
           ))}
 
+          {/* Add Button */}
           {formList.length < 5 && (
             <Button
               variant="outlined"
@@ -268,6 +325,7 @@ const Questions = () => {
             </Typography>
           )}
         </DialogContent>
+
 
         <DialogActions>
           <Button onClick={handleClose} color="inherit">Cancel</Button>
