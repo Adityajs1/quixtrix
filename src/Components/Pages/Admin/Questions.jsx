@@ -104,31 +104,56 @@ const Questions = () => {
     setFormList(updated);
   };
 
-  const handleCreate = () => {
-    const newQuestions = formList.map((form, i) => {
-      const optionMap = {};
-      form.options.forEach(opt => {
-        optionMap[`option${opt.label}`] = opt.text;
-      });
+  const handleCreate = async () => {
+    const payload = formList.map(form => {
+      const answers = form.options
+        .filter(opt => opt.label && opt.text)
+        .map(opt => ({
+          answerLetterNumber: opt.label,
+          answerText: opt.text,
+          isCorrect: opt.label === form.correctOption
+        }));
 
-      return {
-        id: questions.length + i + 1,
-        question: form.question,
-        subject: form.subject,
+      const questionObj = {
+        questionText: form.question,
         difficulty: form.difficulty,
-        correctOption: form.correctOption,
-        explanation: form.explanation,
-        image: form.image,
-        gradeLevel: form.gradeLevel,
-        description: form.description,
-        ...optionMap,
-        reviewers: []
+        questionType: "multiple_choice",
+        dataType: "QuestionRequestMetadata",
+        answers: answers
       };
+
+      if (form.description) {
+        questionObj.description = form.description;
+      }
+
+      return questionObj;
     });
 
-    setQuestions(prev => [...prev, ...newQuestions]);
-    handleClose();
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to submit: ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      console.log("Submitted successfully:", result);
+
+      setQuestions(prev => [...prev, ...formList]); // Optionally update UI
+      handleClose();
+    } catch (err) {
+      console.error("Error submitting questions:", err);
+    }
   };
+
 
   return (
     <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
