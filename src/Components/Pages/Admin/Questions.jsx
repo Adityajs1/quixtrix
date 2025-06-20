@@ -316,15 +316,26 @@ const Questions = () => {
 
               <TextField
                 fullWidth
-                multiline
-                rows={3}
-                name="explanation"
-                label="Explanation"
-                value={formData.explanation}
-                onChange={(e) => handleChange(index, e)}
+                select
+                label="Correct Answer"
+                value={formData.correctOption}
+                onChange={(e) => {
+                  const updated = [...formList];
+                  updated[index].correctOption = e.target.value;
+                  setFormList(updated);
+                }}
                 margin="dense"
                 sx={{ mt: 2 }}
-              />
+              >
+                {formData.options
+                  .filter(opt => opt.label && opt.text) // Show only if both label and text exist
+                  .map((opt, i) => (
+                    <MenuItem key={i} value={opt.label}>
+                      {opt.label} - {opt.text}
+                    </MenuItem>
+                  ))}
+              </TextField>
+
             </Paper>
           ))}
 
