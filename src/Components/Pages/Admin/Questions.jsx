@@ -104,59 +104,62 @@ const Questions = () => {
     setFormList(updated);
   };
 
-  const handleCreate = async () => {
-    const payload = formList.map(form => {
-      const answers = form.options
-        .filter(opt => opt.label && opt.text)
-        .map(opt => ({
-          answerLetterNumber: opt.label,
-          answerText: opt.text,
-          isCorrect: opt.label === form.correctOption
-        }));
+const handleCreate = async () => {
+  const payload = formList.map(form => {
+    const answers = form.options
+      .filter(opt => opt.label && opt.text)
+      .map(opt => ({
+        answerLetterNumber: opt.label,
+        answerText: opt.text,
+        isCorrect: opt.label === form.correctOption
+      }));
 
-      const questionObj = {
-        questionText: form.question,
-        difficulty: form.difficulty,
-        questionType: "multiple_choice",
-        dataType: "QuestionRequestMetadata",
-        answers: answers
-      };
+    const questionObj = {
+      questionText: form.question,
+      difficulty: form.difficulty,
+      questionType: "multiple_choice",
+      dataType: "QuestionRequestMetadata",
+      answers: answers
+    };
 
-      if (form.description) {
-        questionObj.description = form.description;
-      }
+    if (form.description) {
+      questionObj.description = form.description;
+    }
 
-      return questionObj;
+    return questionObj;
+  });
+
+  try {
+    const token = sessionStorage.getItem("accessToken");
+
+    const formData = new FormData();
+
+    // Append JSON string to 'metadata' key
+    const jsonBlob = new Blob([JSON.stringify(payload)], {
+      type: "application/json"
     });
 
-    try {
-      const token = sessionStorage.getItem("accessToken");
-      const formData = new FormData();
-      formData.append("metadata", JSON.stringify(payload));
+    formData.append("metadata", jsonBlob);
 
-      const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`
-          // DO NOT set Content-Type manually! Browser will set it with boundary.
-        },
-        body: formData
-      });
+    const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`
+        // Do not set Content-Type manually!
+      },
+      body: formData
+    });
 
-      if (!response.ok) {
-        throw new Error(`Failed to submit: ${response.statusText}`);
-      }
+    if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
 
-      const result = await response.json();
-      console.log("Successfully submitted:", result);
-
-      setQuestions(prev => [...prev, ...formList]);
-      handleClose();
-    } catch (err) {
-      console.error("Error submitting questions:", err);
-    }
-  };
-
+    const result = await response.json();
+    console.log("✅ Uploaded:", result);
+    setQuestions(prev => [...prev, ...formList]);
+    handleClose();
+  } catch (error) {
+    console.error("❌ Submission error:", error);
+  }
+};
 
 
   return (
