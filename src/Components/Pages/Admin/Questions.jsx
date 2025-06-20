@@ -42,8 +42,18 @@ const dummyQuestions = [
   }
 ];
 
-const subjects = ["Math", "Science", "English", "History"];
-
+const subjects = [
+  "Mathematics",
+  "Reading",
+  "Writing",
+  "Science",
+  "Social Studies",
+  "Algebra I",
+  "English I",
+  "English II",
+  "Biology",
+  "U.S. History"
+];
 // ✅ Use a function to return a fresh object each time
 const getFreshForm = () => ({
   question: '',
