@@ -300,7 +300,7 @@ function Dashboard({ children }) {
         )}
         {selectedMenu === "profile" && <Profile />}
         {/* Children (Home page content etc.) */}
-        {selectedMenu === "home" && children}
+       {selectedMenu === "home" && children ? children : <Typography>No content available</Typography>}
       </Box>
     </Box>
   );
