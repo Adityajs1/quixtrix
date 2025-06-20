@@ -209,22 +209,43 @@ const Questions = () => {
               <Box mt={2}>
                 <Typography>Options:</Typography>
                 {formData.options.map((option, optIdx) => (
-                  <Box key={option.label} display="flex" alignItems="center" mt={1}>
+                  <Box key={optIdx} display="flex" alignItems="center" mt={1} gap={1}>
                     <Radio
                       checked={formData.correctOption === option.label}
                       onChange={() => handleOptionChange(index, option.label)}
                     />
-                    <Typography sx={{ width: "25px" }}>{option.label}:</Typography>
+                    <TextField
+                      label="Label"
+                      value={option.label}
+                      onChange={(e) => {
+                        const newLabel = e.target.value.toUpperCase().slice(0, 1); // only 1 letter
+                        const updatedForm = [...formList];
+
+                        // Prevent duplicate labels
+                        const isDuplicate = updatedForm[index].options.some(
+                          (opt, i) => opt.label === newLabel && i !== optIdx
+                        );
+                        if (newLabel && !isDuplicate) {
+                          updatedForm[index].options[optIdx].label = newLabel;
+                          // If changing label of correct option, also update selected value
+                          if (formData.correctOption === option.label) {
+                            updatedForm[index].correctOption = newLabel;
+                          }
+                          setFormList(updatedForm);
+                        }
+                      }}
+                      sx={{ width: "60px" }}
+                      inputProps={{ maxLength: 1 }}
+                    />
                     <TextField
                       fullWidth
+                      label={`Option ${option.label}`}
                       value={option.text}
                       onChange={(e) => {
                         const updatedForm = [...formList];
                         updatedForm[index].options[optIdx].text = e.target.value;
                         setFormList(updatedForm);
                       }}
-                      margin="dense"
-                      sx={{ ml: 1 }}
                     />
                   </Box>
                 ))}
@@ -236,9 +257,7 @@ const Questions = () => {
                     variant="outlined"
                     onClick={() => {
                       const updatedForm = [...formList];
-                      const currentOptions = updatedForm[index].options;
-                      const nextLabel = String.fromCharCode(65 + currentOptions.length);
-                      currentOptions.push({ label: nextLabel, text: '' });
+                      updatedForm[index].options.push({ label: '', text: '' });
                       setFormList(updatedForm);
                     }}
                   >
