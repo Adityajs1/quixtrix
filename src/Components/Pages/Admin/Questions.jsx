@@ -72,7 +72,6 @@ const Questions = () => {
     updated.splice(index, 1);
     setFormList(updated);
   };
-
   const handleCreate = async () => {
     try {
       const metadata = formList.map(form => {
@@ -95,12 +94,21 @@ const Questions = () => {
       });
 
       const formData = new FormData();
-      formList.forEach((form, index) => {
-        if (form.image) {
-          formData.append("files", form.image); // If multiple, repeat key
+
+      // Append files (image can be null or optional)
+      formList.forEach((form) => {
+        if (form.image instanceof File) {
+          formData.append("files", form.image);
         }
       });
+
+      // Append metadata (stringified array of objects)
       formData.append("metadata", JSON.stringify(metadata));
+
+      // Debug print
+      for (let pair of formData.entries()) {
+        console.log(pair[0], pair[1]);
+      }
 
       const accessToken = sessionStorage.getItem("accessToken");
 
@@ -109,17 +117,19 @@ const Questions = () => {
         formData,
         {
           headers: {
-            Authorization: `Bearer ${accessToken}` // ✅ Don't add 'Content-Type'
+            Authorization: `Bearer ${accessToken}`
+            // ⚠️ Do NOT manually set 'Content-Type'
           }
         }
       );
 
+      console.log("Response:", response.data);
       alert("Questions submitted successfully!");
       setQuestions(prev => [...prev, ...metadata]);
       handleClose();
     } catch (err) {
       console.error("Failed to create questions:", err);
-      alert("Failed to create questions. See console.");
+      alert("Failed to create questions. Check console.");
     }
   };
 
