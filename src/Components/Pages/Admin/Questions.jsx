@@ -95,21 +95,21 @@ const Questions = () => {
       });
 
       const formData = new FormData();
-      metadata.forEach((m, index) => {
-        if (formList[index].image) {
-          formData.append("files", formList[index].image);
+      formList.forEach((form, index) => {
+        if (form.image) {
+          formData.append("files", form.image); // If multiple, repeat key
         }
       });
       formData.append("metadata", JSON.stringify(metadata));
 
-      const accessToken = sessionStorage.getItem("accessToken"); // Assuming auth
+      const accessToken = sessionStorage.getItem("accessToken");
+
       const response = await axios.post(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions",
         formData,
         {
           headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${accessToken}`
+            Authorization: `Bearer ${accessToken}` // ✅ Don't add 'Content-Type'
           }
         }
       );
@@ -119,9 +119,10 @@ const Questions = () => {
       handleClose();
     } catch (err) {
       console.error("Failed to create questions:", err);
-      alert("Failed to create questions. Check console for details.");
+      alert("Failed to create questions. See console.");
     }
   };
+
 
   return (
     <Box sx={{ p: 4 }}>
