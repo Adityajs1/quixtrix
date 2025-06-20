@@ -44,7 +44,8 @@ const dummyQuestions = [
 
 const subjects = ["Math", "Science", "English", "History"];
 
-const initialForm = {
+// ✅ Use a function to return a fresh object each time
+const getFreshForm = () => ({
   question: '',
   subject: '',
   difficulty: '',
@@ -59,17 +60,17 @@ const initialForm = {
   image: null,
   gradeLevel: '',
   description: ''
-};
+});
 
 const Questions = () => {
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState(dummyQuestions);
-  const [formList, setFormList] = useState([initialForm]);
+  const [formList, setFormList] = useState([getFreshForm()]);
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => {
     setOpen(false);
-    setFormList([initialForm]);
+    setFormList([getFreshForm()]);
   };
 
   const handleChange = (index, e) => {
@@ -93,7 +94,7 @@ const Questions = () => {
 
   const handleAddForm = () => {
     if (formList.length < 5) {
-      setFormList([...formList, initialForm]);
+      setFormList([...formList, getFreshForm()]);
     }
   };
 
@@ -227,7 +228,6 @@ const Questions = () => {
                         );
                         if (newLabel && !isDuplicate) {
                           updatedForm[index].options[optIdx].label = newLabel;
-                          // If changing label of correct option, also update selected value
                           if (formData.correctOption === option.label) {
                             updatedForm[index].correctOption = newLabel;
                           }
@@ -328,7 +328,7 @@ const Questions = () => {
                 sx={{ mt: 2 }}
               >
                 {formData.options
-                  .filter(opt => opt.label && opt.text) // Show only if both label and text exist
+                  .filter(opt => opt.label && opt.text)
                   .map((opt, i) => (
                     <MenuItem key={i} value={opt.label}>
                       {opt.label} - {opt.text}
