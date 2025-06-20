@@ -131,13 +131,16 @@ const Questions = () => {
 
     try {
       const token = sessionStorage.getItem("accessToken");
+      const formData = new FormData();
+      formData.append("metadata", JSON.stringify(payload));
+
       const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
+          Authorization: `Bearer ${token}`
+          // DO NOT set Content-Type manually! Browser will set it with boundary.
         },
-        body: JSON.stringify(payload)
+        body: formData
       });
 
       if (!response.ok) {
@@ -145,14 +148,15 @@ const Questions = () => {
       }
 
       const result = await response.json();
-      console.log("Submitted successfully:", result);
+      console.log("Successfully submitted:", result);
 
-      setQuestions(prev => [...prev, ...formList]); // Optionally update UI
+      setQuestions(prev => [...prev, ...formList]);
       handleClose();
     } catch (err) {
       console.error("Error submitting questions:", err);
     }
   };
+
 
 
   return (
