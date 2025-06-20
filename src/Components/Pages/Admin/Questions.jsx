@@ -49,12 +49,16 @@ const initialForm = {
   subject: '',
   difficulty: '',
   correctOption: '',
-  optionA: '',
-  optionB: '',
-  optionC: '',
-  optionD: '',
+  options: [
+    { label: 'A', text: '' },
+    { label: 'B', text: '' },
+    { label: 'C', text: '' },
+    { label: 'D', text: '' },
+  ],
   explanation: '',
-  image: null
+  image: null,
+  gradeLevel: '',
+  description: ''
 };
 
 const Questions = () => {
@@ -63,7 +67,6 @@ const Questions = () => {
   const [formList, setFormList] = useState([initialForm]);
 
   const handleOpen = () => setOpen(true);
-
   const handleClose = () => {
     setOpen(false);
     setFormList([initialForm]);
@@ -76,9 +79,9 @@ const Questions = () => {
     setFormList(updated);
   };
 
-  const handleOptionChange = (index, option) => {
+  const handleOptionChange = (index, label) => {
     const updated = [...formList];
-    updated[index].correctOption = option;
+    updated[index].correctOption = label;
     setFormList(updated);
   };
 
@@ -101,11 +104,27 @@ const Questions = () => {
   };
 
   const handleCreate = () => {
-    const newQuestions = formList.map((form, i) => ({
-      id: questions.length + i + 1,
-      ...form,
-      reviewers: []
-    }));
+    const newQuestions = formList.map((form, i) => {
+      const optionMap = {};
+      form.options.forEach(opt => {
+        optionMap[`option${opt.label}`] = opt.text;
+      });
+
+      return {
+        id: questions.length + i + 1,
+        question: form.question,
+        subject: form.subject,
+        difficulty: form.difficulty,
+        correctOption: form.correctOption,
+        explanation: form.explanation,
+        image: form.image,
+        gradeLevel: form.gradeLevel,
+        description: form.description,
+        ...optionMap,
+        reviewers: []
+      };
+    });
+
     setQuestions(prev => [...prev, ...newQuestions]);
     handleClose();
   };
@@ -151,7 +170,6 @@ const Questions = () => {
         </Table>
       </Paper>
 
-      {/* Modal for creating multiple questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>Create Questions</DialogTitle>
         <DialogContent dividers>
@@ -168,16 +186,16 @@ const Questions = () => {
               )}
               <Typography variant="subtitle1" gutterBottom>Question {index + 1}</Typography>
 
-
               <TextField
                 fullWidth
                 name="description"
                 label="Description (Optional)"
                 placeholder="Optional description about the question"
-                value={formData.description || ''}
+                value={formData.description}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
               />
+
               <TextField
                 fullWidth
                 name="question"
@@ -190,23 +208,43 @@ const Questions = () => {
 
               <Box mt={2}>
                 <Typography>Options:</Typography>
-                {['A', 'B', 'C', 'D'].map((option) => (
-                  <Box key={option} display="flex" alignItems="center" mt={1}>
+                {formData.options.map((option, optIdx) => (
+                  <Box key={option.label} display="flex" alignItems="center" mt={1}>
                     <Radio
-                      checked={formData.correctOption === option}
-                      onChange={() => handleOptionChange(index, option)}
+                      checked={formData.correctOption === option.label}
+                      onChange={() => handleOptionChange(index, option.label)}
                     />
-                    <Typography>{option}:</Typography>
+                    <Typography sx={{ width: "25px" }}>{option.label}:</Typography>
                     <TextField
                       fullWidth
-                      name={`option${option}`}
-                      value={formData[`option${option}`]}
-                      onChange={(e) => handleChange(index, e)}
+                      value={option.text}
+                      onChange={(e) => {
+                        const updatedForm = [...formList];
+                        updatedForm[index].options[optIdx].text = e.target.value;
+                        setFormList(updatedForm);
+                      }}
                       margin="dense"
                       sx={{ ml: 1 }}
                     />
                   </Box>
                 ))}
+
+                {formData.options.length < 5 && (
+                  <Button
+                    size="small"
+                    sx={{ mt: 1 }}
+                    variant="outlined"
+                    onClick={() => {
+                      const updatedForm = [...formList];
+                      const currentOptions = updatedForm[index].options;
+                      const nextLabel = String.fromCharCode(65 + currentOptions.length);
+                      currentOptions.push({ label: nextLabel, text: '' });
+                      setFormList(updatedForm);
+                    }}
+                  >
+                    Add Option
+                  </Button>
+                )}
               </Box>
 
               <TextField
@@ -243,7 +281,7 @@ const Questions = () => {
                 name="gradeLevel"
                 label="Grade Level"
                 placeholder="Enter grade level (e.g., 5th, 6th)"
-                value={formData.gradeLevel || ''}
+                value={formData.gradeLevel}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
               />
