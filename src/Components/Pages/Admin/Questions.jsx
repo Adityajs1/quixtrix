@@ -104,55 +104,55 @@ const Questions = () => {
     setFormList(updated);
   };
 
-const handleCreate = async () => {
-  const payload = formList.map(form => {
-    const answers = form.options
-      .filter(opt => opt.label && opt.text)
-      .map(opt => ({
-        answerLetterNumber: opt.label,
-        answerText: opt.text,
-        isCorrect: opt.label === form.correctOption
-      }));
+  const handleCreate = async () => {
+    const payload = formList.map(form => {
+      const answers = form.options
+        .filter(opt => opt.label && opt.text)
+        .map(opt => ({
+          answerLetterNumber: opt.label,
+          answerText: opt.text,
+          isCorrect: opt.label === form.correctOption
+        }));
 
-    const questionObj = {
-      questionText: form.question,
-      difficulty: form.difficulty,
-      questionType: "multiple_choice",
-      dataType: "QuestionRequestMetadata",
-      answers: answers
-    };
+      const questionObj = {
+        questionText: form.question,
+        difficulty: form.difficulty,
+        questionType: "multiple_choice",
+        dataType: "QuestionRequestMetadata",
+        answers: answers
+      };
 
-    if (form.description) {
-      questionObj.description = form.description;
+      if (form.description) {
+        questionObj.description = form.description;
+      }
+
+      return questionObj;
+    });
+
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const formData = new FormData();
+      const jsonBlob = new Blob([JSON.stringify(payload)], {
+        type: "application/json"
+      });
+      formData.append("metadata", jsonBlob);
+      const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        body: formData
+      });
+      if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
+
+      const result = await response.json();
+      console.log(" Uploaded:", result);
+      setQuestions(prev => [...prev, ...formList]);
+      handleClose();
+    } catch (error) {
+      console.error(" Submission error:", error);
     }
-
-    return questionObj;
-  });
-
-  try {
-    const token = sessionStorage.getItem("accessToken");
-    const formData = new FormData();
-    const jsonBlob = new Blob([JSON.stringify(payload)], {
-      type: "application/json"
-    });
-    formData.append("metadata", jsonBlob);
-    const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`
-            },
-      body: formData
-    });
-    if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
-
-    const result = await response.json();
-    console.log(" Uploaded:", result);
-    setQuestions(prev => [...prev, ...formList]);
-    handleClose();
-  } catch (error) {
-    console.error(" Submission error:", error);
-  }
-};
+  };
 
 
   return (
@@ -320,7 +320,7 @@ const handleCreate = async () => {
                 <MenuItem value="Hard">Hard</MenuItem>
               </TextField>
 
-              <TextField
+              {/* <TextField
                 fullWidth
                 name="gradeLevel"
                 label="Grade Level"
@@ -328,7 +328,31 @@ const handleCreate = async () => {
                 value={formData.gradeLevel}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
-              />
+              /> */}
+
+
+
+              <FormControl component="fieldset" margin="dense">
+                <FormLabel component="legend">Grade Level</FormLabel>
+                <RadioGroup
+                  row
+                  name="gradeLevel"
+                  value={formData.gradeLevel}
+                  onChange={(e) => handleChange(index, e)}
+                >
+                  {[...Array(11)].map((_, i) => {
+                    const grade = (i + 2).toString(); // generates "2" to "12"
+                    return (
+                      <FormControlLabel
+                        key={grade}
+                        value={grade}
+                        control={<Radio />}
+                        label={grade}
+                      />
+                    );
+                  })}
+                </RadioGroup>
+              </FormControl>
 
               <Box mt={2}>
                 <Typography>Upload Image:</Typography>
