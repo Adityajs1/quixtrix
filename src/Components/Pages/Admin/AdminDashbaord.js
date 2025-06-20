@@ -176,8 +176,10 @@ function AdminDashboard({ selectedMenu }) {
   };
 
 const handleNameClick = (teacher) => {
-  console.log("Teacher object:", teacher);
+ 
 navigate(`/teacher-details/${teacher.accountId}`);
+ const token = sessionStorage.getItem("accessToken");
+ console.log("Teacher object:", teacher);
 
 };
 
