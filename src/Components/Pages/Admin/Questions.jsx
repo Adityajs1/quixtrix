@@ -131,33 +131,26 @@ const handleCreate = async () => {
 
   try {
     const token = sessionStorage.getItem("accessToken");
-
     const formData = new FormData();
-
-    // Append JSON string to 'metadata' key
     const jsonBlob = new Blob([JSON.stringify(payload)], {
       type: "application/json"
     });
-
     formData.append("metadata", jsonBlob);
-
     const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`
-        // Do not set Content-Type manually!
-      },
+            },
       body: formData
     });
-
     if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
 
     const result = await response.json();
-    console.log("✅ Uploaded:", result);
+    console.log(" Uploaded:", result);
     setQuestions(prev => [...prev, ...formList]);
     handleClose();
   } catch (error) {
-    console.error("❌ Submission error:", error);
+    console.error(" Submission error:", error);
   }
 };
 
