@@ -356,9 +356,6 @@ const Questions = () => {
               </TextField>
 
               <FormControl component="fieldset" margin="dense" fullWidth>
-                <FormLabel component="legend" sx={{ mb: 1 }}>
-                  Grade Level
-                </FormLabel>
                 <TextField
                   select
                   label="Grade Level"
