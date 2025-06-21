@@ -12,6 +12,7 @@ import {
 } from '@mui/icons-material';
 
 import Swal from 'sweetalert2';
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 const dummyQuestions = [
   {
