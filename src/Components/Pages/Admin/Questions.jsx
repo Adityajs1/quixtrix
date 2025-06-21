@@ -1,35 +1,17 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Typography,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  MenuItem,
-  Paper,
-  Tooltip,
-  Radio,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  FormControl,
-  FormLabel,
-  RadioGroup,
-  FormControlLabel
+  Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
+  Paper, Tooltip, Radio, Table, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
+  CircularProgress
 } from '@mui/material';
-
 
 import {
   Add as AddIcon,
   Delete as DeleteIcon,
   Edit as EditIcon
 } from '@mui/icons-material';
+
+import Swal from 'sweetalert2';
 
 const dummyQuestions = [
   {
@@ -60,7 +42,7 @@ const subjects = [
   "Biology",
   "U.S. History"
 ];
-// ✅ Use a function to return a fresh object each time
+
 const getFreshForm = () => ({
   question: '',
   subject: '',
@@ -82,11 +64,14 @@ const Questions = () => {
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState(dummyQuestions);
   const [formList, setFormList] = useState([getFreshForm()]);
+  const [errors, setErrors] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => {
     setOpen(false);
     setFormList([getFreshForm()]);
+    setErrors([]);
   };
 
   const handleChange = (index, e) => {
@@ -111,6 +96,7 @@ const Questions = () => {
   const handleAddForm = () => {
     if (formList.length < 5) {
       setFormList([...formList, getFreshForm()]);
+      setErrors([...errors, {}]);
     }
   };
 
@@ -118,9 +104,35 @@ const Questions = () => {
     const updated = [...formList];
     updated.splice(index, 1);
     setFormList(updated);
+    const newErrors = [...errors];
+    newErrors.splice(index, 1);
+    setErrors(newErrors);
+  };
+
+  const validateForm = (form) => {
+    const newErrors = {};
+    if (!form.question.trim()) newErrors.question = "Question is required";
+    if (!form.subject) newErrors.subject = "Subject is required";
+    if (!form.difficulty) newErrors.difficulty = "Difficulty is required";
+    if (!form.gradeLevel) newErrors.gradeLevel = "Grade level is required";
+    if (!form.correctOption) newErrors.correctOption = "Correct answer is required";
+
+    const validOptions = form.options.filter(opt => opt.label && opt.text);
+    if (validOptions.length < 2) newErrors.options = "At least two options are required";
+
+    return newErrors;
   };
 
   const handleCreate = async () => {
+    const allErrors = formList.map(validateForm);
+    const hasError = allErrors.some(err => Object.keys(err).length > 0);
+
+    setErrors(allErrors);
+    if (hasError) {
+      Swal.fire("Validation Error", "Please fill all required fields correctly.", "error");
+      return;
+    }
+
     const payload = formList.map(form => {
       const answers = form.options
         .filter(opt => opt.label && opt.text)
@@ -135,23 +147,25 @@ const Questions = () => {
         difficulty: form.difficulty,
         questionType: "multiple_choice",
         dataType: "QuestionRequestMetadata",
-        answers: answers
+        answers: answers,
+        subject: form.subject,
+        gradeLevel: form.gradeLevel
       };
 
-      if (form.description) {
-        questionObj.description = form.description;
-      }
+      if (form.description) questionObj.description = form.description;
 
       return questionObj;
     });
 
     try {
+      setLoading(true);
       const token = sessionStorage.getItem("accessToken");
       const formData = new FormData();
       const jsonBlob = new Blob([JSON.stringify(payload)], {
         type: "application/json"
       });
       formData.append("metadata", jsonBlob);
+
       const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
         method: "POST",
         headers: {
@@ -159,17 +173,18 @@ const Questions = () => {
         },
         body: formData
       });
-      if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
 
+      if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
       const result = await response.json();
-      console.log(" Uploaded:", result);
       setQuestions(prev => [...prev, ...formList]);
       handleClose();
+      Swal.fire("Success", "Questions created successfully!", "success");
     } catch (error) {
-      console.error(" Submission error:", error);
+      Swal.fire("Error", "Submission failed. Try again.", "error");
+    } finally {
+      setLoading(false);
     }
   };
-
 
   return (
     <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
@@ -193,7 +208,7 @@ const Questions = () => {
           </TableHead>
           <TableBody>
             {questions.map((q, idx) => (
-              <TableRow key={q.id} hover>
+              <TableRow key={q.id || idx} hover>
                 <TableCell>{idx + 1}</TableCell>
                 <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
                 <TableCell>{q.subject}</TableCell>
@@ -232,7 +247,6 @@ const Questions = () => {
                 fullWidth
                 name="description"
                 label="Description (Optional)"
-                placeholder="Optional description about the question"
                 value={formData.description}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
@@ -242,10 +256,11 @@ const Questions = () => {
                 fullWidth
                 name="question"
                 label="Question"
-                placeholder="Enter the question here"
                 value={formData.question}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
+                error={!!errors[index]?.question}
+                helperText={errors[index]?.question}
               />
 
               <Box mt={2}>
@@ -260,10 +275,8 @@ const Questions = () => {
                       label="Label"
                       value={option.label}
                       onChange={(e) => {
-                        const newLabel = e.target.value.toUpperCase().slice(0, 1); // only 1 letter
+                        const newLabel = e.target.value.toUpperCase().slice(0, 1);
                         const updatedForm = [...formList];
-
-                        // Prevent duplicate labels
                         const isDuplicate = updatedForm[index].options.some(
                           (opt, i) => opt.label === newLabel && i !== optIdx
                         );
@@ -290,20 +303,8 @@ const Questions = () => {
                     />
                   </Box>
                 ))}
-
-                {formData.options.length < 5 && (
-                  <Button
-                    size="small"
-                    sx={{ mt: 1 }}
-                    variant="outlined"
-                    onClick={() => {
-                      const updatedForm = [...formList];
-                      updatedForm[index].options.push({ label: '', text: '' });
-                      setFormList(updatedForm);
-                    }}
-                  >
-                    Add Option
-                  </Button>
+                {errors[index]?.options && (
+                  <Typography color="error">{errors[index].options}</Typography>
                 )}
               </Box>
 
@@ -315,7 +316,8 @@ const Questions = () => {
                 value={formData.subject}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
-                sx={{ mt: 2 }}
+                error={!!errors[index]?.subject}
+                helperText={errors[index]?.subject}
               >
                 {subjects.map((subj) => (
                   <MenuItem key={subj} value={subj}>{subj}</MenuItem>
@@ -330,23 +332,13 @@ const Questions = () => {
                 value={formData.difficulty}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
+                error={!!errors[index]?.difficulty}
+                helperText={errors[index]?.difficulty}
               >
                 <MenuItem value="Easy">Easy</MenuItem>
                 <MenuItem value="Medium">Medium</MenuItem>
                 <MenuItem value="Hard">Hard</MenuItem>
               </TextField>
-
-              {/* <TextField
-                fullWidth
-                name="gradeLevel"
-                label="Grade Level"
-                placeholder="Enter grade level (e.g., 5th, 6th)"
-                value={formData.gradeLevel}
-                onChange={(e) => handleChange(index, e)}
-                margin="dense"
-              /> */}
-
-
 
               <FormControl component="fieldset" margin="dense" fullWidth>
                 <FormLabel component="legend" sx={{ mb: 1 }}>
@@ -359,9 +351,11 @@ const Questions = () => {
                   onChange={(e) => handleChange(index, e)}
                   variant="outlined"
                   size="small"
+                  error={!!errors[index]?.gradeLevel}
+                  helperText={errors[index]?.gradeLevel}
                 >
                   {[...Array(11)].map((_, i) => {
-                    const grade = (i + 2).toString(); // "2" to "12"
+                    const grade = (i + 2).toString();
                     return (
                       <MenuItem key={grade} value={grade}>
                         {grade}
@@ -391,7 +385,8 @@ const Questions = () => {
                   setFormList(updated);
                 }}
                 margin="dense"
-                sx={{ mt: 2 }}
+                error={!!errors[index]?.correctOption}
+                helperText={errors[index]?.correctOption}
               >
                 {formData.options
                   .filter(opt => opt.label && opt.text)
@@ -401,10 +396,8 @@ const Questions = () => {
                     </MenuItem>
                   ))}
               </TextField>
-
             </Paper>
           ))}
-
           {formList.length < 5 && (
             <Button
               variant="outlined"
@@ -425,7 +418,10 @@ const Questions = () => {
 
         <DialogActions>
           <Button onClick={handleClose} color="inherit">Cancel</Button>
-          <Button onClick={handleCreate} variant="contained">Save All</Button>
+          {loading && <CircularProgress size={24} sx={{ mr: 2 }} />}
+          <Button onClick={handleCreate} variant="contained" disabled={loading}>
+            Save All
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>
