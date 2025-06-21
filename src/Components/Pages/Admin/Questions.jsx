@@ -308,7 +308,7 @@ const Questions = () => {
                 <Box mt={1} mb={2}>
                   <TextField
                     select
-                    label="Start Label"
+                    // label="Start Label"
                     value={formData.options[0]?.label || ''}
                     onChange={(e) => handleFirstLabelSelect(index, e.target.value)}
                     sx={{ width: 120 }}
@@ -332,7 +332,7 @@ const Questions = () => {
                       }}
                     />
                     <TextField
-                      label="Label"
+                      // label="Label"
                       value={option.label}
                       onChange={(e) => handleLabelChange(index, optIdx, e.target.value)}
                       sx={{ width: '60px' }}
