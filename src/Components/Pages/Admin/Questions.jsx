@@ -273,18 +273,17 @@ const Questions = () => {
                       onChange={() => handleOptionChange(index, option.label)}
                     />
                     <TextField
-                      select
-                      label="Label"
+                      // label="Label"
                       value={option.label}
                       onChange={(e) => {
-                        const newLabel = e.target.value;
+                        const newLabel = e.target.value.toUpperCase().slice(0, 1); // only 1 letter
                         const updatedForm = [...formList];
 
+                        // Prevent duplicate labels
                         const isDuplicate = updatedForm[index].options.some(
                           (opt, i) => opt.label === newLabel && i !== optIdx
                         );
-
-                        if (!isDuplicate) {
+                        if (newLabel && !isDuplicate) {
                           updatedForm[index].options[optIdx].label = newLabel;
                           if (formData.correctOption === option.label) {
                             updatedForm[index].correctOption = newLabel;
@@ -292,16 +291,12 @@ const Questions = () => {
                           setFormList(updatedForm);
                         }
                       }}
-                      sx={{ width: "80px" }}
-                    >
-                      {[...Array(26)].map((_, i) => {
-                        const label = String.fromCharCode(65 + i);
-                        return <MenuItem key={label} value={label}>{label}</MenuItem>;
-                      })}
-                    </TextField>
+                      sx={{ width: "60px" }}
+                      inputProps={{ maxLength: 1 }}
+                    />
                     <TextField
                       fullWidth
-                      label={`Option ${option.label || optIdx + 1}`}
+                      label={`Option ${option.label}`}
                       value={option.text}
                       onChange={(e) => {
                         const updatedForm = [...formList];
@@ -309,17 +304,6 @@ const Questions = () => {
                         setFormList(updatedForm);
                       }}
                     />
-                    {formData.options.length > 2 && (
-                      <IconButton
-                        onClick={() => {
-                          const updatedForm = [...formList];
-                          updatedForm[index].options.splice(optIdx, 1);
-                          setFormList(updatedForm);
-                        }}
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    )}
                   </Box>
                 ))}
 
@@ -330,20 +314,7 @@ const Questions = () => {
                     variant="outlined"
                     onClick={() => {
                       const updatedForm = [...formList];
-
-                      const currentLabels = updatedForm[index].options.map(opt => opt.label).filter(Boolean);
-                      const lastLabel = currentLabels[currentLabels.length - 1];
-                      let nextChar = 'A';
-                      if (lastLabel) {
-                        nextChar = String.fromCharCode(lastLabel.charCodeAt(0) + 1);
-                      }
-
-                      if (nextChar.charCodeAt(0) > 90 || currentLabels.includes(nextChar)) {
-                        Swal.fire("Invalid Label", "Option labels must be sequential and unique.", "error");
-                        return;
-                      }
-
-                      updatedForm[index].options.push({ label: nextChar, text: '' });
+                      updatedForm[index].options.push({ label: '', text: '' });
                       setFormList(updatedForm);
                     }}
                   >
@@ -351,7 +322,6 @@ const Questions = () => {
                   </Button>
                 )}
               </Box>
-
 
               <TextField
                 fullWidth
