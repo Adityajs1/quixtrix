@@ -361,6 +361,7 @@ const Questions = () => {
                 </FormLabel>
                 <TextField
                   select
+                  label="Grade Level"
                   name="gradeLevel"
                   value={formData.gradeLevel}
                   onChange={(e) => handleChange(index, e)}
