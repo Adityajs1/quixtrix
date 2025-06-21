@@ -1,17 +1,47 @@
 import React, { useState } from 'react';
 import {
-  Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
-  Button, TextField, MenuItem, Paper, Tooltip, Radio, Table, TableBody, TableCell,
-  TableHead, TableRow, CircularProgress
+  Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
+  Paper, Tooltip, Radio, Table, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
+  CircularProgress
 } from '@mui/material';
+
 import {
   Add as AddIcon,
   Delete as DeleteIcon,
   Edit as EditIcon
 } from '@mui/icons-material';
+
 import Swal from 'sweetalert2';
 
-const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const dummyQuestions = [
+  {
+    id: 1,
+    question: 'In an Agile environment, what is the main responsibility of a Scrum Master?',
+    subject: 'English',
+    difficulty: 'Easy',
+    reviewers: ['A', 'B']
+  },
+  {
+    id: 2,
+    question: 'In an Agile environment, what is the main role of a Product Owner?',
+    subject: 'English',
+    difficulty: 'Medium',
+    reviewers: ['A', 'C']
+  }
+];
+
+const subjects = [
+  "Mathematics",
+  "Reading",
+  "Writing",
+  "Science",
+  "Social Studies",
+  "Algebra I",
+  "English I",
+  "English II",
+  "Biology",
+  "U.S. History"
+];
 
 const getFreshForm = () => ({
   question: '',
@@ -29,11 +59,6 @@ const getFreshForm = () => ({
   gradeLevel: '',
   description: ''
 });
-
-const subjects = [
-  "Mathematics", "Reading", "Writing", "Science", "Social Studies",
-  "Algebra I", "English I", "English II", "Biology", "U.S. History"
-];
 
 const Questions = () => {
   const [open, setOpen] = useState(false);
@@ -56,6 +81,25 @@ const Questions = () => {
     setFormList(updated);
   };
 
+  const handleOptionChange = (index, label) => {
+    const updated = [...formList];
+    updated[index].correctOption = label;
+    setFormList(updated);
+  };
+
+  const handleImageChange = (index, file) => {
+    const updated = [...formList];
+    updated[index].image = file;
+    setFormList(updated);
+  };
+
+  const handleAddForm = () => {
+    if (formList.length < 5) {
+      setFormList([...formList, getFreshForm()]);
+      setErrors([...errors, {}]);
+    }
+  };
+
   const handleFirstLabelSelect = (index, selectedLabel) => {
     const startIndex = alphabet.indexOf(selectedLabel);
     if (startIndex + 5 > alphabet.length) {
@@ -74,6 +118,7 @@ const Questions = () => {
     setFormList(updatedForm);
   };
 
+
   const handleLabelChange = (index, optIdx, value) => {
     const newLabel = value.toUpperCase().slice(0, 1);
     const updatedForm = [...formList];
@@ -89,25 +134,6 @@ const Questions = () => {
     }
   };
 
-  const handleRemoveOption = (index, optIdx) => {
-    const updatedForm = [...formList];
-    updatedForm[index].options.splice(optIdx, 1);
-    setFormList(updatedForm);
-  };
-
-  const handleImageChange = (index, file) => {
-    const updated = [...formList];
-    updated[index].image = file;
-    setFormList(updated);
-  };
-
-  const handleAddForm = () => {
-    if (formList.length < 5) {
-      setFormList([...formList, getFreshForm()]);
-      setErrors([...errors, {}]);
-    }
-  };
-
   const handleRemoveForm = (index) => {
     const updated = [...formList];
     updated.splice(index, 1);
@@ -116,13 +142,18 @@ const Questions = () => {
     newErrors.splice(index, 1);
     setErrors(newErrors);
   };
-
+  const handleRemoveOption = (index, optIdx) => {
+    const updatedForm = [...formList];
+    updatedForm[index].options.splice(optIdx, 1);
+    setFormList(updatedForm);
+  };
   const validateForm = (form) => {
     const newErrors = {};
     if (!form.question.trim()) newErrors.question = "Question is required";
     if (!form.subject) newErrors.subject = "Subject is required";
     if (!form.difficulty) newErrors.difficulty = "Difficulty is required";
     if (!form.gradeLevel) newErrors.gradeLevel = "Grade level is required";
+    // if (!form.options) newErrors.options = "Options are required";
     if (!form.correctOption) newErrors.correctOption = "Correct answer is required";
 
     const validOptions = form.options.filter(opt => opt.label && opt.text);
@@ -174,22 +205,16 @@ const Questions = () => {
       });
       formData.append("metadata", jsonBlob);
 
-      // Optional: handle image upload (if needed)
-      // formList.forEach((form, idx) => {
-      //   if (form.image) {
-      //     formData.append(`image${idx}`, form.image);
-      //   }
-      // });
-
       const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
         body: formData
       });
 
       if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
-      await response.json();
-
+      const result = await response.json();
       setQuestions(prev => [...prev, ...formList]);
       handleClose();
       Swal.fire("Success", "Questions created successfully!", "success");
@@ -222,7 +247,7 @@ const Questions = () => {
           </TableHead>
           <TableBody>
             {questions.map((q, idx) => (
-              <TableRow key={idx} hover>
+              <TableRow key={q.id || idx} hover>
                 <TableCell>{idx + 1}</TableCell>
                 <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
                 <TableCell>{q.subject}</TableCell>
@@ -368,9 +393,95 @@ const Questions = () => {
                     ))}
                 </TextField>
               </Box>
+
+              <TextField
+                fullWidth
+                select
+                name="subject"
+                label="Subject"
+                value={formData.subject}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+                error={!!errors[index]?.subject}
+                helperText={errors[index]?.subject}
+              >
+                {subjects.map((subj) => (
+                  <MenuItem key={subj} value={subj}>{subj}</MenuItem>
+                ))}
+              </TextField>
+
+              <TextField
+                fullWidth
+                select
+                name="difficulty"
+                label="Difficulty"
+                value={formData.difficulty}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+                error={!!errors[index]?.difficulty}
+                helperText={errors[index]?.difficulty}
+              >
+                <MenuItem value="Easy">Easy</MenuItem>
+                <MenuItem value="Medium">Medium</MenuItem>
+                <MenuItem value="Hard">Hard</MenuItem>
+              </TextField>
+
+              <FormControl component="fieldset" margin="dense" fullWidth>
+                <TextField
+                  select
+                  label="Grade Level"
+                  name="gradeLevel"
+                  value={formData.gradeLevel}
+                  onChange={(e) => handleChange(index, e)}
+                  variant="outlined"
+                  size="small"
+                  error={!!errors[index]?.gradeLevel}
+                  helperText={errors[index]?.gradeLevel}
+                >
+                  {[...Array(11)].map((_, i) => {
+                    const grade = (i + 2).toString();
+                    return (
+                      <MenuItem key={grade} value={grade}>
+                        {grade}
+                      </MenuItem>
+                    );
+                  })}
+                </TextField>
+              </FormControl>
+
+              <Box mt={2}>
+                <Typography>Upload Image:</Typography>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageChange(index, e.target.files[0])}
+                />
+              </Box>
+
+              <TextField
+                fullWidth
+                select
+                label="Correct Answer"
+                value={formData.correctOption}
+                onChange={(e) => {
+                  const updated = [...formList];
+                  updated[index].correctOption = e.target.value;
+                  setFormList(updated);
+                }}
+                margin="dense"
+                error={!!errors[index]?.correctOption}
+                helperText={errors[index]?.correctOption}
+              >
+                {formData.options
+                  .filter(opt => opt.label && opt.text)
+                  .map((opt, i) => (
+                    <MenuItem key={i} value={opt.label}>
+                      {opt.label} - {opt.text}
+                    </MenuItem>
+                  ))}
+              </TextField>
             </Paper>
           ))}
-
           {formList.length < 5 && (
             <Button
               variant="outlined"
@@ -382,7 +493,6 @@ const Questions = () => {
               Add More Question
             </Button>
           )}
-
           {formList.length >= 5 && (
             <Typography color="error" align="center" mt={2}>
               Maximum 5 questions allowed.
