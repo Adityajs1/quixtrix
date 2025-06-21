@@ -275,8 +275,10 @@ const Questions = () => {
                       label="Label"
                       value={option.label}
                       onChange={(e) => {
-                        const newLabel = e.target.value.toUpperCase().slice(0, 1);
+                        const newLabel = e.target.value.toUpperCase().slice(0, 1); // only 1 letter
                         const updatedForm = [...formList];
+
+                        // Prevent duplicate labels
                         const isDuplicate = updatedForm[index].options.some(
                           (opt, i) => opt.label === newLabel && i !== optIdx
                         );
@@ -303,8 +305,20 @@ const Questions = () => {
                     />
                   </Box>
                 ))}
-                {errors[index]?.options && (
-                  <Typography color="error">{errors[index].options}</Typography>
+
+                {formData.options.length < 5 && (
+                  <Button
+                    size="small"
+                    sx={{ mt: 1 }}
+                    variant="outlined"
+                    onClick={() => {
+                      const updatedForm = [...formList];
+                      updatedForm[index].options.push({ label: '', text: '' });
+                      setFormList(updatedForm);
+                    }}
+                  >
+                    Add Option
+                  </Button>
                 )}
               </Box>
 
