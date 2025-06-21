@@ -115,6 +115,7 @@ const Questions = () => {
     if (!form.subject) newErrors.subject = "Subject is required";
     if (!form.difficulty) newErrors.difficulty = "Difficulty is required";
     if (!form.gradeLevel) newErrors.gradeLevel = "Grade level is required";
+    if (!form.options) newErrors.options = "Options are required";
     if (!form.correctOption) newErrors.correctOption = "Correct answer is required";
 
     const validOptions = form.options.filter(opt => opt.label && opt.text);
