@@ -18,7 +18,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
- FormControl,
+  FormControl,
   FormLabel,
   RadioGroup,
   FormControlLabel
@@ -348,26 +348,27 @@ const Questions = () => {
 
 
 
-              <FormControl component="fieldset" margin="dense">
-                <FormLabel component="legend">Grade Level</FormLabel>
-                <RadioGroup
-                  row
+              <FormControl component="fieldset" margin="dense" fullWidth>
+                <FormLabel component="legend" sx={{ mb: 1 }}>
+                  Grade Level
+                </FormLabel>
+                <TextField
+                  select
                   name="gradeLevel"
                   value={formData.gradeLevel}
                   onChange={(e) => handleChange(index, e)}
+                  variant="outlined"
+                  size="small"
                 >
                   {[...Array(11)].map((_, i) => {
-                    const grade = (i + 2).toString(); // generates "2" to "12"
+                    const grade = (i + 2).toString(); // "2" to "12"
                     return (
-                      <FormControlLabel
-                        key={grade}
-                        value={grade}
-                        control={<Radio />}
-                        label={grade}
-                      />
+                      <MenuItem key={grade} value={grade}>
+                        {grade}
+                      </MenuItem>
                     );
                   })}
-                </RadioGroup>
+                </TextField>
               </FormControl>
 
               <Box mt={2}>
