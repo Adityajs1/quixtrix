@@ -24,10 +24,11 @@ import {
   ExitToApp as LogoutIcon,
   ChevronLeft,
   Menu as MenuIcon,
+  PersonAdd as PersonAddIcon,
 } from "@mui/icons-material";
 import { HelpOutline as MenuBookIcon } from "@mui/icons-material";
-import { useNavigate, useLocation } from "react-router-dom";
-import { getAccessToken, getUserRole } from "../../../API/Auth";
+import { useNavigate, useLocation, Outlet } from "react-router-dom";
+import { getUserRole } from "../../../API/Auth";
 import CreateStudentForm from "../Teacher/CreateStudent";
 import StudentTableList from "../Teacher/StudentList";
 import AdminDashboard from "../Admin/AdminDashbaord";
@@ -58,17 +59,8 @@ function Dashboard({ children }) {
       phoneNumber: sessionStorage.getItem("phoneNumber") || "",
     });
   };
+
   useEffect(() => {
-    const loadUserDataFromsessionStorage = () => {
-      setUserData({
-        firstName: sessionStorage.getItem("firstName") || "",
-        lastName: sessionStorage.getItem("lastName") || "",
-        emailAddress: sessionStorage.getItem("emailAddress") || "",
-        phoneNumber: sessionStorage.getItem("phoneNumber") || "",
-      });
-    };
-
-
     loadUserDataFromsessionStorage();
 
     const handleUserDataUpdated = (e) => {
@@ -78,7 +70,6 @@ function Dashboard({ children }) {
     };
 
     window.addEventListener("userDataUpdated", handleUserDataUpdated);
-
     return () => {
       window.removeEventListener("userDataUpdated", handleUserDataUpdated);
     };
@@ -90,27 +81,18 @@ function Dashboard({ children }) {
     }
   }, [role, navigate]);
 
-  // useEffect(() => {
-  //   const path = location.pathname.split("/")[1];
-  //   setSelectedMenu(path);
-  // }, [location]);
-
   useEffect(() => {
-  const path = location.pathname.split("/")[1];
-  if (
-    path === "admin-dashboard" ||
-    path === "teacher-dashboard" ||
-    path === "student-dashboard"
-  ) {
-    setSelectedMenu("home");
-  } else {
-    setSelectedMenu(path);
-  }
-}, [location]);
-
-  useEffect(() => {
-    loadUserDataFromsessionStorage();
-  }, []);
+    const path = location.pathname.split("/")[1];
+    if (
+      path === "admin-dashboard" ||
+      path === "teacher-dashboard" ||
+      path === "student-dashboard"
+    ) {
+      setSelectedMenu("home");
+    } else {
+      setSelectedMenu(path);
+    }
+  }, [location]);
 
   const handleMenuItemClick = async (menuKey) => {
     setSelectedMenu(menuKey);
@@ -119,82 +101,37 @@ function Dashboard({ children }) {
       const confirmLogout = window.confirm("Are you sure you want to logout?");
       if (!confirmLogout) return;
       sessionStorage.clear();
-      if (role !== "ADMIN") {
-        navigate("/");
-      } else {
-        navigate("/login");
-      }
+      navigate(role !== "ADMIN" ? "/" : "/login");
       window.location.reload();
       return;
     }
 
-      if (menuKey === "profile") {
-      // const accessToken = getAccessToken();
-      // const response = await fetch(
-      //   `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
-      //   {
-      //     method: "POST",
-      //     headers: {
-      //       Authorization: `Bearer ${accessToken}`,
-      //       "Content-Type": "application/json",
-      //     },
-      //     body: JSON.stringify({ token: accessToken }),
-      //   }
-      // );
-      // const data = await response.json();
-      // const claims = data?.principal?.claims || {};
-      //sessionStorage.getItem("firstName");
-      sessionStorage.getItem("firstName");
-      sessionStorage.getItem("lastName");
-      sessionStorage.getItem("emailAddress");
-      sessionStorage.getItem("phoneNumber");
-      //loadUserDataFromsessionStorage();
-      return;
-    }
-
-    // Agar students ka menu click hua, fetch data
-    if (menuKey === "students") {
-      try {
-        const accessToken =
-          sessionStorage.getItem("accessToken") ||
-          sessionStorage.getItem("accessToken");
-
-        if (!accessToken) {
-          console.error("Access token not found.");
-          return;
-        }
-
-        let apiUrl = "";
-
-        if (role === "ADMIN") {
-          apiUrl =
-            "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50";
-        } else if (role === "TEACHER") {
-          const teacherId = sessionStorage.getItem("teacherAccountId");
-          if (!teacherId) {
-            console.error("Teacher ID not found.");
-            return;
-          }
-          apiUrl = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`;
-        }
-
-        const response = await fetch(apiUrl, {
-          method: "GET",
-          headers: {
-            accept: "application/json",
-            Authorization: `Bearer ${accessToken}`,
-          },
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          console.log("Fetched students:", data);
-        } else {
-          console.error("Failed to fetch students:", response.statusText);
-        }
-      } catch (error) {
-        console.error("Error during menu item handling:", error);
-      }
+    switch (menuKey) {
+      case "home":
+        if (role === "ADMIN") navigate("/admin-dashboard");
+        else if (role === "TEACHER") navigate("/teacher-dashboard");
+        else navigate("/student-dashboard");
+        break;
+      case "profile":
+        navigate("/dashboard/profile");
+        break;
+      case "students":
+        navigate("/dashboard/students");
+        break;
+      case "createStudent":
+        navigate("/dashboard/create-student");
+        break;
+      case "teachers":
+        navigate("/dashboard/teachers");
+        break;
+      case "exams":
+        navigate("/dashboard/exams");
+        break;
+      case "questions":
+        navigate("/dashboard/questions");
+        break;
+      default:
+        break;
     }
   };
 
@@ -209,7 +146,7 @@ function Dashboard({ children }) {
     { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
   ];
   const teacherItems = [
-    { text: "Create Student", icon: <StudentsIcon />, key: "createStudent" },
+    { text: "Create Student", icon: <PersonAddIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
   ];
 
@@ -217,7 +154,7 @@ function Dashboard({ children }) {
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
-      {/* Sidebar */}
+      
       <Box
         component="nav"
         sx={{
@@ -282,31 +219,23 @@ function Dashboard({ children }) {
         </List>
       </Box>
 
-      {/* Main Content */}
       <Box sx={{ flexGrow: 1, p: 2 }}>
         {role === "ADMIN" && selectedMenu === "teachers" && (
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
         {role === "ADMIN" && selectedMenu === "exams" && <ExamDashboard />}
         {role === "ADMIN" && selectedMenu === "questions" && <Questions />}
-        {role === "ADMIN" && selectedMenu === "students" && (
-          <StudentTableList />
-        )}
-        {role === "TEACHER" && selectedMenu === "students" && (
-          <StudentTableList />
-        )}
-        {role === "TEACHER" && selectedMenu === "createStudent" && (
+        {selectedMenu === "students" && <StudentTableList />}
+        {selectedMenu === "createStudent" && role === "TEACHER" && (
           <CreateStudentForm />
         )}
-        {selectedMenu === "profile" && <Profile />}
-        {/* Children (Home page content etc.) */}
-        {selectedMenu === "home" && children}
+        {/* {selectedMenu === "profile" && <Profile />}
+        {selectedMenu === "home" && children} */}
+        <Outlet />
+        {children}
       </Box>
     </Box>
   );
 }
 
 export default Dashboard;
-
-
-

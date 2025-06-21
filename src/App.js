@@ -12,46 +12,39 @@ import TeacherLogin from "./Components/Pages/TeacherLogin";
 import StudentLogin from "./Components/Pages/StudentLogin";
 import Signup from "./Components/Pages/SignUp";
 import RoleSelection from "./Components/Pages/RoleSections";
-
 import Header from "./Components/Header";
 import Footer from "./Components/Footer";
-
-import Dashboard from "./Components/Pages/Dashboard/LayoutDashboard"; // Dashboard layout
-import AdminDashboard from "./Components/Pages/Admin/AdminDashbaord"; // AdminDashboard
-import StudentDashboard from "./Components/Pages/Student/StudentDashboard"; // StudentDashboard
-import TeacherDashboard from "./Components/Pages/Teacher/TeacherDashboard"; // TeacherDashboard
-import TeacherDetails from "./Components/Pages/Admin/TeacherDetail"; // TeacherDetails for detailed view
+import Dashboard from "./Components/Pages/Dashboard/LayoutDashboard";
+import AdminDashboard from "./Components/Pages/Admin/AdminDashbaord";
+import StudentDashboard from "./Components/Pages/Student/StudentDashboard";
+import TeacherDashboard from "./Components/Pages/Teacher/TeacherDashboard";
+import TeacherDetails from "./Components/Pages/Admin/TeacherDetail";
 import ForgotPassword from "./Components/Pages/ForgotPassword";
+import Profile from "./Components/Pages/Dashboard/Profile";
+import StudentTableList from "./Components/Pages/Teacher/StudentList";
+import CreateStudentForm from "./Components/Pages/Teacher/CreateStudent";
+import Questions from "./Components/Pages/Admin/Questions";
+import ExamDashboard from "./Components/Pages/Admin/ExamDashboard";
 
-// Authentication check function
 const isAuthenticated = () => {
-  const token = sessionStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken");
-  console.log("Token:", token); // Debug: check if the token exists
-  return token;
+  const token = sessionStorage.getItem("accessToken");
+  return !!token;
 };
 
-// Function to get user role from sessionStorage
 const getUserRole = () => {
   const authData = JSON.parse(sessionStorage.getItem("authData"));
   if (authData && authData.authorities && authData.authorities.length > 0) {
-    return authData.authorities[0].authority; // Extract role from authorities
+    return authData.authorities[0].authority;
   }
   return null;
 };
 
-// Redirect based on user role
 const RedirectToRoleDashboard = () => {
   const role = getUserRole();
-  if (role === "ADMIN") {
-    return <Navigate to="/admin-dashboard" />;
-  } else if (role === "TEACHER") {
-    return <Navigate to="/teacher-dashboard" />;
-  } else if (role === "STUDENT") {
-    return <Navigate to="/student-dashboard" />;
-  } else {
-    return <Navigate to="/login" />;
-  }
+  if (role === "ADMIN") return <Navigate to="/admin-dashboard" />;
+  if (role === "TEACHER") return <Navigate to="/teacher-dashboard" />;
+  if (role === "STUDENT") return <Navigate to="/student-dashboard" />;
+  return <Navigate to="/login" />;
 };
 
 function App() {
@@ -62,81 +55,78 @@ function App() {
         style={{
           display: "flex",
           flexDirection: "column",
-          height: "100vh", // Full viewport height
+          height: "100vh",
         }}
       >
         <Header />
         <div
           style={{
-            flex: 1, // Take all space between header and footer
-            overflowY: "auto", // Scroll only this content area if needed
+            flex: 1,
+            overflowY: "auto",
             backgroundColor: "#f2f2f2",
           }}
         >
           <Routes>
-            {/* Public Routes 
             <Route path="/" element={<RoleSelection />} />
-            */}
-            <Route path="/" element={<RoleSelection />} />
-            <Route path="/" element={
+
+            <Route
+              path="/login"
+              element={
                 isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
-                ) : (
-                  <Navigate to="/login" />
-                )
-              } />
-            <Route path="/login" element={
-                isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
+                  <RedirectToRoleDashboard />
                 ) : (
                   <Login />
                 )
-              } />
-            <Route path="/student-login" element={
+              }
+            />
+            <Route
+              path="/student-login"
+              element={
                 isAuthenticated() ? (
-                  <Dashboard>
-                   <StudentDashboard />
-                  </Dashboard>
+                  <Navigate to="/student-dashboard" />
                 ) : (
                   <StudentLogin />
                 )
-              } />
-            <Route path="/teacher-login" element={
-              isAuthenticated() ? (
-                  <Dashboard>
-                    <TeacherDashboard />
-                  </Dashboard>
+              }
+            />
+            <Route
+              path="/teacher-login"
+              element={
+                isAuthenticated() ? (
+                  <Navigate to="/teacher-dashboard" />
                 ) : (
                   <TeacherLogin />
                 )
-              } />
-            <Route path="/signup" element={
-              isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
-                ) : (
-                  <Signup />
-                )
-              } />
-            <Route path="/forgot-password" element={
-              isAuthenticated() ? (
-                  <Dashboard>
-                    <AdminDashboard />
-                  </Dashboard>
-                ) : (
-                  <ForgotPassword />
-                )
-              } />
+              }
+            />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
-            {/* Redirect based on role after login */}
             <Route path="/redirect" element={<RedirectToRoleDashboard />} />
 
-            {/* Protected Routes */}
+            <Route
+              path="/dashboard"
+              element={
+                isAuthenticated() ? (
+                  <Dashboard />
+                ) : (
+                  <Navigate to="/login" />
+                )
+              }
+            >
+              
+              <Route path="profile" element={<Profile />} />
+              <Route path="students" element={<StudentTableList />} />
+              <Route path="create-student" element={<CreateStudentForm />} />
+              <Route
+                path="teachers"
+                element={<AdminDashboard selectedMenu="teachers" />}
+              />
+              <Route path="exams" element={<ExamDashboard />} />
+              <Route path="questions" element={<Questions />} />
+              <Route path="teacher-details/:teacherId" element={<TeacherDetails />} />
+            </Route>
+
             <Route
               path="/admin-dashboard"
               element={
@@ -174,21 +164,6 @@ function App() {
               }
             />
 
-            {/* Teacher Details Page */}
-            <Route
-              path="/teacher-details/:teacherId"
-              element={
-                isAuthenticated() ? (
-                  <Dashboard>
-                    <TeacherDetails />
-                  </Dashboard>
-                ) : (
-                  <Navigate to="/login" />
-                )
-              }
-            />
-
-            {/* Catch-all Route */}
             <Route path="*" element={<Navigate to="/login" />} />
           </Routes>
         </div>

@@ -177,7 +177,7 @@ function AdminDashboard({ selectedMenu }) {
 
 const handleNameClick = (teacher) => {
  
-navigate(`/teacher-details/${teacher.accountId}`);
+navigate(`/dashboard/teacher-details/${teacher.accountId}`);
  const token = sessionStorage.getItem("accessToken");
  console.log("Teacher object:", teacher);
 
