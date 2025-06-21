@@ -1,22 +1,62 @@
 import React, { useState } from 'react';
 import {
-  Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
-  Paper, Tooltip, Radio, Table, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
-  CircularProgress
+  Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions,
+  Button, TextField, MenuItem, Paper, Tooltip, Radio, Table, TableBody, TableCell,
+  TableHead, TableRow, CircularProgress
 } from '@mui/material';
-
 import {
   Add as AddIcon,
   Delete as DeleteIcon,
   Edit as EditIcon
 } from '@mui/icons-material';
-
 import Swal from 'sweetalert2';
-
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
- const handleFirstLabelSelect = (selectedLabel) => {
+const getFreshForm = () => ({
+  question: '',
+  subject: '',
+  difficulty: '',
+  correctOption: '',
+  options: [
+    { label: 'A', text: '' },
+    { label: 'B', text: '' },
+    { label: 'C', text: '' },
+    { label: 'D', text: '' },
+  ],
+  explanation: '',
+  image: null,
+  gradeLevel: '',
+  description: ''
+});
+
+const subjects = [
+  "Mathematics", "Reading", "Writing", "Science", "Social Studies",
+  "Algebra I", "English I", "English II", "Biology", "U.S. History"
+];
+
+const Questions = () => {
+  const [open, setOpen] = useState(false);
+  const [questions, setQuestions] = useState([]);
+  const [formList, setFormList] = useState([getFreshForm()]);
+  const [errors, setErrors] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => {
+    setOpen(false);
+    setFormList([getFreshForm()]);
+    setErrors([]);
+  };
+
+  const handleChange = (index, e) => {
+    const { name, value } = e.target;
+    const updated = [...formList];
+    updated[index][name] = value;
+    setFormList(updated);
+  };
+
+  const handleFirstLabelSelect = (index, selectedLabel) => {
     const startIndex = alphabet.indexOf(selectedLabel);
     if (startIndex + 5 > alphabet.length) {
       alert('Invalid label range. Choose a label that allows 5 continuous letters.');
@@ -33,7 +73,8 @@ const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
     updatedForm[index].correctOption = '';
     setFormList(updatedForm);
   };
-  const handleLabelChange = (optIdx, value) => {
+
+  const handleLabelChange = (index, optIdx, value) => {
     const newLabel = value.toUpperCase().slice(0, 1);
     const updatedForm = [...formList];
     const isDuplicate = updatedForm[index].options.some(
@@ -41,403 +82,268 @@ const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
     );
     if (newLabel && !isDuplicate) {
       updatedForm[index].options[optIdx].label = newLabel;
-      if (formData.correctOption === formData.options[optIdx].label) {
+      if (updatedForm[index].correctOption === updatedForm[index].options[optIdx].label) {
         updatedForm[index].correctOption = newLabel;
       }
       setFormList(updatedForm);
     }
   };
 
-  const handleRemoveOption = (optIdx) => {
+  const handleRemoveOption = (index, optIdx) => {
     const updatedForm = [...formList];
     updatedForm[index].options.splice(optIdx, 1);
     setFormList(updatedForm);
   };
-  const dummyQuestions = [
-    {
-      id: 1,
-      question: 'In an Agile environment, what is the main responsibility of a Scrum Master?',
-      subject: 'English',
-      difficulty: 'Easy',
-      reviewers: ['A', 'B']
-    },
-    {
-      id: 2,
-      question: 'In an Agile environment, what is the main role of a Product Owner?',
-      subject: 'English',
-      difficulty: 'Medium',
-      reviewers: ['A', 'C']
+
+  const handleImageChange = (index, file) => {
+    const updated = [...formList];
+    updated[index].image = file;
+    setFormList(updated);
+  };
+
+  const handleAddForm = () => {
+    if (formList.length < 5) {
+      setFormList([...formList, getFreshForm()]);
+      setErrors([...errors, {}]);
     }
-  ];
+  };
 
-  const subjects = [
-    "Mathematics",
-    "Reading",
-    "Writing",
-    "Science",
-    "Social Studies",
-    "Algebra I",
-    "English I",
-    "English II",
-    "Biology",
-    "U.S. History"
-  ];
+  const handleRemoveForm = (index) => {
+    const updated = [...formList];
+    updated.splice(index, 1);
+    setFormList(updated);
+    const newErrors = [...errors];
+    newErrors.splice(index, 1);
+    setErrors(newErrors);
+  };
 
-  const getFreshForm = () => ({
-    question: '',
-    subject: '',
-    difficulty: '',
-    correctOption: '',
-    options: [
-      { label: 'A', text: '' },
-      { label: 'B', text: '' },
-      { label: 'C', text: '' },
-      { label: 'D', text: '' },
-    ],
-    explanation: '',
-    image: null,
-    gradeLevel: '',
-    description: ''
-  });
+  const validateForm = (form) => {
+    const newErrors = {};
+    if (!form.question.trim()) newErrors.question = "Question is required";
+    if (!form.subject) newErrors.subject = "Subject is required";
+    if (!form.difficulty) newErrors.difficulty = "Difficulty is required";
+    if (!form.gradeLevel) newErrors.gradeLevel = "Grade level is required";
+    if (!form.correctOption) newErrors.correctOption = "Correct answer is required";
 
-  const Questions = () => {
-    const [open, setOpen] = useState(false);
-    const [questions, setQuestions] = useState(dummyQuestions);
-    const [formList, setFormList] = useState([getFreshForm()]);
-    const [errors, setErrors] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const validOptions = form.options.filter(opt => opt.label && opt.text);
+    if (validOptions.length < 2) newErrors.options = "At least two options are required";
 
-    const handleOpen = () => setOpen(true);
-    const handleClose = () => {
-      setOpen(false);
-      setFormList([getFreshForm()]);
-      setErrors([]);
-    };
+    return newErrors;
+  };
 
-    const handleChange = (index, e) => {
-      const { name, value } = e.target;
-      const updated = [...formList];
-      updated[index][name] = value;
-      setFormList(updated);
-    };
+  const handleCreate = async () => {
+    const allErrors = formList.map(validateForm);
+    const hasError = allErrors.some(err => Object.keys(err).length > 0);
 
-    const handleOptionChange = (index, label) => {
-      const updated = [...formList];
-      updated[index].correctOption = label;
-      setFormList(updated);
-    };
+    setErrors(allErrors);
+    if (hasError) {
+      Swal.fire("Validation Error", "Please fill all required fields correctly.", "error");
+      return;
+    }
 
-    const handleImageChange = (index, file) => {
-      const updated = [...formList];
-      updated[index].image = file;
-      setFormList(updated);
-    };
+    const payload = formList.map(form => {
+      const answers = form.options
+        .filter(opt => opt.label && opt.text)
+        .map(opt => ({
+          answerLetterNumber: opt.label,
+          answerText: opt.text,
+          isCorrect: opt.label === form.correctOption
+        }));
 
-    const handleAddForm = () => {
-      if (formList.length < 5) {
-        setFormList([...formList, getFreshForm()]);
-        setErrors([...errors, {}]);
-      }
-    };
+      const questionObj = {
+        questionText: form.question,
+        difficulty: form.difficulty,
+        questionType: "multiple_choice",
+        dataType: "QuestionRequestMetadata",
+        answers: answers,
+        subject: form.subject,
+        gradeLevel: form.gradeLevel
+      };
 
-    const handleRemoveForm = (index) => {
-      const updated = [...formList];
-      updated.splice(index, 1);
-      setFormList(updated);
-      const newErrors = [...errors];
-      newErrors.splice(index, 1);
-      setErrors(newErrors);
-    };
+      if (form.description) questionObj.description = form.description;
 
-    const validateForm = (form) => {
-      const newErrors = {};
-      if (!form.question.trim()) newErrors.question = "Question is required";
-      if (!form.subject) newErrors.subject = "Subject is required";
-      if (!form.difficulty) newErrors.difficulty = "Difficulty is required";
-      if (!form.gradeLevel) newErrors.gradeLevel = "Grade level is required";
-      // if (!form.options) newErrors.options = "Options are required";
-      if (!form.correctOption) newErrors.correctOption = "Correct answer is required";
+      return questionObj;
+    });
 
-      const validOptions = form.options.filter(opt => opt.label && opt.text);
-      if (validOptions.length < 2) newErrors.options = "At least two options are required";
+    try {
+      setLoading(true);
+      const token = sessionStorage.getItem("accessToken");
+      const formData = new FormData();
+      const jsonBlob = new Blob([JSON.stringify(payload)], {
+        type: "application/json"
+      });
+      formData.append("metadata", jsonBlob);
 
-      return newErrors;
-    };
+      // Optional: handle image upload (if needed)
+      // formList.forEach((form, idx) => {
+      //   if (form.image) {
+      //     formData.append(`image${idx}`, form.image);
+      //   }
+      // });
 
-    const handleCreate = async () => {
-      const allErrors = formList.map(validateForm);
-      const hasError = allErrors.some(err => Object.keys(err).length > 0);
-
-      setErrors(allErrors);
-      if (hasError) {
-        Swal.fire("Validation Error", "Please fill all required fields correctly.", "error");
-        return;
-      }
-
-      const payload = formList.map(form => {
-        const answers = form.options
-          .filter(opt => opt.label && opt.text)
-          .map(opt => ({
-            answerLetterNumber: opt.label,
-            answerText: opt.text,
-            isCorrect: opt.label === form.correctOption
-          }));
-
-        const questionObj = {
-          questionText: form.question,
-          difficulty: form.difficulty,
-          questionType: "multiple_choice",
-          dataType: "QuestionRequestMetadata",
-          answers: answers,
-          subject: form.subject,
-          gradeLevel: form.gradeLevel
-        };
-
-        if (form.description) questionObj.description = form.description;
-
-        return questionObj;
+      const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
       });
 
-      try {
-        setLoading(true);
-        const token = sessionStorage.getItem("accessToken");
-        const formData = new FormData();
-        const jsonBlob = new Blob([JSON.stringify(payload)], {
-          type: "application/json"
-        });
-        formData.append("metadata", jsonBlob);
+      if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
+      await response.json();
 
-        const response = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`
-          },
-          body: formData
-        });
+      setQuestions(prev => [...prev, ...formList]);
+      handleClose();
+      Swal.fire("Success", "Questions created successfully!", "success");
+    } catch (error) {
+      Swal.fire("Error", "Submission failed. Try again.", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
-        const result = await response.json();
-        setQuestions(prev => [...prev, ...formList]);
-        handleClose();
-        Swal.fire("Success", "Questions created successfully!", "success");
-      } catch (error) {
-        Swal.fire("Error", "Submission failed. Try again.", "error");
-      } finally {
-        setLoading(false);
-      }
-    };
+  return (
+    <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
+      <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+          <Typography variant="h5" fontWeight="bold">Questions</Typography>
+          <Button variant="contained" color="primary" onClick={handleOpen}>
+            Create Question
+          </Button>
+        </Box>
 
-    return (
-      <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
-        <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
-          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-            <Typography variant="h5" fontWeight="bold">Questions</Typography>
-            <Button variant="contained" color="primary" onClick={handleOpen}>
-              Create Question
-            </Button>
-          </Box>
-
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell><strong>Sno</strong></TableCell>
-                <TableCell><strong>Question</strong></TableCell>
-                <TableCell><strong>Subject</strong></TableCell>
-                <TableCell><strong>Difficulty</strong></TableCell>
-                <TableCell><strong>Options</strong></TableCell>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell><strong>Sno</strong></TableCell>
+              <TableCell><strong>Question</strong></TableCell>
+              <TableCell><strong>Subject</strong></TableCell>
+              <TableCell><strong>Difficulty</strong></TableCell>
+              <TableCell><strong>Options</strong></TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {questions.map((q, idx) => (
+              <TableRow key={idx} hover>
+                <TableCell>{idx + 1}</TableCell>
+                <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
+                <TableCell>{q.subject}</TableCell>
+                <TableCell>{q.difficulty}</TableCell>
+                <TableCell>
+                  <Tooltip title="Edit">
+                    <IconButton><EditIcon fontSize="small" /></IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete">
+                    <IconButton><DeleteIcon fontSize="small" /></IconButton>
+                  </Tooltip>
+                </TableCell>
               </TableRow>
-            </TableHead>
-            <TableBody>
-              {questions.map((q, idx) => (
-                <TableRow key={q.id || idx} hover>
-                  <TableCell>{idx + 1}</TableCell>
-                  <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
-                  <TableCell>{q.subject}</TableCell>
-                  <TableCell>{q.difficulty}</TableCell>
-                  <TableCell>
-                    <Tooltip title="Edit">
-                      <IconButton><EditIcon fontSize="small" /></IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <IconButton><DeleteIcon fontSize="small" /></IconButton>
-                    </Tooltip>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Paper>
+            ))}
+          </TableBody>
+        </Table>
+      </Paper>
 
-        <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-          <DialogTitle>Create Questions</DialogTitle>
-          <DialogContent dividers>
-            {formList.map((formData, index) => (
-              <Paper key={index} variant="outlined" sx={{ p: 2, mb: 3, position: 'relative' }}>
-                {formList.length > 1 && (
-                  <IconButton
-                    size="small"
-                    onClick={() => handleRemoveForm(index)}
-                    sx={{ position: 'absolute', top: 8, right: 8 }}
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                )}
-                <Typography variant="subtitle1" gutterBottom>Question {index + 1}</Typography>
-
-                <TextField
-                  fullWidth
-                  name="description"
-                  label="Description (Optional)"
-                  value={formData.description}
-                  onChange={(e) => handleChange(index, e)}
-                  margin="dense"
-                />
-
-                <TextField
-                  fullWidth
-                  name="question"
-                  label="Question"
-                  value={formData.question}
-                  onChange={(e) => handleChange(index, e)}
-                  margin="dense"
-                  error={!!errors[index]?.question}
-                  helperText={errors[index]?.question}
-                />
-
-                <Box mt={2}>
-                  <Typography>Options:</Typography>
-
-                  {/* First label dropdown */}
-                  <Box mt={1} mb={2}>
-                    <TextField
-                      select
-                      label="Start Label"
-                      value={formData.options[0]?.label || ''}
-                      onChange={(e) => handleFirstLabelSelect(e.target.value)}
-                      sx={{ width: 120 }}
-                    >
-                      {alphabet.map((char) => (
-                        <MenuItem key={char} value={char}>
-                          {char}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  </Box>
-
-                  {formData.options.map((option, optIdx) => (
-                    <Box key={optIdx} display="flex" alignItems="center" mt={1} gap={1}>
-                      <Radio
-                        checked={formData.correctOption === option.label}
-                        onChange={() => {
-                          const updatedForm = [...formList];
-                          updatedForm[index].correctOption = option.label;
-                          setFormList(updatedForm);
-                        }}
-                      />
-                      <TextField
-                        label="Label"
-                        value={option.label}
-                        onChange={(e) => handleLabelChange(optIdx, e.target.value)}
-                        sx={{ width: '60px' }}
-                        inputProps={{ maxLength: 1 }}
-                      />
-                      <TextField
-                        fullWidth
-                        label={`Option ${option.label}`}
-                        value={option.text}
-                        onChange={(e) => {
-                          const updatedForm = [...formList];
-                          updatedForm[index].options[optIdx].text = e.target.value;
-                          setFormList(updatedForm);
-                        }}
-                      />
-                      {formData.options.length > 4 && optIdx >= 4 && (
-                        <IconButton onClick={() => handleRemoveOption(optIdx)}>
-                          <DeleteIcon />
-                        </IconButton>
-                      )}
-                    </Box>
-                  ))}
-
-                  {/* Add extra option (5th only) */}
-                  {formData.options.length < 5 && (
-                    <Button
-                      size="small"
-                      sx={{ mt: 1 }}
-                      variant="outlined"
-                      onClick={() => {
-                        const updatedForm = [...formList];
-                        updatedForm[index].options.push({ label: '', text: '' });
-                        setFormList(updatedForm);
-                      }}
-                    >
-                      Add Option
-                    </Button>
-                  )}
-                </Box>
-                <TextField
-                  fullWidth
-                  select
-                  name="subject"
-                  label="Subject"
-                  value={formData.subject}
-                  onChange={(e) => handleChange(index, e)}
-                  margin="dense"
-                  error={!!errors[index]?.subject}
-                  helperText={errors[index]?.subject}
+      <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
+        <DialogTitle>Create Questions</DialogTitle>
+        <DialogContent dividers>
+          {formList.map((formData, index) => (
+            <Paper key={index} variant="outlined" sx={{ p: 2, mb: 3, position: 'relative' }}>
+              {formList.length > 1 && (
+                <IconButton
+                  size="small"
+                  onClick={() => handleRemoveForm(index)}
+                  sx={{ position: 'absolute', top: 8, right: 8 }}
                 >
-                  {subjects.map((subj) => (
-                    <MenuItem key={subj} value={subj}>{subj}</MenuItem>
-                  ))}
-                </TextField>
+                  <DeleteIcon />
+                </IconButton>
+              )}
+              <Typography variant="subtitle1" gutterBottom>Question {index + 1}</Typography>
 
-                <TextField
-                  fullWidth
-                  select
-                  name="difficulty"
-                  label="Difficulty"
-                  value={formData.difficulty}
-                  onChange={(e) => handleChange(index, e)}
-                  margin="dense"
-                  error={!!errors[index]?.difficulty}
-                  helperText={errors[index]?.difficulty}
-                >
-                  <MenuItem value="Easy">Easy</MenuItem>
-                  <MenuItem value="Medium">Medium</MenuItem>
-                  <MenuItem value="Hard">Hard</MenuItem>
-                </TextField>
+              <TextField
+                fullWidth
+                name="description"
+                label="Description (Optional)"
+                value={formData.description}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              />
 
-                <FormControl component="fieldset" margin="dense" fullWidth>
+              <TextField
+                fullWidth
+                name="question"
+                label="Question"
+                value={formData.question}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+                error={!!errors[index]?.question}
+                helperText={errors[index]?.question}
+              />
+
+              <Box mt={2}>
+                <Typography>Options:</Typography>
+                <Box mt={1} mb={2}>
                   <TextField
                     select
-                    label="Grade Level"
-                    name="gradeLevel"
-                    value={formData.gradeLevel}
-                    onChange={(e) => handleChange(index, e)}
-                    variant="outlined"
-                    size="small"
-                    error={!!errors[index]?.gradeLevel}
-                    helperText={errors[index]?.gradeLevel}
+                    label="Start Label"
+                    value={formData.options[0]?.label || ''}
+                    onChange={(e) => handleFirstLabelSelect(index, e.target.value)}
+                    sx={{ width: 120 }}
                   >
-                    {[...Array(11)].map((_, i) => {
-                      const grade = (i + 2).toString();
-                      return (
-                        <MenuItem key={grade} value={grade}>
-                          {grade}
-                        </MenuItem>
-                      );
-                    })}
+                    {alphabet.map((char) => (
+                      <MenuItem key={char} value={char}>
+                        {char}
+                      </MenuItem>
+                    ))}
                   </TextField>
-                </FormControl>
-
-                <Box mt={2}>
-                  <Typography>Upload Image:</Typography>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleImageChange(index, e.target.files[0])}
-                  />
                 </Box>
+
+                {formData.options.map((option, optIdx) => (
+                  <Box key={optIdx} display="flex" alignItems="center" mt={1} gap={1}>
+                    <Radio
+                      checked={formData.correctOption === option.label}
+                      onChange={() => {
+                        const updated = [...formList];
+                        updated[index].correctOption = option.label;
+                        setFormList(updated);
+                      }}
+                    />
+                    <TextField
+                      label="Label"
+                      value={option.label}
+                      onChange={(e) => handleLabelChange(index, optIdx, e.target.value)}
+                      sx={{ width: '60px' }}
+                      inputProps={{ maxLength: 1 }}
+                    />
+                    <TextField
+                      fullWidth
+                      label={`Option ${option.label}`}
+                      value={option.text}
+                      onChange={(e) => {
+                        const updated = [...formList];
+                        updated[index].options[optIdx].text = e.target.value;
+                        setFormList(updated);
+                      }}
+                    />
+                    {formData.options.length > 4 && optIdx >= 4 && (
+                      <IconButton onClick={() => handleRemoveOption(index, optIdx)}>
+                        <DeleteIcon />
+                      </IconButton>
+                    )}
+                  </Box>
+                ))}
+
+                {formData.options.length < 5 && (
+                  <Button
+                    size="small"
+                    sx={{ mt: 1 }}
+                    variant="outlined"
+                    onClick={() => {
+                      const updated = [...formList];
+                      updated[index].options.push({ label: '', text: '' });
+                      setFormList(updated);
+                    }}
+                  >
+                    Add Option
+                  </Button>
+                )}
 
                 <TextField
                   fullWidth
@@ -461,36 +367,39 @@ const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
                       </MenuItem>
                     ))}
                 </TextField>
-              </Paper>
-            ))}
-            {formList.length < 5 && (
-              <Button
-                variant="outlined"
-                startIcon={<AddIcon />}
-                onClick={handleAddForm}
-                fullWidth
-                sx={{ mt: 2 }}
-              >
-                Add More Question
-              </Button>
-            )}
-            {formList.length >= 5 && (
-              <Typography color="error" align="center" mt={2}>
-                Maximum 5 questions allowed.
-              </Typography>
-            )}
-          </DialogContent>
+              </Box>
+            </Paper>
+          ))}
 
-          <DialogActions>
-            <Button onClick={handleClose} color="inherit">Cancel</Button>
-            {loading && <CircularProgress size={24} sx={{ mr: 2 }} />}
-            <Button onClick={handleCreate} variant="contained" disabled={loading}>
-              Save All
+          {formList.length < 5 && (
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={handleAddForm}
+              fullWidth
+              sx={{ mt: 2 }}
+            >
+              Add More Question
             </Button>
-          </DialogActions>
-        </Dialog>
-      </Box>
-    );
-  };
+          )}
 
-  export default Questions;
+          {formList.length >= 5 && (
+            <Typography color="error" align="center" mt={2}>
+              Maximum 5 questions allowed.
+            </Typography>
+          )}
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleClose} color="inherit">Cancel</Button>
+          {loading && <CircularProgress size={24} sx={{ mr: 2 }} />}
+          <Button onClick={handleCreate} variant="contained" disabled={loading}>
+            Save All
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+};
+
+export default Questions;
