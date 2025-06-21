@@ -370,7 +370,7 @@ const Questions = () => {
                     Add Option
                   </Button>
                 )}
-
+{/* 
                 <TextField
                   fullWidth
                   select
@@ -392,7 +392,7 @@ const Questions = () => {
                         {opt.label} - {opt.text}
                       </MenuItem>
                     ))}
-                </TextField>
+                </TextField> */}
               </Box>
 
               <TextField
