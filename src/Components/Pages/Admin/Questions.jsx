@@ -226,6 +226,48 @@ const Questions = () => {
     }
   };
 
+
+    const fetchQuestions = async () => {
+    setLoading(true);
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const query = new URLSearchParams({
+        gradeLevel: filters.gradeLevel,
+        subject: filters.subject,
+        pageNumber: 1,
+        pageSize: 100
+      }).toString();
+
+      const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) throw new Error("Failed to fetch questions");
+      const data = await response.json();
+      setQuestions(data);
+    } catch (error) {
+      Swal.fire("Error", "Could not fetch questions", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSearch = () => {
+    fetchQuestions();
+  };
+
+  useEffect(() => {
+    fetchQuestions(); // Initial load
+  }, []);
+
+
   return (
     <Box sx={{ p: 4, backgroundColor: '#f5f6fa', minHeight: '100vh' }}>
       <Paper elevation={3} sx={{ p: 3, borderRadius: 3 }}>
@@ -235,8 +277,42 @@ const Questions = () => {
             Create Question
           </Button>
         </Box>
+        <Box display="flex" gap={2} mb={3}>
+          <TextField
+            select
+            label="Grade Level"
+            name="gradeLevel"
+            value={filters.gradeLevel}
+            onChange={handleFilterChange}
+            fullWidth
+            size="small"
+          >
+            <MenuItem value="">All Grades</MenuItem>
+            {gradeLevels.map((grade) => (
+              <MenuItem key={grade} value={grade}>{grade}</MenuItem>
+            ))}
+          </TextField>
 
-        <Table>
+          <TextField
+            select
+            label="Subject"
+            name="subject"
+            value={filters.subject}
+            onChange={handleFilterChange}
+            fullWidth
+            size="small"
+          >
+            <MenuItem value="">All Subjects</MenuItem>
+            {subjects.map((subj) => (
+              <MenuItem key={subj} value={subj}>{subj}</MenuItem>
+            ))}
+          </TextField>
+
+          <Button variant="contained" onClick={handleSearch}>
+            Search
+          </Button>
+        </Box>
+          <Table>
           <TableHead>
             <TableRow>
               <TableCell><strong>Sno</strong></TableCell>
@@ -247,10 +323,15 @@ const Questions = () => {
             </TableRow>
           </TableHead>
           <TableBody>
+            {questions.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} align="center">No questions found</TableCell>
+              </TableRow>
+            )}
             {questions.map((q, idx) => (
               <TableRow key={q.id || idx} hover>
                 <TableCell>{idx + 1}</TableCell>
-                <TableCell>{q.question.length > 40 ? q.question.slice(0, 40) + '...' : q.question}</TableCell>
+                <TableCell>{q.questionText?.length > 40 ? q.questionText.slice(0, 40) + '...' : q.questionText}</TableCell>
                 <TableCell>{q.subject}</TableCell>
                 <TableCell>{q.difficulty}</TableCell>
                 <TableCell>
@@ -370,29 +451,6 @@ const Questions = () => {
                     Add Option
                   </Button>
                 )}
-{/* 
-                <TextField
-                  fullWidth
-                  select
-                  label="Correct Answer"
-                  value={formData.correctOption}
-                  onChange={(e) => {
-                    const updated = [...formList];
-                    updated[index].correctOption = e.target.value;
-                    setFormList(updated);
-                  }}
-                  margin="dense"
-                  error={!!errors[index]?.correctOption}
-                  helperText={errors[index]?.correctOption}
-                >
-                  {formData.options
-                    .filter(opt => opt.label && opt.text)
-                    .map((opt, i) => (
-                      <MenuItem key={i} value={opt.label}>
-                        {opt.label} - {opt.text}
-                      </MenuItem>
-                    ))}
-                </TextField> */}
               </Box>
 
               <TextField
