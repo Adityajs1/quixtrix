@@ -249,13 +249,16 @@ const Questions = () => {
 
       if (!response.ok) throw new Error("Failed to fetch questions");
       const data = await response.json();
-      setQuestions(data);
+
+      // 👇 Fix applied here
+      setQuestions(data.questions || []);
     } catch (error) {
       Swal.fire("Error", "Could not fetch questions", "error");
     } finally {
       setLoading(false);
     }
   };
+
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
