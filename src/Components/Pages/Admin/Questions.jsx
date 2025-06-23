@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect }  from 'react';
 import {
   Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
   Paper, Tooltip, Radio, Table, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
@@ -13,7 +13,10 @@ import {
 
 import Swal from 'sweetalert2';
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-
+const [filters, setFilters] = useState({ gradeLevel: '', subject: '' });
+const [gradeLevels, setGradeLevels] = useState([
+  "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"
+]);
 const dummyQuestions = [
   {
     id: 1,
