@@ -263,7 +263,12 @@ const Questions = () => {
   };
 
   const handleSearch = () => {
-    fetchQuestions();
+    if (!filters.gradeLevel || !filters.subject) {
+      alert("Please select both Grade Level and Subject.");
+      return;
+    }
+
+    fetchQuestions(); // only run if both filters are selected
   };
 
   useEffect(() => {
