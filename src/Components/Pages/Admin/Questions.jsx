@@ -241,7 +241,7 @@ const handleFilterChange = (e) => {
           {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
         </TextField>
 
-        <Button variant="contained" onClick={handleSearch}>APPLY</Button>
+        {/* <Button variant="contained" onClick={handleSearch}>APPLY</Button> */}
       </Box>
 
       <Paper elevation={3}>
