@@ -180,7 +180,7 @@ const Questions = () => {
 
       const data = await response.json();
       console.log("API Response:", data); // 👈 Log the response for debugging
-      setQuestions(data.questions || []);
+       setQuestions(data.questionResponse || []);
     } catch (error) {
       console.error("Fetch Error:", error); // 👈 Log error
       Swal.fire("Error", "Could not fetch questions", "error");
@@ -261,20 +261,20 @@ const Questions = () => {
               </TableRow>
             ) : (
               questions.map((q, idx) => (
-                <TableRow key={q.id || idx} hover>
-                  <TableCell>{idx + 1}</TableCell>
-                  <TableCell>{q.questionText}</TableCell>
-                  <TableCell>{q.subject}</TableCell>
-                  <TableCell>{q.difficulty}</TableCell>
-                  <TableCell>
-                    <Tooltip title="Edit">
-                      <IconButton><EditIcon fontSize="small" /></IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <IconButton><DeleteIcon fontSize="small" /></IconButton>
-                    </Tooltip>
-                  </TableCell>
-                </TableRow>
+                <TableRow key={q.questionId || idx} hover>
+            <TableCell>{idx + 1}</TableCell>
+            <TableCell>{q.questionText}</TableCell>
+            <TableCell>{q.subject}</TableCell>
+            <TableCell>{q.difficulty}</TableCell>
+            <TableCell>
+              <Tooltip title="Edit">
+                <IconButton><EditIcon fontSize="small" /></IconButton>
+              </Tooltip>
+              <Tooltip title="Delete">
+                <IconButton><DeleteIcon fontSize="small" /></IconButton>
+              </Tooltip>
+            </TableCell>
+          </TableRow>
               ))
             )}
           </TableBody>
