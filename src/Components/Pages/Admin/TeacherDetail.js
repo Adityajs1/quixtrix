@@ -420,8 +420,8 @@ function TeacherDetails() {
    <Paper elevation={3} sx={{ p: 4 }}>
   <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
     <Typography variant="h5" gutterBottom>
-      Student List
-    </Typography>
+      Student
+        </Typography>
   </Box>
 
   <Box display="flex" justifyContent="flex-start" mb={2}>

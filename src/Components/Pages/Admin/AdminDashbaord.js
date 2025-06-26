@@ -418,7 +418,7 @@ navigate(`/dashboard/teacher-details/${teacher.accountId}`);
         <Paper elevation={3} sx={{ p: 4 }}>
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
             <Typography variant="h5" gutterBottom>
-              Teachers List
+              Teachers
             </Typography>
           </Box>
 

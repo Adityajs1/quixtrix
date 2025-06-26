@@ -43,7 +43,7 @@ function AdminStudentTable() {
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       <Typography variant="h5" gutterBottom>
-        Students List (Admin)
+        Students
       </Typography>
 
       <TextField

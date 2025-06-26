@@ -262,7 +262,7 @@ function TeacherStudentTable() {
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       <Typography variant="h5" gutterBottom>
-        Students List
+        Students
       </Typography>
 
       <TextField

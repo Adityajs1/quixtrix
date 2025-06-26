@@ -287,7 +287,7 @@ const ExamDashboard = () => {
         mb={4}
       >
         <Typography variant="h4" fontWeight="bold">
-          Exam List
+          Exam
         </Typography>
         <Button
           variant="contained"
