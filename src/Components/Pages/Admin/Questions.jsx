@@ -28,6 +28,7 @@ const Questions = () => {
     gradeLevel: "3",
     subject: "Mathematics"
   });
+  const [firstLoad, setFirstLoad] = useState(true);
   const [gradeLevels, setGradeLevels] = useState(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
   const handleOpen = () => setOpen(true);
   const handleClose = () => {
@@ -159,40 +160,44 @@ const Questions = () => {
       setLoading(false);
     }
   };
-  const fetchQuestions = async () => {
-    setLoading(true);
-    try {
-      const token = sessionStorage.getItem("accessToken");
-      const query = new URLSearchParams({
-        gradeLevel: filters.gradeLevel,
-        subject: filters.subject,
-        pageNumber: 1,
-        pageSize: 100
-      }).toString();
+const fetchQuestions = async (gradeLevel, subject) => {
+  setLoading(true);
+  const token = sessionStorage.getItem("accessToken");
 
-      const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+  if (!token) {
+    Swal.fire("Unauthorized", "Please login to continue", "error");
+    setLoading(false);
+    return;
+  }
 
-      if (!response.ok) throw new Error("Failed to fetch questions");
+  try {
+    const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?gradeLevel=${gradeLevel}&subject=${subject}&pageNumber=1&pageSize=100`;
 
-      const data = await response.json();
-      console.log("API Response:", data); // 👈 Log the response for debugging
-       setQuestions(data.questionResponse || []);
-    } catch (error) {
-      console.error("Fetch Error:", error); // 👈 Log error
-      Swal.fire("Error", "Could not fetch questions", "error");
-    } finally {
-      setLoading(false);
-    }
-  };
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters((prev) => ({ ...prev, [name]: value }));
-  };
+    if (!res.ok) throw new Error("Failed to fetch questions");
+
+    const data = await res.json();
+    setQuestions(data.questionResponse || []);
+  } catch (err) {
+    console.error("Fetch Error:", err);
+    Swal.fire("Error", "Failed to load questions", "error");
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleFilterChange = (e) => {
+  const { name, value } = e.target;
+  setFilters((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
+};
   const handleSearch = () => {
     if (!filters.gradeLevel || !filters.subject) {
       alert("Please select both Grade Level and Subject.");
