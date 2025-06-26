@@ -268,7 +268,7 @@ const handleFilterChange = (e) => {
                 <TableRow key={q.questionId || idx} hover>
             <TableCell>{idx + 1}</TableCell>
             <TableCell>{q.questionText}</TableCell>
-            <TableCell>{q.gradeLevel}</TableCell>
+            <TableCell>{q.gradeLevelId}</TableCell>
             <TableCell>{q.subject}</TableCell>
             <TableCell>{q.difficulty}</TableCell>
             <TableCell>
