@@ -181,7 +181,7 @@ const Questions = () => {
 
       const data = await response.json();
       console.log("API Response:", data); // 👈 Log the response for debugging
-       setQuestions(data.questionResponse || []);
+      setQuestions(data.questionResponse || []);
     } catch (error) {
       console.error("Fetch Error:", error); // 👈 Log error
       Swal.fire("Error", "Could not fetch questions", "error");
@@ -189,13 +189,13 @@ const Questions = () => {
       setLoading(false);
     }
   };
-const handleFilterChange = (e) => {
-  const { name, value } = e.target;
-  setFilters((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
-};
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
   const handleSearch = () => {
     if (!filters.gradeLevel || !filters.subject) {
       alert("Please select both Grade Level and Subject.");
@@ -209,6 +209,43 @@ const handleFilterChange = (e) => {
     }
   }, [filters.gradeLevel, filters.subject]);
 
+
+
+
+
+  const handleDelete = async (questionId) => {
+    const confirm = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'Do you really want to delete this question?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!',
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    const token = sessionStorage.getItem("accessToken");
+    if (!token) {
+      Swal.fire("Unauthorized", "Please login to continue", "error");
+      return;
+    }
+    try {
+      const res = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?ids=${questionId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!res.ok) throw new Error("Failed to delete");
+      Swal.fire("Deleted!", "The question has been deleted.", "success");
+      setQuestions((prev) => prev.filter((q) => q.questionId !== questionId));
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", "Failed to delete the question.", "error");
+    }
+  };
   return (
     <Box sx={{ p: 3 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
@@ -266,20 +303,23 @@ const handleFilterChange = (e) => {
             ) : (
               questions.map((q, idx) => (
                 <TableRow key={q.questionId || idx} hover>
-            <TableCell>{idx + 1}</TableCell>
-            <TableCell>{q.questionText}</TableCell>
-            <TableCell>{q.gradeLevelId}</TableCell>
-            <TableCell>{q.subject}</TableCell>
-            <TableCell>{q.difficulty}</TableCell>
-            <TableCell>
-              <Tooltip title="Edit">
-                <IconButton><EditIcon fontSize="small" /></IconButton>
-              </Tooltip>
-              <Tooltip title="Delete">
-                <IconButton><DeleteIcon fontSize="small" /></IconButton>
-              </Tooltip>
-            </TableCell>
-          </TableRow>
+                  <TableCell>{idx + 1}</TableCell>
+                  <TableCell>{q.questionText}</TableCell>
+                  <TableCell>{q.gradeLevelId}</TableCell>
+                  <TableCell>{q.subject}</TableCell>
+                  <TableCell>{q.difficulty}</TableCell>
+                  <TableCell>
+                    <Tooltip title="Edit">
+                      <IconButton><EditIcon fontSize="small" /></IconButton>
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <IconButton onClick={() => handleDelete(q.questionId)}>
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+
+                  </TableCell>
+                </TableRow>
               ))
             )}
           </TableBody>
