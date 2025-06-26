@@ -169,20 +169,26 @@ const Questions = () => {
         pageNumber: 1,
         pageSize: 100
       }).toString();
+
       const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
+
       if (!response.ok) throw new Error("Failed to fetch questions");
+
       const data = await response.json();
+      console.log("API Response:", data); // 👈 Log the response for debugging
       setQuestions(data.questions || []);
     } catch (error) {
+      console.error("Fetch Error:", error); // 👈 Log error
       Swal.fire("Error", "Could not fetch questions", "error");
     } finally {
       setLoading(false);
     }
   };
+
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
