@@ -352,6 +352,17 @@ const Questions = () => {
                 margin="dense"
               />
 
+
+              <TextField
+                fullWidth
+                name="tag"
+                label="Tag (Optional)"
+                value={formData.tag}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+              />
+
+
               <TextField
                 fullWidth
                 name="question"
