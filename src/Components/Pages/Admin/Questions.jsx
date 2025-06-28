@@ -114,26 +114,33 @@ const Questions = () => {
       Swal.fire("Validation Error", "Please fill all required fields correctly.", "error");
       return;
     }
-    const payload = formList.map(form => {
+    const payload = formList.map((form, idx) => {
       const answers = form.options
         .filter(opt => opt.label && opt.text)
-        .map(opt => ({
+        .map((opt, i) => ({
+          questionId: 0,
+          answerId: 0,
           answerLetterNumber: opt.label,
           answerText: opt.text,
-          isCorrect: opt.label === form.correctOption
+          imageGuid: "", // If not uploading image per option
+          isCorrect: opt.label === form.correctOption,
+          description: "" // Optional or from form if available
         }));
-      const questionObj = {
+
+      return {
+        questionId: 0,
+        gradeLevelId: parseInt(form.gradeLevel),
+        subject: form.subject,
         questionText: form.question,
         difficulty: form.difficulty,
+        description: form.description || "",
         questionType: "multiple_choice",
-        dataType: "QuestionRequestMetadata",
-        answers: answers,
-        subject: form.subject,
-        gradeLevel: form.gradeLevel
+        imageGuid: form.imageGuid || "", // assign uploaded image guid here
+        tag: form.tag || "",
+        answers: answers
       };
-      if (form.description) questionObj.description = form.description;
-      return questionObj;
     });
+
     try {
       setLoading(true);
       const token = sessionStorage.getItem("accessToken");
