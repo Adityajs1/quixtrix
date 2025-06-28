@@ -125,7 +125,6 @@ const Questions = () => {
       const questionObj = {
         questionText: form.question,
         difficulty: form.difficulty,
-        tag: form.tag,
         questionType: "multiple_choice",
         dataType: "QuestionRequestMetadata",
         answers: answers,
