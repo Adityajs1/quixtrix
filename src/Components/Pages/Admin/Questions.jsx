@@ -100,7 +100,7 @@ const Questions = () => {
     if (!form.question.trim()) newErrors.question = "Question is required";
     if (!form.subject) newErrors.subject = "Subject is required";
     if (!form.difficulty) newErrors.difficulty = "Difficulty is required";
-    if (!form.gradeLevel) newErrors.gradeLevel = "Grade level is required";
+    if (!form.gradeLevelId) newErrors.gradeLevel = "Grade level is required";
     if (!form.correctOption) newErrors.correctOption = "Correct answer is required";
     const validOptions = form.options.filter(opt => opt.label && opt.text);
     if (validOptions.length < 2) newErrors.options = "At least two options are required";
@@ -129,9 +129,10 @@ const Questions = () => {
         dataType: "QuestionRequestMetadata",
         answers: answers,
         subject: form.subject,
-        gradeLevel: form.gradeLevel
+        gradeLevelId: form.gradeLevelId
       };
       if (form.description) questionObj.description = form.description;
+      if (form.tag) questionObj.tag = form.tag;
       return questionObj;
     });
     try {
@@ -480,13 +481,13 @@ const Questions = () => {
                 <TextField
                   select
                   label="Grade Level"
-                  name="gradeLevel"
-                  value={formData.gradeLevel}
+                  name="gradeLevelId"
+                  value={formData.gradeLevelId}
                   onChange={(e) => handleChange(index, e)}
                   variant="outlined"
                   size="small"
-                  error={!!errors[index]?.gradeLevel}
-                  helperText={errors[index]?.gradeLevel}
+                  error={!!errors[index]?.gradeLevelId}
+                  helperText={errors[index]?.gradeLevelId}
                 >
                   {[...Array(11)].map((_, i) => {
                     const grade = (i + 2).toString();
