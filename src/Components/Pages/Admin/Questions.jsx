@@ -24,6 +24,9 @@ const Questions = () => {
   const [formList, setFormList] = useState([getFreshForm()]);
   const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [currentEditQuestion, setCurrentEditQuestion] = useState(null);
+  const [editForm, setEditForm] = useState(getFreshForm());
   const [filters, setFilters] = useState({
     gradeLevel: "3",
     subject: "Mathematics"
@@ -100,12 +103,117 @@ const Questions = () => {
     if (!form.question.trim()) newErrors.question = "Question is required";
     if (!form.subject) newErrors.subject = "Subject is required";
     if (!form.difficulty) newErrors.difficulty = "Difficulty is required";
-    if (!form.gradeLevelId) newErrors.gradeLevel = "Grade level is required";
+    if (!form.gradeLevelId) newErrors.gradeLevelId = "Grade level is required";
     if (!form.correctOption) newErrors.correctOption = "Correct answer is required";
     const validOptions = form.options.filter(opt => opt.label && opt.text);
     if (validOptions.length < 2) newErrors.options = "At least two options are required";
     return newErrors;
   };
+  const fetchQuestionById = async (id) => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${id}/answers`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) throw new Error("Failed to fetch question details");
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error("Fetch Question Error:", error);
+      Swal.fire("Error", "Could not load question details for editing", "error");
+      return null;
+    }
+  };
+
+  const handleEditClick = async (question) => {
+    const fullQuestion = await fetchQuestionById(question.questionId);
+    if (!fullQuestion || !fullQuestion.answers) return;
+
+    const mappedOptions = fullQuestion.answers.map((ans) => ({
+      label: ans.answerLetterNumber,
+      text: ans.answerText,
+    }));
+    const correct = fullQuestion.answers.find(a => a.isCorrect);
+
+    setEditForm({
+      question: fullQuestion.questionText,
+      subject: fullQuestion.subject,
+      difficulty: fullQuestion.difficulty,
+      gradeLevelId: fullQuestion.gradeLevelId,
+      options: mappedOptions,
+      correctOption: correct?.answerLetterNumber || '',
+      description: fullQuestion.description || '',
+      tag: fullQuestion.tag || '',
+      image: null,
+    });
+
+    setCurrentEditQuestion(fullQuestion);
+    setEditOpen(true);
+  };
+
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditForm(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleEditOptionChange = (index, value) => {
+    const updated = [...editForm.options];
+    updated[index].text = value;
+    setEditForm(prev => ({ ...prev, options: updated }));
+  };
+
+  const handleEditImageChange = (file) => {
+    setEditForm(prev => ({ ...prev, image: file }));
+  };
+
+  const handleEditSave = async () => {
+    const token = sessionStorage.getItem("accessToken");
+    const answers = editForm.options.map(opt => ({
+      answerLetterNumber: opt.label,
+      answerText: opt.text,
+      isCorrect: opt.label === editForm.correctOption,
+    }));
+
+    const payload = {
+      questionId: currentEditQuestion.questionId,
+      questionText: editForm.question,
+      difficulty: editForm.difficulty,
+      questionType: "multiple_choice",
+      dataType: "QuestionRequestMetadata",
+      answers,
+      subject: editForm.subject,
+      gradeLevelId: editForm.gradeLevelId,
+      description: editForm.description,
+      tag: editForm.tag,
+    };
+
+    const formData = new FormData();
+    formData.append("metadata", new Blob([JSON.stringify(payload)], { type: "application/json" }));
+    if (editForm.image) formData.append("image", editForm.image);
+
+    try {
+      const res = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error("Update failed");
+
+      Swal.fire("Updated!", "Question updated successfully", "success");
+      setEditOpen(false);
+      fetchQuestions(); // Refresh list
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", "Failed to update question", "error");
+    }
+  };
+
   const handleCreate = async () => {
     const allErrors = formList.map(validateForm);
     const hasError = allErrors.some(err => Object.keys(err).length > 0);
@@ -181,10 +289,10 @@ const Questions = () => {
       if (!response.ok) throw new Error("Failed to fetch questions");
 
       const data = await response.json();
-      console.log("API Response:", data); // 👈 Log the response for debugging
+      console.log("API Response:", data); 
       setQuestions(data.questionResponse || []);
     } catch (error) {
-      console.error("Fetch Error:", error); // 👈 Log error
+      console.error("Fetch Error:", error); 
       Swal.fire("Error", "Could not fetch questions", "error");
     } finally {
       setLoading(false);
@@ -311,7 +419,7 @@ const Questions = () => {
                   <TableCell>{q.difficulty}</TableCell>
                   <TableCell>
                     <Tooltip title="Edit">
-                      <IconButton><EditIcon fontSize="small" /></IconButton>
+                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" /></IconButton>
                     </Tooltip>
                     <Tooltip title="Delete">
                       <IconButton onClick={() => handleDelete(q.questionId)}>
@@ -559,6 +667,48 @@ const Questions = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle>Edit Question</DialogTitle>
+        <DialogContent dividers>
+          <TextField fullWidth name="question" label="Question" value={editForm.question} onChange={handleEditChange} margin="dense" />
+
+          <Box mt={2}>
+            <Typography>Options:</Typography>
+            {editForm.options.map((option, idx) => (
+              <Box key={idx} display="flex" gap={1} mt={1}>
+                <Radio checked={editForm.correctOption === option.label} onChange={() => setEditForm(prev => ({ ...prev, correctOption: option.label }))} />
+                <Typography>{option.label}</Typography>
+                <TextField fullWidth label={`Option ${option.label}`} value={option.text} onChange={(e) => handleEditOptionChange(idx, e.target.value)} />
+              </Box>
+            ))}
+          </Box>
+
+          <TextField fullWidth select name="subject" label="Subject" value={editForm.subject} onChange={handleEditChange} margin="dense">
+            {subjects.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+          </TextField>
+
+          <TextField fullWidth select name="difficulty" label="Difficulty" value={editForm.difficulty} onChange={handleEditChange} margin="dense">
+            <MenuItem value="Easy">Easy</MenuItem>
+            <MenuItem value="Medium">Medium</MenuItem>
+            <MenuItem value="Hard">Hard</MenuItem>
+          </TextField>
+
+          <TextField fullWidth select name="gradeLevelId" label="Grade Level" value={editForm.gradeLevelId} onChange={handleEditChange} margin="dense">
+            {gradeLevels.map(g => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+          </TextField>
+
+          <Box mt={2}>
+            <Typography>Upload New Image (optional):</Typography>
+            <input type="file" accept="image/*" onChange={(e) => handleEditImageChange(e.target.files[0])} />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setEditOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handleEditSave}>Save Changes</Button>
+        </DialogActions>
+      </Dialog>
+
     </Box>
   );
 };
