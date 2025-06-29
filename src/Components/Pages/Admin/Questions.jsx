@@ -173,46 +173,65 @@ const Questions = () => {
 
   const handleEditSave = async () => {
     const token = sessionStorage.getItem("accessToken");
-    const answers = editForm.options.map(opt => ({
-      answerLetterNumber: opt.label,
-      answerText: opt.text,
-      isCorrect: opt.label === editForm.correctOption,
-    }));
+    if (!token || !currentEditQuestion) return;
 
-    const payload = {
-      questionId: currentEditQuestion.questionId,
+    const answers = editForm.options
+      .filter(opt => opt.label && opt.text)
+      .map((opt) => ({
+        answerLetterNumber: opt.label,
+        answerText: opt.text,
+        imageGuid: null,
+        isCorrect: opt.label === editForm.correctOption,
+        description: ""
+      }));
+
+    const metadata = {
       questionText: editForm.question,
       difficulty: editForm.difficulty,
       questionType: "multiple_choice",
       dataType: "QuestionRequestMetadata",
-      answers,
+      questionAnswer: answers,
       subject: editForm.subject,
-      gradeLevelId: editForm.gradeLevelId,
-      description: editForm.description,
-      tag: editForm.tag,
+      gradeLevelId: parseInt(editForm.gradeLevelId),
+      fileName: "",
+      fileType: "",
+      description: editForm.description || "",
+      tag: editForm.tag || "",
     };
 
     const formData = new FormData();
-    formData.append("metadata", new Blob([JSON.stringify(payload)], { type: "application/json" }));
-    if (editForm.image) formData.append("image", editForm.image);
+    formData.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+    if (editForm.image) {
+      formData.append("image", editForm.image);
+    }
 
     try {
-      const res = await fetch("https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions", {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
+      const res = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${currentEditQuestion.questionId}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        }
+      );
 
-      if (!res.ok) throw new Error("Update failed");
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Update failed: ${errText}`);
+      }
 
-      Swal.fire("Updated!", "Question updated successfully", "success");
+      Swal.fire("Success", "Question updated!", "success");
       setEditOpen(false);
-      fetchQuestions(); // Refresh list
+      fetchQuestions();
     } catch (err) {
-      console.error(err);
-      Swal.fire("Error", "Failed to update question", "error");
+      console.error("Update Error:", err);
+      Swal.fire("Error", "Update failed", "error");
     }
   };
+
+
 
   const handleCreate = async () => {
     const allErrors = formList.map(validateForm);
@@ -394,12 +413,12 @@ const Questions = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell><strong>S.No</strong></TableCell>
-              <TableCell><strong>Question</strong></TableCell>
-              <TableCell><strong>Grade Level</strong></TableCell>
-              <TableCell><strong>Subject</strong></TableCell>
-              <TableCell><strong>Difficulty</strong></TableCell>
-              <TableCell><strong>Options</strong></TableCell>
+              <TableCell align="center"><strong>S.No</strong></TableCell>
+              <TableCell align="center"><strong>Question</strong></TableCell>
+              <TableCell align="center"><strong>Grade Level</strong></TableCell>
+              <TableCell align="center"><strong>Subject</strong></TableCell>
+              <TableCell align="center"><strong>Difficulty</strong></TableCell>
+              <TableCell align="center"><strong>Options</strong></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -412,12 +431,12 @@ const Questions = () => {
             ) : (
               questions.map((q, idx) => (
                 <TableRow key={q.questionId || idx} hover>
-                  <TableCell>{idx + 1}</TableCell>
-                  <TableCell>{q.questionText}</TableCell>
-                  <TableCell>{q.gradeLevelId}</TableCell>
-                  <TableCell>{q.subject}</TableCell>
-                  <TableCell>{q.difficulty}</TableCell>
-                  <TableCell>
+                  <TableCell align="center">{idx + 1}</TableCell>
+                  <TableCell align="center">{q.questionText}</TableCell>
+                  <TableCell align="center">{q.gradeLevelId}</TableCell>
+                  <TableCell align="center">{q.subject}</TableCell>
+                  <TableCell align="center">{q.difficulty}</TableCell>
+                  <TableCell align="center">
                     <Tooltip title="Edit">
                       <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" /></IconButton>
                     </Tooltip>
