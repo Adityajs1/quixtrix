@@ -110,6 +110,7 @@ const Questions = () => {
     return newErrors;
   };
   const fetchQuestionById = async (id) => {
+    
     try {
       const token = sessionStorage.getItem("accessToken");
       const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${id}/answers`, {
@@ -121,15 +122,18 @@ const Questions = () => {
       if (!response.ok) throw new Error("Failed to fetch question details");
 
       const data = await response.json();
+      
       return data;
     } catch (error) {
       console.error("Fetch Question Error:", error);
+      
       Swal.fire("Error", "Could not load question details for editing", "error");
       return null;
     }
   };
 
   const handleEditClick = async (question) => {
+    setLoading(true);
     const fullQuestion = await fetchQuestionById(question.questionId);
     if (!fullQuestion || !fullQuestion.answers) return;
 
@@ -150,7 +154,7 @@ const Questions = () => {
       tag: fullQuestion.tag || '',
       image: null,
     });
-
+    setLoading(false);
     setCurrentEditQuestion(fullQuestion);
     setEditOpen(true);
   };
@@ -279,7 +283,7 @@ const Questions = () => {
       });
       if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
       const result = await response.json();
-      setQuestions(prev => [...prev, ...formList]);
+      //setQuestions(prev => [...prev, ...formList]);
       handleClose();
       Swal.fire("Success", "Questions created successfully!", "success");
     } catch (error) {
@@ -432,7 +436,7 @@ const Questions = () => {
               questions.map((q, idx) => (
                 <TableRow key={q.questionId || idx} hover>
                   <TableCell align="center">{idx + 1}</TableCell>
-                  <TableCell align="center">{q.questionText}</TableCell>
+                  <TableCell>{q.questionText}</TableCell>
                   <TableCell align="center">{q.gradeLevelId}</TableCell>
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
@@ -690,7 +694,33 @@ const Questions = () => {
       <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>Edit Question</DialogTitle>
         <DialogContent dividers>
-          <TextField fullWidth name="question" label="Question" value={editForm.question} onChange={handleEditChange} margin="dense" />
+          {/* <TextField fullWidth name="question" label="Question" value={editForm.question} onChange={handleEditChange} margin="dense" /> */}
+          <TextField
+            fullWidth
+            name="question"
+            label="Question"
+            value={editForm.question}
+            onChange={handleEditChange}
+            margin="dense"
+          />
+
+          <TextField
+            fullWidth
+            name="description"
+            label="Description (Optional)"
+            value={editForm.description}
+            onChange={handleEditChange}
+            margin="dense"
+          />
+
+          <TextField
+            fullWidth
+            name="tag"
+            label="Tag (Optional)"
+            value={editForm.tag}
+            onChange={handleEditChange}
+            margin="dense"
+          />
 
           <Box mt={2}>
             <Typography>Options:</Typography>
@@ -715,6 +745,23 @@ const Questions = () => {
 
           <TextField fullWidth select name="gradeLevelId" label="Grade Level" value={editForm.gradeLevelId} onChange={handleEditChange} margin="dense">
             {gradeLevels.map(g => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+          </TextField>
+          <TextField
+            fullWidth
+            select
+            label="Correct Answer"
+            name="correctOption"
+            value={editForm.correctOption}
+            onChange={handleEditChange}
+            margin="dense"
+          >
+            {editForm.options
+              .filter(opt => opt.label && opt.text)
+              .map((opt, i) => (
+                <MenuItem key={i} value={opt.label}>
+                  {opt.label} - {opt.text}
+                </MenuItem>
+              ))}
           </TextField>
 
           <Box mt={2}>
