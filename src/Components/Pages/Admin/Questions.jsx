@@ -177,7 +177,7 @@ const Questions = () => {
 const handleEditSave = async () => {
   const questionId = currentEditQuestion.questionId;
   const answers = currentEditQuestion.answers;
-  const token = sessionStorage.getItem("accessToken");
+  const token = sessionStorage.getItem("accessToken"); 
 
   for (let i = 0; i < answers.length; i++) {
     const answerId = answers[i].answerId;
@@ -191,32 +191,27 @@ const handleEditSave = async () => {
       questionAnswer: {
         answerLetterNumber: editForm.options[i].label,
         answerText: editForm.options[i].text,
-        imageGuid: "",
+       imageGuid: null,
         isCorrect: editForm.correctOption === editForm.options[i].label,
         description: "",
       },
     };
 
     formData.append("metadata", JSON.stringify(metadata));
-
-    // 🟡 Add image if provided, else send empty blob
     if (editForm.image) {
-      formData.append("file", editForm.image);
+      formData.append("file", editForm.image); // optional if new image uploaded
     } else {
-      formData.append("file", new Blob([], { type: "application/octet-stream" }));
+      formData.append("file", new Blob()); // empty blob to maintain the field
     }
 
     try {
-      const res = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answerId}`,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`, // ✅ Don't set Content-Type manually
-          },
-          body: formData, // ✅ must be inside the fetch options object
-        }
-      );
+      const res = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answerId}`,formData, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`, // ✅ DO NOT SET Content-Type manually
+        },
+        body: formData,
+      });
 
       if (!res.ok) {
         const err = await res.text();
@@ -230,7 +225,7 @@ const handleEditSave = async () => {
   }
 
   setEditOpen(false);
-  fetchQuestions(); // ✅ refresh list
+  fetchQuestions(); // to reload question list
 };
 
 
