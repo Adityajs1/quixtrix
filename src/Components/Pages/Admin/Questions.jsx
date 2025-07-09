@@ -210,10 +210,16 @@ const handleEditSave = async () => {
         formData.append("file", editForm.image);
       }
 
-      await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answerId}`, {
-        method: 'PUT',
-        body: formData,
-      });
+  const token = sessionStorage.getItem("accessToken");
+
+await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answerId}`, {
+  method: 'PUT',
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+  body: formData,
+});
+
     }
 
     setEditOpen(false);
