@@ -174,64 +174,59 @@ const Questions = () => {
   const handleEditImageChange = (file) => {
     setEditForm(prev => ({ ...prev, image: file }));
   };
-
 const handleEditSave = async () => {
-  if (!currentEditQuestion) return;
-  setLoading(true);
+  const questionId = currentEditQuestion.questionId;
+  const answers = currentEditQuestion.answers;
+  const token = sessionStorage.getItem("accessToken"); 
 
-  try {
-    const { questionId, answers } = currentEditQuestion;
+  for (let i = 0; i < answers.length; i++) {
+    const answerId = answers[i].answerId;
+    const formData = new FormData();
 
-    // Loop through each option to update them individually
-    for (let i = 0; i < editForm.options.length; i++) {
-      const option = editForm.options[i];
-      const correspondingAnswer = answers.find(a => a.answerLetterNumber === option.label);
-      if (!correspondingAnswer) continue;
+    const metadata = {
+      fileName: "answerImage.png",
+      description: "Answer image",
+      fileType: "image/png",
+      dataType: "image",
+      questionAnswer: {
+        answerLetterNumber: editForm.options[i].label,
+        answerText: editForm.options[i].text,
+        imageGuid: "", // optional if not used
+        isCorrect: editForm.correctOption === editForm.options[i].label,
+        description: "",
+      },
+    };
 
-      const answerId = correspondingAnswer.answerId;
-
-      const formData = new FormData();
-      const metadata = {
-        fileName: editForm.image?.name || '',
-        description: editForm.description || '',
-        fileType: editForm.image ? editForm.image.type : '',
-        dataType: "question_answer",
-        questionAnswer: {
-          answerLetterNumber: option.label,
-          answerText: option.text,
-          imageGuid: correspondingAnswer.imageGuid || '',
-          isCorrect: editForm.correctOption === option.label,
-          description: editForm.description || '',
-        }
-      };
-
-      formData.append("metadata", JSON.stringify(metadata));
-      if (editForm.image) {
-        formData.append("file", editForm.image);
-      }
-
-  const token = sessionStorage.getItem("accessToken");
-
-await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answerId}`, {
-  method: 'PUT',
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-  body: formData,
-});
-
+    formData.append("metadata", JSON.stringify(metadata));
+    if (editForm.image) {
+      formData.append("file", editForm.image); // optional if new image uploaded
+    } else {
+      formData.append("file", new Blob()); // empty blob to maintain the field
     }
 
-    setEditOpen(false);
-    fetchQuestions(); // Refresh the question list
-  } catch (err) {
-    console.error("Update failed:", err);
-  } finally {
-    setLoading(false);
+    try {
+      const res = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answerId}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`, // ✅ DO NOT SET Content-Type manually
+        },
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const err = await res.text();
+        console.error(`Answer ${answerId} update failed:`, err);
+      } else {
+        console.log(`Answer ${answerId} updated successfully`);
+      }
+    } catch (err) {
+      console.error("Error during update:", err);
+    }
   }
+
+  setEditOpen(false);
+  fetchQuestions(); // to reload question list
 };
-
-
 
 
   const handleCreate = async () => {
