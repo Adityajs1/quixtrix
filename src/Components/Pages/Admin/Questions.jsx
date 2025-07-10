@@ -187,7 +187,7 @@ const handleEditSave = async () => {
     const formData = new FormData();
 
     const metadata = {
-      fileName: editForm.image?.name || "placeholder.png",
+      fileName: null,
       description: editForm.description || "",
       fileType: "image/png",
       dataType: "image",
