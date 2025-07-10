@@ -175,20 +175,19 @@ const Questions = () => {
     setEditForm(prev => ({ ...prev, image: file }));
   };
 
-
 const handleEditSave = async () => {
+  const token = sessionStorage.getItem("accessToken");
   const questionId = currentEditQuestion.questionId;
   const answers = currentEditQuestion.answers;
-  const token = sessionStorage.getItem("accessToken");
 
   for (let i = 0; i < answers.length; i++) {
-    const answerId = answers[i].answerId;
+    const answer = answers[i];
+    const option = editForm.options.find(opt => opt.label === answer.answerLetterNumber);
+
     const formData = new FormData();
 
-    const option = editForm.options[i];
-
     const metadata = {
-      fileName: "answerImage.png", // or actual uploaded image name if available
+      fileName: editForm.image?.name || "placeholder.png",
       description: editForm.description || "",
       fileType: "image/png",
       dataType: "image",
@@ -202,39 +201,38 @@ const handleEditSave = async () => {
     };
 
     formData.append("metadata", JSON.stringify(metadata));
+
+    // Only append file if image was uploaded
     if (editForm.image) {
       formData.append("file", editForm.image);
-    } else {
-      formData.append("file", new Blob()); // empty blob if no image
     }
 
     try {
       const res = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answerId}`,
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answer.answerId}`,
         {
           method: "PUT",
           headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json"
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`
           },
           body: formData
         }
       );
 
       if (!res.ok) {
-        const errorData = await res.json();
-        console.error(`Error updating answer ${answerId}:`, errorData);
+        const error = await res.json();
+        console.error(`Error updating answer ${answer.answerId}:`, error);
       } else {
-        console.log(`Answer ${answerId} updated successfully`);
+        console.log(`Answer ${answer.answerId} updated successfully`);
       }
-    } catch (error) {
-      console.error(`Request failed for answer ${answerId}:`, error);
+    } catch (err) {
+      console.error(`Request failed for answer ${answer.answerId}:`, err);
     }
   }
 
   setEditOpen(false);
 };
-
 
   const handleCreate = async () => {
     const allErrors = formList.map(validateForm);
