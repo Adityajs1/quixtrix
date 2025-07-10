@@ -176,61 +176,48 @@ const Questions = () => {
   };
 
 const handleEditSave = async () => {
-  const token = sessionStorage.getItem("accessToken");
   const questionId = currentEditQuestion.questionId;
   const answers = currentEditQuestion.answers;
+  const token = sessionStorage.getItem("accessToken");
 
   for (let i = 0; i < answers.length; i++) {
     const answer = answers[i];
-    const option = editForm.options.find(opt => opt.label === answer.answerLetterNumber);
 
     const formData = new FormData();
 
+    // ✅ ONLY METADATA — no file field at all
     const metadata = {
-      fileName: null,
-      description: editForm.description || "",
-      fileType: "image/png",
-      dataType: "image",
-      questionAnswer: {
-        answerLetterNumber: option.label,
-        answerText: option.text,
-        imageGuid: null,
-        isCorrect: option.label === editForm.correctOption,
-        description: editForm.description || ""
-      }
+      answerLetterNumber: answer.answerLetterNumber,
+      answerText: answer.answerText,
+      isCorrect: answer.isCorrect
     };
 
     formData.append("metadata", JSON.stringify(metadata));
 
-    // Only append file if image was uploaded
-    if (editForm.image) {
-      formData.append("file", editForm.image);
-    }
-
     try {
-      const res = await fetch(
+      const response = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answer.answerId}`,
         {
           method: "PUT",
           headers: {
-                       Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${token}`,
+            // ❌ DO NOT manually set Content-Type here
           },
           body: formData
         }
       );
 
-      if (!res.ok) {
-        const error = await res.json();
-        console.error(`Error updating answer ${answer.answerId}:`, error);
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error(`❌ Error updating answer ${answer.answerId}:`, errorData);
       } else {
-        console.log(`Answer ${answer.answerId} updated successfully`);
+        console.log(`✅ Answer ${answer.answerId} updated successfully.`);
       }
+
     } catch (err) {
-      console.error(`Request failed for answer ${answer.answerId}:`, err);
+      console.error(`❌ Network error for answer ${answer.answerId}:`, err);
     }
   }
-
-  setEditOpen(false);
 };
 
   const handleCreate = async () => {
