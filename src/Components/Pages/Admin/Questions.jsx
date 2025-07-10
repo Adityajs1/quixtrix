@@ -193,7 +193,7 @@ const Questions = () => {
       questionAnswer: {
         answerLetterNumber: editForm.options[i].label,
         answerText: editForm.options[i].text,
-        imageGuid: "",
+        imageGuid: null,
         isCorrect: editForm.correctOption === editForm.options[i].label,
         description: "",
       },
