@@ -176,7 +176,7 @@ const Questions = () => {
   };
 
 
-  const handleEditSave = async () => {
+const handleEditSave = async () => {
   const questionId = currentEditQuestion.questionId;
   const answers = currentEditQuestion.answers;
   const token = sessionStorage.getItem("accessToken");
@@ -185,27 +185,27 @@ const Questions = () => {
     const answerId = answers[i].answerId;
     const formData = new FormData();
 
+    const option = editForm.options[i];
+
     const metadata = {
-      fileName: "answerImage.png",
-      description: "Answer image",
+      fileName: "answerImage.png", // or actual uploaded image name if available
+      description: editForm.description || "",
       fileType: "image/png",
       dataType: "image",
       questionAnswer: {
-        answerLetterNumber: editForm.options[i].label,
-        answerText: editForm.options[i].text,
+        answerLetterNumber: option.label,
+        answerText: option.text,
         imageGuid: null,
-        isCorrect: editForm.correctOption === editForm.options[i].label,
-        description: "",
-      },
+        isCorrect: option.label === editForm.correctOption,
+        description: editForm.description || ""
+      }
     };
 
     formData.append("metadata", JSON.stringify(metadata));
-
-    // 🟡 Add image if provided, else send empty blob
     if (editForm.image) {
       formData.append("file", editForm.image);
     } else {
-      formData.append("file", new Blob([], { type: "application/octet-stream" }));
+      formData.append("file", new Blob()); // empty blob if no image
     }
 
     try {
@@ -214,25 +214,25 @@ const Questions = () => {
         {
           method: "PUT",
           headers: {
-            Authorization: `Bearer ${token}`, // ✅ Don't set Content-Type manually
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json"
           },
-          body: formData, // ✅ must be inside the fetch options object
+          body: formData
         }
       );
 
       if (!res.ok) {
-        const err = await res.text();
-        console.error(`Answer ${answerId} update failed:`, err);
+        const errorData = await res.json();
+        console.error(`Error updating answer ${answerId}:`, errorData);
       } else {
         console.log(`Answer ${answerId} updated successfully`);
       }
-    } catch (err) {
-      console.error("Error during update:", err);
+    } catch (error) {
+      console.error(`Request failed for answer ${answerId}:`, error);
     }
   }
 
   setEditOpen(false);
-  fetchQuestions(); // ✅ refresh list
 };
 
 
