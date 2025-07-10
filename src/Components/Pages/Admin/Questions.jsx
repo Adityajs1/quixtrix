@@ -213,8 +213,7 @@ const handleEditSave = async () => {
         {
           method: "PUT",
           headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`
+                       Authorization: `Bearer ${token}`
           },
           body: formData
         }
