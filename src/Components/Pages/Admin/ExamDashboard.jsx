@@ -288,38 +288,30 @@ const ExamDashboard = () => {
   const [open, setOpen] = useState(false);
   const [selectedExam, setSelectedExam] = useState(null);
 
-  const handleassignquestion = async (exam) => {
-    setSelectedExam(exam);
-    setOpen(true);
+const handleassignquestion = async (exam) => {
+  setSelectedExam(exam); // isse heading "test exam" aa gaya
+  setOpen(true); // Modal khul gaya
 
-    const token = sessionStorage.getItem("accessToken");
-    const query = new URLSearchParams({
-      gradeLevel: exam.gradeLevelId,
-      subject: exam.subject,
-      pageNumber: 1,
-      pageSize: 10
-    }).toString();
+  const token = sessionStorage.getItem("accessToken");
 
-    try {
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+  const query = new URLSearchParams({
+    gradeLevel: exam.gradeLevelId,
+    subject: exam.subject,
+    pageNumber: 1,
+    pageSize: 8,
+  }).toString();
 
-      if (!response.ok) throw new Error("Failed to fetch questions");
+  const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-      const data = await response.json();
-      setQuestionList(data.data); // Assuming response is like: { data: [ {questionText, description} ] }
+  const result = await response.json();
+  console.log("Questions fetched:", result);
 
-    } catch (error) {
-      console.error("Error fetching questions:", error);
-      setQuestionList([]);
-    }
-  };
+  setQuestionList(result?.data?.questions || []); // API structure ke hisaab se adjust karo
+};
 
 
   return (
