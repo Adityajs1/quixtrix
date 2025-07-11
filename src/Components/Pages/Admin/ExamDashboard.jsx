@@ -285,12 +285,41 @@ const ExamDashboard = () => {
 
 
   const [open, setOpen] = useState(false);
-const [selectedExam, setSelectedExam] = useState(null);
+  const [selectedExam, setSelectedExam] = useState(null);
 
-const handleassignquestion = (exam) => {
-  setSelectedExam(exam); // store exam info for dynamic use later
-  setOpen(true); // open modal
-};
+  const handleassignquestion = async (exam) => {
+    setSelectedExam(exam);
+    setOpen(true);
+
+    const token = sessionStorage.getItem("accessToken");
+    const query = new URLSearchParams({
+      gradeLevel: exam.gradeLevelId,
+      subject: exam.subject,
+      pageNumber: 1,
+      pageSize: 100
+    }).toString();
+
+    try {
+      const response = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) throw new Error("Failed to fetch questions");
+
+      const data = await response.json();
+      setQuestionList(data.data); // Assuming response is like: { data: [ {questionText, description} ] }
+
+    } catch (error) {
+      console.error("Error fetching questions:", error);
+      setQuestionList([]);
+    }
+  };
+
 
   return (
     <Box p={2}>
@@ -902,36 +931,44 @@ const handleassignquestion = (exam) => {
           </Button>
         </DialogActions>
       </Dialog>
-      <Modal open={open} onClose={() => setOpen(false)}>
-  <Box sx={{
-    width: 350,
-    bgcolor: 'background.paper',
-    boxShadow: 24,
-    borderRadius: 2,
-    p: 3,
-    mx: 'auto',
-    mt: 10,
-  }}>
+    <Modal open={open} onClose={() => setOpen(false)}>
+  <Box
+    sx={{
+      width: 500,
+      bgcolor: "background.paper",
+      boxShadow: 24,
+      borderRadius: 2,
+      p: 3,
+      mx: "auto",
+      mt: 10,
+      maxHeight: "80vh",
+      overflowY: "auto",
+    }}
+  >
     <Typography variant="h6" gutterBottom>
-      Select Options for {selectedExam?.examName || "Exam"}
+      Select Questions for {selectedExam?.examName || "Exam"}
     </Typography>
 
-    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
-      <Box key={num} display="flex" alignItems="center" mb={1}>
-        <img
-          src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
-          alt={`Test ${num}`}
-          style={{ width: 40, height: 40, borderRadius: '50%', marginRight: 10 }}
-        />
-        <Box flexGrow={1}>
-          <Typography variant="body1">Test {num}</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Lorem ipsum description
-          </Typography>
+    {questionList.length === 0 ? (
+      <Typography>No questions found.</Typography>
+    ) : (
+      questionList.map((question, index) => (
+        <Box key={index} display="flex" alignItems="center" mb={2}>
+          <img
+            src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
+            alt={`Question ${index + 1}`}
+            style={{ width: 40, height: 40, borderRadius: "50%", marginRight: 10 }}
+          />
+          <Box flexGrow={1}>
+            <Typography variant="body1">{question.questionText}</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {question.description || "No description available"}
+            </Typography>
+          </Box>
+          <Checkbox />
         </Box>
-        <Checkbox />
-      </Box>
-    ))}
+      ))
+    )}
   </Box>
 </Modal>
 
