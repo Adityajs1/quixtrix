@@ -310,7 +310,7 @@ const handleassignquestion = async (exam) => {
   const result = await response.json();
   console.log("Questions fetched:", result);
 
-  setQuestionList(result?.data?.questions || []); // API structure ke hisaab se adjust karo
+  setQuestionList(result?.questionResponse || []); 
 };
 
 

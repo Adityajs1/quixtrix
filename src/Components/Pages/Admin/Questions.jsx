@@ -176,49 +176,61 @@ const Questions = () => {
   };
 
 const handleEditSave = async () => {
-  const questionId = currentEditQuestion.questionId;
-  const answers = currentEditQuestion.answers;
   const token = sessionStorage.getItem("accessToken");
+  if (!token || !currentEditQuestion) return;
 
-  for (let i = 0; i < answers.length; i++) {
-    const answer = answers[i];
+  const answers = editForm.options.map((opt, index) => ({
+    questionId: currentEditQuestion.questionId,
+    answerLetterNumber: opt.label,
+    answerText: opt.text,
+    imageGuid: null,
+    isCorrect: opt.label === editForm.correctOption,
+    answerId: currentEditQuestion.answers?.[index]?.answerId || null,
+    description: null
+  }));
 
-    const formData = new FormData();
+  const payload = {
+    gradeLevelId: parseInt(editForm.gradeLevelId),
+    subject: editForm.subject,
+    questionText: editForm.question,
+    difficulty: editForm.difficulty,
+    description: editForm.description || '',
+    questionType: "multiple_choice",
+    dataType: "QuestionUpdateRecord",
+    tag: editForm.tag || '',
+    questionAnswer: answers
+  };
 
-    // ✅ ONLY METADATA — no file field at all
-    const metadata = {
-      answerLetterNumber: answer.answerLetterNumber,
-      answerText: answer.answerText,
-      isCorrect: answer.isCorrect
-    };
+  const formData = new FormData();
+  formData.append("metadata", new Blob([JSON.stringify(payload)], { type: "application/json" }));
+  if (editForm.image) {
+    formData.append("image", editForm.image);
+  }
 
-    formData.append("metadata", JSON.stringify(metadata));
+  try {
+    const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${currentEditQuestion.questionId}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      body: formData
+    });
 
-    try {
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${answer.answerId}`,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            // ❌ DO NOT manually set Content-Type here
-          },
-          body: formData
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error(`❌ Error updating answer ${answer.answerId}:`, errorData);
-      } else {
-        console.log(`✅ Answer ${answer.answerId} updated successfully.`);
-      }
-
-    } catch (err) {
-      console.error(`❌ Network error for answer ${answer.answerId}:`, err);
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error("Update failed:", errorData);
+      Swal.fire("Error", "Update failed!", "error");
+    } else {
+      Swal.fire("Success", "Question updated!", "success");
+      setEditOpen(false);
+      fetchQuestions();
     }
+  } catch (err) {
+    console.error("Network error:", err);
+    Swal.fire("Error", "Something went wrong", "error");
   }
 };
+
 
   const handleCreate = async () => {
     const allErrors = formList.map(validateForm);
