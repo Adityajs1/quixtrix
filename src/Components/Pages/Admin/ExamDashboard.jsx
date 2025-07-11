@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import {
   Box,
+  Modal,
+  Checkbox,
   Button,
   MenuItem,
   Select,
