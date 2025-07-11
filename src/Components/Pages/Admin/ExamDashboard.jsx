@@ -942,7 +942,7 @@ const handleassignquestion = async (exam) => {
       Select Questions for {selectedExam?.examName || "Exam"}
     </Typography>
 
-{Array.isArray(questionList) && questionList.length === 0 ? (
+{questionList && questionList.length === 0 ? (
   <Typography>No questions found.</Typography>
 ) : (
   questionList?.map((question, index) => (
@@ -955,7 +955,7 @@ const handleassignquestion = async (exam) => {
       <Box flexGrow={1}>
         <Typography variant="body1">{question.questionText}</Typography>
         <Typography variant="body2" color="text.secondary">
-          {question.description || "No description available."}
+          {question.description || "No description"}
         </Typography>
       </Box>
       <Checkbox />
