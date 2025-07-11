@@ -25,6 +25,7 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import GavelIcon from '@mui/icons-material/Gavel';
 import { FormControl, InputLabel } from "@mui/material";
 import axios from "axios";
 import Swal from "sweetalert2";
@@ -278,6 +279,17 @@ const ExamDashboard = () => {
     }
   };
 
+
+
+
+  const [open, setOpen] = useState(false);
+const [selectedExam, setSelectedExam] = useState(null);
+
+const handleassignquestion = (exam) => {
+  setSelectedExam(exam); // store exam info for dynamic use later
+  setOpen(true); // open modal
+};
+
   return (
     <Box p={2}>
       <Box
@@ -470,6 +482,13 @@ const ExamDashboard = () => {
                     {new Date(exam.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell align="center">
+                    <IconButton
+                      size="small"
+                      color="secondary"
+                      onClick={() => handleassignquestion(exam)}
+                    >
+                      <GavelIcon />
+                    </IconButton>
                     <IconButton
                       size="small"
                       color="primary"
@@ -881,6 +900,39 @@ const ExamDashboard = () => {
           </Button>
         </DialogActions>
       </Dialog>
+      <Modal open={open} onClose={() => setOpen(false)}>
+  <Box sx={{
+    width: 350,
+    bgcolor: 'background.paper',
+    boxShadow: 24,
+    borderRadius: 2,
+    p: 3,
+    mx: 'auto',
+    mt: 10,
+  }}>
+    <Typography variant="h6" gutterBottom>
+      Select Options for {selectedExam?.examName || "Exam"}
+    </Typography>
+
+    {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+      <Box key={num} display="flex" alignItems="center" mb={1}>
+        <img
+          src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
+          alt={`Test ${num}`}
+          style={{ width: 40, height: 40, borderRadius: '50%', marginRight: 10 }}
+        />
+        <Box flexGrow={1}>
+          <Typography variant="body1">Test {num}</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Lorem ipsum description
+          </Typography>
+        </Box>
+        <Checkbox />
+      </Box>
+    ))}
+  </Box>
+</Modal>
+
       <style>
         {`
       .custom-padding-right {
