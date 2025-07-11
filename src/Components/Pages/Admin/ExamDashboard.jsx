@@ -297,7 +297,7 @@ const ExamDashboard = () => {
       gradeLevel: exam.gradeLevelId,
       subject: exam.subject,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 10
     }).toString();
 
     try {
