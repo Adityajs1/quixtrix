@@ -33,6 +33,7 @@ import axios from "axios";
 import Swal from "sweetalert2";
 
 const ExamDashboard = () => {
+  const [questionList, setQuestionList] = useState([]);
   const [selectedState, setSelectedState] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
   const [selectedGrade, setSelectedGrade] = useState("");
