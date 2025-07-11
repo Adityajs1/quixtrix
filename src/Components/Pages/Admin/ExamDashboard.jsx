@@ -950,26 +950,27 @@ const ExamDashboard = () => {
       Select Questions for {selectedExam?.examName || "Exam"}
     </Typography>
 
-    {questionList.length === 0 ? (
-      <Typography>No questions found.</Typography>
-    ) : (
-      questionList.map((question, index) => (
-        <Box key={index} display="flex" alignItems="center" mb={2}>
-          <img
-            src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
-            alt={`Question ${index + 1}`}
-            style={{ width: 40, height: 40, borderRadius: "50%", marginRight: 10 }}
-          />
-          <Box flexGrow={1}>
-            <Typography variant="body1">{question.questionText}</Typography>
-            <Typography variant="body2" color="text.secondary">
-              {question.description || "No description available"}
-            </Typography>
-          </Box>
-          <Checkbox />
-        </Box>
-      ))
-    )}
+{Array.isArray(questionList) && questionList.length === 0 ? (
+  <Typography>No questions found.</Typography>
+) : (
+  questionList?.map((question, index) => (
+    <Box key={index} display="flex" alignItems="center" mb={1}>
+      <img
+        src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
+        alt={`Question ${index + 1}`}
+        style={{ width: 40, height: 40, borderRadius: '50%', marginRight: 10 }}
+      />
+      <Box flexGrow={1}>
+        <Typography variant="body1">{question.questionText}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {question.description || "No description available."}
+        </Typography>
+      </Box>
+      <Checkbox />
+    </Box>
+  ))
+)}
+
   </Box>
 </Modal>
 
