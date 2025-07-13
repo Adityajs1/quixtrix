@@ -27,7 +27,7 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import GavelIcon from '@mui/icons-material/Gavel';
+import GavelIcon from '@mui/icons-material/Hardware';
 import { FormControl, InputLabel } from "@mui/material";
 import axios from "axios";
 import Swal from "sweetalert2";
