@@ -39,6 +39,7 @@ const AssignQuestions = () => {
   }, [gradeLevel, subject]);
 
   return (
+     <Paper elevation={3} sx={{ p: 4 }}>
     <Box p={3}>
       <Typography variant="h6">
         Assign Questions for {examName}
@@ -64,6 +65,7 @@ const AssignQuestions = () => {
         ))
       )}
     </Box>
+    </Paper>
   );
 };
 
