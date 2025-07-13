@@ -124,8 +124,8 @@ function App() {
                 element={<AdminDashboard selectedMenu="teachers" />}
               />
               <Route path="exams" element={<ExamDashboard />} />
-              <Route path="/dashboard/assign-questions" element={<AssignQuestions />} />
               <Route path="questions" element={<Questions />} />
+              <Route path="/dashboard/assign-questions/:examId" element={<AssignQuestions />} />
               <Route path="teacher-details/:teacherId" element={<TeacherDetails />} />
             </Route>
 
