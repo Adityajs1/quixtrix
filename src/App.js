@@ -19,7 +19,7 @@ import AdminDashboard from "./Components/Pages/Admin/AdminDashbaord";
 import StudentDashboard from "./Components/Pages/Student/StudentDashboard";
 import TeacherDashboard from "./Components/Pages/Teacher/TeacherDashboard";
 import TeacherDetails from "./Components/Pages/Admin/TeacherDetail";
-import AssignQuestions from "./Components/Pages/Admin/AssignQuestions";
+import AssignQuestions from './Components/Pages/Admin/AssignQuestions';
 import ForgotPassword from "./Components/Pages/ForgotPassword";
 import Profile from "./Components/Pages/Dashboard/Profile";
 import StudentTableList from "./Components/Pages/Teacher/StudentList";
