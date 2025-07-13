@@ -31,8 +31,11 @@ import GavelIcon from '@mui/icons-material/Hardware';
 import { FormControl, InputLabel } from "@mui/material";
 import axios from "axios";
 import Swal from "sweetalert2";
+import { useNavigate } from 'react-router-dom';
+
 
 const ExamDashboard = () => {
+  const navigate = useNavigate();
   const [questionList, setQuestionList] = useState([]);
   const [selectedState, setSelectedState] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
@@ -288,29 +291,40 @@ const ExamDashboard = () => {
   const [open, setOpen] = useState(false);
   const [selectedExam, setSelectedExam] = useState(null);
 
-const handleassignquestion = async (exam) => {
-  setSelectedExam(exam); // isse heading "test exam" aa gaya
-  setOpen(true); // Modal khul gaya
+// const handleassignquestion = async (exam) => {
+//   setSelectedExam(exam);
+//   setOpen(true);
 
-  const token = sessionStorage.getItem("accessToken");
+//   const token = sessionStorage.getItem("accessToken");
 
+//   const query = new URLSearchParams({
+//     gradeLevel: exam.gradeLevelId,
+//     subject: exam.subject,
+//     pageNumber: 1,
+//     pageSize: 8,
+//   }).toString();
+
+//   const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
+//     headers: {
+//       Authorization: `Bearer ${token}`,
+//     },
+//   });
+
+//   const result = await response.json();
+//   console.log("Questions fetched:", result);
+
+//   setQuestionList(result?.questionResponse || []); 
+// };
+
+const handleassignquestion = (exam) => {
   const query = new URLSearchParams({
     gradeLevel: exam.gradeLevelId,
     subject: exam.subject,
-    pageNumber: 1,
-    pageSize: 8,
+    // examName: exam.examName,
+    examId: exam.examId, 
   }).toString();
 
-  const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  const result = await response.json();
-  console.log("Questions fetched:", result);
-
-  setQuestionList(result?.questionResponse || []); 
+  navigate(`/dashboard/assign-questions?${query}`);
 };
 
 
