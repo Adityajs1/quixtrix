@@ -57,7 +57,11 @@ function Signup() {
     if (!formData.zipCode) newErrors.zipCode = 'Please enter Zip Code';
     if (!formData.emailAddress) newErrors.emailAddress = 'Please enter Email Address';
     if (!formData.password) newErrors.password = 'Please enter Password';
-    if (formData.password !== formData.confirmPassword) {
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = 'Please fill out Confirm Password';
+    } else if (!formData.password) {
+      newErrors.confirmPassword = 'Please fill out Password first';
+    } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Password and Confirm Password must match';
     }
 
