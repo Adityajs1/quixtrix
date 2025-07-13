@@ -324,7 +324,8 @@ const handleassignquestion = (exam) => {
     examId: exam.examId, 
   }).toString();
 
-  navigate(`/dashboard/assign-questions?${query}`);
+  // navigate(`/dashboard/assign-questions?${query}`);
+  navigate(`/dashboard/assign-questions/${exam.examId}`);
 };
 
 
