@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
 function Signup() {
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -73,7 +74,7 @@ function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-
+setLoading(true);
     try {
       await axios.post('https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/signup', {
         ...formData,
@@ -96,6 +97,7 @@ function Signup() {
     } catch (err) {
       setApiError(err?.response?.data?.message || 'Signup failed. Please try again.');
     }
+    setLoading(false);
   };
 
   return (
