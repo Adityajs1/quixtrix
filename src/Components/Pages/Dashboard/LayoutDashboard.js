@@ -164,7 +164,7 @@ function Dashboard({ children }) {
           backgroundColor: "#fff",
           transition: "width 0.3s",
           position: "fixed",
-          height: "100vh",
+          height: "81vh",
           overflow: "hidden",
         }}
       >
