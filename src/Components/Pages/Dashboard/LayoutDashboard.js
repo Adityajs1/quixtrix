@@ -156,15 +156,18 @@ function Dashboard({ children }) {
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
       
       <Box
-        component="nav"
-        sx={{
-          width: currentDrawerWidth,
-          flexShrink: 0,
-          borderRight: "1px solid #ccc",
-          backgroundColor: "#fff",
-          transition: "width 0.3s",
-        }}
-      >
+      component="nav"
+      sx={{
+        width: currentDrawerWidth,
+        flexShrink: 0,
+        borderRight: "1px solid #ccc",
+        backgroundColor: "#fff",
+        transition: "width 0.3s",
+        position: "fixed", // ⬅ fixed position
+        height: "100vh",   // ⬅ full height
+        overflow: "hidden", // ⬅ disable scrolling
+      }}
+    >
         <Box
           sx={{
             display: "flex",
