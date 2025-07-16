@@ -153,8 +153,8 @@ function Dashboard({ children }) {
   const roleItems = role === "ADMIN" ? adminItems : teacherItems;
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
-      
+    <>
+      {/* Sidebar */}
       <Box
         component="nav"
         sx={{
@@ -163,6 +163,9 @@ function Dashboard({ children }) {
           borderRight: "1px solid #ccc",
           backgroundColor: "#fff",
           transition: "width 0.3s",
+          position: "fixed",
+          height: "100vh",
+          overflow: "hidden",
         }}
       >
         <Box
@@ -210,6 +213,18 @@ function Dashboard({ children }) {
                 button
                 selected={selectedMenu === item.key}
                 onClick={() => handleMenuItemClick(item.key)}
+                sx={{
+                  backgroundColor:
+                    selectedMenu === item.key ? "#e0f7fa" : "transparent",
+                  "&:hover": {
+                    backgroundColor: "#b2ebf2",
+                  },
+                  borderLeft:
+                    selectedMenu === item.key
+                      ? "4px solid #00acc1"
+                      : "4px solid transparent",
+                  pl: collapsed ? 1 : 2,
+                }}
               >
                 <ListItemIcon>{item.icon}</ListItemIcon>
                 {!collapsed && <ListItemText primary={item.text} />}
@@ -219,7 +234,15 @@ function Dashboard({ children }) {
         </List>
       </Box>
 
-      <Box sx={{ flexGrow: 1, p: 2 }}>
+      {/* Main Content */}
+      <Box
+        sx={{
+          flexGrow: 1,
+          p: 2,
+          marginLeft: `${currentDrawerWidth}px`,
+          transition: "margin-left 0.3s",
+        }}
+      >
         {role === "ADMIN" && selectedMenu === "teachers" && (
           <AdminDashboard selectedMenu={selectedMenu} />
         )}
@@ -229,12 +252,10 @@ function Dashboard({ children }) {
         {selectedMenu === "createStudent" && role === "TEACHER" && (
           <CreateStudentForm />
         )}
-        {/* {selectedMenu === "profile" && <Profile />}
-        {selectedMenu === "home" && children} */}
         <Outlet />
         {children}
       </Box>
-    </Box>
+    </>
   );
 }
 
