@@ -14,6 +14,8 @@ const AssignQuestions = () => {
   const navigate = useNavigate();
   const [questions, setQuestions] = useState([]);
   const [examName, setExamName] = useState("");
+  const [subject, setSubject] = useState("");
+  const [gradeLevelId, setGradeLevelId] = useState("");
   const [selectedQuestions, setSelectedQuestions] = useState([]);
   const [alreadyAssigned, setAlreadyAssigned] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -36,6 +38,8 @@ const AssignQuestions = () => {
         const exam = await examRes.json();
         const { subject, gradeLevelId, examName } = exam;
         setExamName(examName);
+        setSubject(subject);
+        setGradeLevelId(gradeLevelId);
 
         // All questions
         const query = new URLSearchParams({
@@ -137,7 +141,6 @@ const AssignQuestions = () => {
           </Typography>
         </Box>
 
-
         <Button
           variant="outlined"
           color="secondary"
@@ -183,12 +186,7 @@ const AssignQuestions = () => {
             </Box>
 
             {alreadyAssigned.includes(question.questionId) ? (
-              <Button
-                variant="contained"
-                disabled
-                size="small"
-                color="success"
-              >
+              <Button variant="contained" disabled size="small" color="success">
                 Already Selected
               </Button>
             ) : (
