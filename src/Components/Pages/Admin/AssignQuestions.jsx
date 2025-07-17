@@ -132,8 +132,6 @@ const AssignQuestions = () => {
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       {/* Header */}
-      import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-
       <Box
         p={3}
         display="flex"
