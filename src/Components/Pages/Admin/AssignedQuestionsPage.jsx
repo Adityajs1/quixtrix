@@ -32,7 +32,13 @@ const AssignedQuestionsPage = () => {
           }
         );
         const data = await response.json();
-        setAssignedQuestions(data || []);
+        if (Array.isArray(data)) {
+          setAssignedQuestions(data);
+        } else {
+          console.error("Expected an array but got:", data);
+          setAssignedQuestions([]);
+        }
+
       } catch (error) {
         console.error("Failed to fetch assigned questions", error);
       } finally {
