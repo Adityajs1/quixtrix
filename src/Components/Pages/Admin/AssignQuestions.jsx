@@ -2,16 +2,17 @@ import {
   Paper,
   Typography,
   Box,
-  Checkbox,
   Button,
   CircularProgress,
 } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate  } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 
+//const navigate = useNavigate();
 const AssignQuestions = () => {
   const { examId } = useParams();
+  const navigate = useNavigate();
   const [questions, setQuestions] = useState([]);
   const [examName, setExamName] = useState("");
   const [selectedQuestions, setSelectedQuestions] = useState([]);
@@ -65,7 +66,7 @@ const AssignQuestions = () => {
     if (examId) fetchExamAndQuestions();
   }, [examId]);
 
-  // ✅ Toggle checkbox selection
+  // ✅ Toggle selection
   const handleToggle = (questionId) => {
     setSelectedQuestions((prev) =>
       prev.includes(questionId)
@@ -116,58 +117,65 @@ const AssignQuestions = () => {
 
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
-      <Box p={3}>
-        <Typography variant="h6" mb={2}>
+      {/* Header with exam name and assigned count */}
+      <Box p={3} display="flex" justifyContent="space-between" alignItems="center">
+        <Typography variant="h6">
           Assign Questions for: {examName}
         </Typography>
+        <Button variant="outlined" color="secondary">
+          Assigned Questions: {selectedQuestions.length}
+        </Button>
+      </Box>
 
-        {loading ? (
-          <Box display="flex" justifyContent="center" my={5}>
-            <CircularProgress />
-          </Box>
-        ) : questions.length === 0 ? (
-          <Typography>No questions found.</Typography>
-        ) : (
-          questions.map((question, index) => (
-            <Box
-              key={index}
-              display="flex"
-              alignItems="center"
-              justifyContent="space-between"
-              mb={1}
-              p={1}
-              border="1px solid #ccc"
-              borderRadius={2}
-            >
-              <Box display="flex" alignItems="center">
-                <Checkbox
-                  checked={selectedQuestions.includes(question.questionId)}
-                  onChange={() => handleToggle(question.questionId)}
-                />
-                <Box>
-                  <Typography variant="body1">{question.questionText}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {question.description || "No description"}
-                  </Typography>
-                </Box>
-              </Box>
+      {loading ? (
+        <Box display="flex" justifyContent="center" my={5}>
+          <CircularProgress />
+        </Box>
+      ) : questions.length === 0 ? (
+        <Typography>No questions found.</Typography>
+      ) : (
+        questions.map((question, index) => (
+          <Box
+            key={index}
+            display="flex"
+            alignItems="center"
+            justifyContent="space-between"
+            mb={1}
+            p={2}
+            border="1px solid #ccc"
+            borderRadius={2}
+          >
+            <Box>
+              <Typography variant="body1">{question.questionText}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {question.description || "No description"}
+              </Typography>
             </Box>
-          ))
-        )}
 
-        {questions.length > 0 && (
-          <Box mt={3}>
             <Button
-              variant="contained"
-              color="primary"
-              onClick={handleAssign}
-              disabled={assigning}
+              variant={selectedQuestions.includes(question.questionId) ? "outlined" : "contained"}
+              color={selectedQuestions.includes(question.questionId) ? "error" : "primary"}
+              size="small"
+              onClick={() => handleToggle(question.questionId)}
             >
-              {assigning ? <CircularProgress size={20} color="inherit" /> : "Assign Selected Questions"}
+              {selectedQuestions.includes(question.questionId) ? "Remove" : "Add to Exam"}
             </Button>
           </Box>
-        )}
-      </Box>
+        ))
+      )}
+
+      {questions.length > 0 && (
+        <Box mt={3}>
+          {/* <Button
+            variant="contained"
+            color="primary"
+            onClick={handleAssign}
+            disabled={assigning}
+          >
+            {assigning ? <CircularProgress size={20} color="inherit" /> : "Assign Selected Questions"}
+          </Button> */}
+        </Box>
+      )}
     </Paper>
   );
 };
