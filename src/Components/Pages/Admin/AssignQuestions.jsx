@@ -9,35 +9,35 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 
-//const navigate = useNavigate();
 const AssignQuestions = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const [questions, setQuestions] = useState([]);
   const [examName, setExamName] = useState("");
   const [selectedQuestions, setSelectedQuestions] = useState([]);
+  const [alreadyAssigned, setAlreadyAssigned] = useState([]);
   const [loading, setLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
 
-  // ✅ Fetch exam details & questions
+  // ✅ Fetch exam details, questions, and already assigned ones
   useEffect(() => {
     const fetchExamAndQuestions = async () => {
       setLoading(true);
       const token = sessionStorage.getItem("accessToken");
 
       try {
+        // Exam details
         const examRes = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`,
           {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+            headers: { Authorization: `Bearer ${token}` },
           }
         );
         const exam = await examRes.json();
         const { subject, gradeLevelId, examName } = exam;
         setExamName(examName);
 
+        // All questions
         const query = new URLSearchParams({
           subject,
           gradeLevel: gradeLevelId,
@@ -48,16 +48,24 @@ const AssignQuestions = () => {
         const qRes = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`,
           {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+            headers: { Authorization: `Bearer ${token}` },
           }
         );
-
         const qData = await qRes.json();
         setQuestions(qData?.questionResponse || []);
+
+        // Already assigned questions
+        const assignedRes = await fetch(
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        const assignedData = await assignedRes.json();
+        const assignedIds = assignedData?.examQuestions?.map((q) => q.questionId) || [];
+        setAlreadyAssigned(assignedIds);
       } catch (error) {
-        Swal.fire("Error", "Failed to fetch questions.", "error");
+        Swal.fire("Error", "Failed to fetch data.", "error");
       } finally {
         setLoading(false);
       }
@@ -66,7 +74,7 @@ const AssignQuestions = () => {
     if (examId) fetchExamAndQuestions();
   }, [examId]);
 
-  // ✅ Toggle selection
+  // ✅ Toggle question selection
   const handleToggle = (questionId) => {
     setSelectedQuestions((prev) =>
       prev.includes(questionId)
@@ -75,7 +83,7 @@ const AssignQuestions = () => {
     );
   };
 
-  // ✅ Submit selected questions
+  // ✅ Assign selected questions
   const handleAssign = async () => {
     if (selectedQuestions.length === 0) {
       return Swal.fire("Warning", "Please select at least one question.", "warning");
@@ -105,6 +113,7 @@ const AssignQuestions = () => {
       if (res.ok) {
         Swal.fire("Success", "Questions assigned successfully.", "success");
         setSelectedQuestions([]);
+        setAlreadyAssigned((prev) => [...prev, ...selectedQuestions]);
       } else {
         Swal.fire("Error", "Failed to assign questions.", "error");
       }
@@ -117,29 +126,31 @@ const AssignQuestions = () => {
 
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
-      {/* Header with exam name and assigned count */}
+      {/* Header */}
       <Box p={3} display="flex" justifyContent="space-between" alignItems="center">
         <Typography variant="h6">
           Assign Questions for: {examName}
         </Typography>
-       <Button
-  variant="outlined"
-  color="secondary"
-  onClick={() => navigate(`/dashboard/assigned-questions/${examId}`, {
-    state: {
-      selectedQuestions: questions.filter((q) =>
-        selectedQuestions.includes(q.questionId)
-      ),
-      examName,
-    },
-  })}
->
-  Assigned Questions: {selectedQuestions.length}
-</Button>
 
-
+        <Button
+          variant="outlined"
+          color="secondary"
+          onClick={() =>
+            navigate(`/dashboard/assigned-questions/${examId}`, {
+              state: {
+                selectedQuestions: questions.filter((q) =>
+                  selectedQuestions.includes(q.questionId)
+                ),
+                examName,
+              },
+            })
+          }
+        >
+          Assigned Questions: {selectedQuestions.length}
+        </Button>
       </Box>
 
+      {/* Loading state */}
       {loading ? (
         <Box display="flex" justifyContent="center" my={5}>
           <CircularProgress />
@@ -165,28 +176,40 @@ const AssignQuestions = () => {
               </Typography>
             </Box>
 
-            <Button
-              variant={selectedQuestions.includes(question.questionId) ? "outlined" : "contained"}
-              color={selectedQuestions.includes(question.questionId) ? "error" : "primary"}
-              size="small"
-              onClick={() => handleToggle(question.questionId)}
-            >
-              {selectedQuestions.includes(question.questionId) ? "Remove" : "Add to Exam"}
-            </Button>
+            {alreadyAssigned.includes(question.questionId) ? (
+              <Button
+                variant="contained"
+                disabled
+                size="small"
+                color="success"
+              >
+                Already Selected
+              </Button>
+            ) : (
+              <Button
+                variant={selectedQuestions.includes(question.questionId) ? "outlined" : "contained"}
+                color={selectedQuestions.includes(question.questionId) ? "error" : "primary"}
+                size="small"
+                onClick={() => handleToggle(question.questionId)}
+              >
+                {selectedQuestions.includes(question.questionId) ? "Remove" : "Add to Exam"}
+              </Button>
+            )}
           </Box>
         ))
       )}
 
+      {/* Assign button */}
       {questions.length > 0 && (
         <Box mt={3}>
-          {/* <Button
+          <Button
             variant="contained"
             color="primary"
             onClick={handleAssign}
             disabled={assigning}
           >
             {assigning ? <CircularProgress size={20} color="inherit" /> : "Assign Selected Questions"}
-          </Button> */}
+          </Button>
         </Box>
       )}
     </Paper>
