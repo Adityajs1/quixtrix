@@ -133,6 +133,14 @@ const AssignQuestions = () => {
       {/* Header */}
       <Box p={3} display="flex" justifyContent="space-between" alignItems="center">
         <Box>
+            <Button
+              variant="outlined"
+              fullWidth
+              sx={{ mt: 2 }}
+              onClick={() => navigate(-1)}
+            >
+              Back
+            </Button>
           <Typography variant="h5" fontWeight="bold" gutterBottom>
             Assign Questions for: {examName}
           </Typography>
@@ -205,14 +213,7 @@ const AssignQuestions = () => {
 
       {/* Assign button */}
 {/* <Box mt={3}> */}
-         <Button
-              variant="outlined"
-              fullWidth
-              sx={{ mt: 2 }}
-              onClick={() => navigate(-1)}
-            >
-              Back
-            </Button>
+       
             {/* </Box> */}
       {/* {questions.length > 0 && (
         <Box mt={3}>
