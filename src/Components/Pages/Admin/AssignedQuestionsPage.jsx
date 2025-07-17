@@ -84,7 +84,7 @@ const AssignedQuestionsPage = () => {
           setAssignedQuestions((prev) =>
             prev.filter((q) => q.questionId !== questionId)
           );
-          Swal.fire("Removed!", "Question deleted from server.", "success");
+          Swal.fire("Removed!", "Question deleted .", "success");
         } else {
           Swal.fire("Error", "Failed to delete question.", "error");
         }
