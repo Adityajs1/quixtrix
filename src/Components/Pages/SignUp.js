@@ -74,7 +74,7 @@ function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
-setLoading(true);
+    setLoading(true);
     try {
       await axios.post('https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/signup', {
         ...formData,
@@ -114,7 +114,12 @@ setLoading(true);
           Sign up for a Quixtrix Account
         </Typography>
 
-        {apiError && <Alert severity="error">{apiError}</Alert>}
+        {apiError && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {apiError}
+          </Alert>
+        )}
+
 
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
