@@ -122,13 +122,21 @@ const AssignQuestions = () => {
         <Typography variant="h6">
           Assign Questions for: {examName}
         </Typography>
-        <Button
-          variant="outlined"
-          color="secondary"
-          onClick={() => navigate(`/dashboard/assigned-questions/${examId}`)}
-        >
-          Assigned Questions: {selectedQuestions.length}
-        </Button>
+       <Button
+  variant="outlined"
+  color="secondary"
+  onClick={() => navigate(`/dashboard/assigned-questions/${examId}`, {
+    state: {
+      selectedQuestions: questions.filter((q) =>
+        selectedQuestions.includes(q.questionId)
+      ),
+      examName,
+    },
+  })}
+>
+  Assigned Questions: {selectedQuestions.length}
+</Button>
+
 
       </Box>
 
