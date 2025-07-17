@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation, useNavigate } from "react-router-dom";
 import {
   Box,
   Paper,
@@ -7,12 +7,14 @@ import {
   Button,
   Divider,
   IconButton,
+  CircularProgress,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import Swal from "sweetalert2";
 
 const AssignedQuestionsPage = () => {
   const { examId } = useParams();
+  const navigate = useNavigate();
   const location = useLocation();
   const newlyAdded = location.state?.selectedQuestions || [];
 
@@ -25,7 +27,7 @@ const AssignedQuestionsPage = () => {
     "Content-Type": "application/json",
   };
 
-  // 🟦 Merge and Fetch All Assigned Questions
+  // ✅ Fetch ONLY assigned questions from API
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       try {
@@ -37,7 +39,7 @@ const AssignedQuestionsPage = () => {
         const data = await response.json();
         let apiQuestions = Array.isArray(data.examQuestions) ? data.examQuestions : [];
 
-        // Prevent duplicates and merge newly added from AssignQuestions page
+        // Prevent duplicate merge
         const uniqueNew = newlyAdded.filter(
           (newQ) => !apiQuestions.some((q) => q.questionId === newQ.questionId)
         );
@@ -55,29 +57,27 @@ const AssignedQuestionsPage = () => {
     fetchAssignedQuestions();
   }, [examId, newlyAdded]);
 
-  // ❌ Remove a question
+  // ✅ Confirm before remove
   const handleRemove = async (questionId) => {
-    try {
-      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions?ids=${questionId}`;
-      const res = await fetch(url, {
-        method: "DELETE",
-        headers,
-      });
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "Do you really want to remove this question?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, remove it!",
+    });
 
-      if (res.ok) {
-        setAssignedQuestions((prev) =>
-          prev.filter((q) => q.questionId !== questionId)
-        );
-        Swal.fire("Deleted", "Question removed", "success");
-      } else {
-        Swal.fire("Error", "Failed to remove", "error");
-      }
-    } catch (err) {
-      Swal.fire("Error", "Something went wrong", "error");
+    if (result.isConfirmed) {
+      setAssignedQuestions((prev) =>
+        prev.filter((q) => q.questionId !== questionId)
+      );
+      Swal.fire("Removed!", "Question has been removed.", "success");
     }
   };
 
-  // 💾 Save draft
+  // ✅ Save draft
   const handleSaveDraft = async () => {
     const payload = assignedQuestions.map((q, index) => ({
       questionId: q.questionId,
@@ -111,7 +111,9 @@ const AssignedQuestionsPage = () => {
       </Typography>
 
       {loading ? (
-        <Typography>Loading...</Typography>
+        <Box display="flex" justifyContent="center" my={3}>
+          <CircularProgress />
+        </Box>
       ) : assignedQuestions.length === 0 ? (
         <Typography>No questions assigned.</Typography>
       ) : (
@@ -142,8 +144,23 @@ const AssignedQuestionsPage = () => {
 
       <Divider sx={{ my: 2 }} />
 
-      <Button variant="contained" color="primary" fullWidth onClick={handleSaveDraft}>
+      <Button
+        variant="contained"
+        color="primary"
+        fullWidth
+        onClick={handleSaveDraft}
+        disabled={assignedQuestions.length === 0}
+      >
         Save Draft
+      </Button>
+
+      <Button
+        variant="outlined"
+        fullWidth
+        sx={{ mt: 2 }}
+        onClick={() => navigate(-1)}
+      >
+        Back
       </Button>
     </Paper>
   );
