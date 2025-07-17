@@ -64,7 +64,7 @@ const AssignedQuestionsPage = () => {
         display="flex"
         justifyContent="space-between"
         alignItems="center"
-        mb={2}
+        // mb={2}
       >
         <Typography variant="subtitle1">
           Your Exam ({assignedQuestions.length}/50)
