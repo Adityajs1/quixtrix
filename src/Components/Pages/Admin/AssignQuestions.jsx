@@ -175,9 +175,10 @@ const AssignQuestions = () => {
             })
           }
         >
-          Assigned Questions: {selectedQuestions.length}
+          Assigned Questions: {selectedQuestions.length} / {questions.length}
         </Button>
       </Box>
+
 
 
       {/* Loading state */}
