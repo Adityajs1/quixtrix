@@ -128,9 +128,15 @@ const AssignQuestions = () => {
     <Paper elevation={3} sx={{ p: 4 }}>
       {/* Header */}
       <Box p={3} display="flex" justifyContent="space-between" alignItems="center">
-        <Typography variant="h6">
-          Assign Questions for: {examName}
-        </Typography>
+        <Box>
+          <Typography variant="h5" fontWeight="bold" gutterBottom>
+            Assign Questions for: {examName}
+          </Typography>
+          <Typography variant="subtitle1" color="text.secondary">
+            Subject: {subject} | Grade: {gradeLevelId}
+          </Typography>
+        </Box>
+
 
         <Button
           variant="outlined"
@@ -200,7 +206,7 @@ const AssignQuestions = () => {
       )}
 
       {/* Assign button */}
-      {questions.length > 0 && (
+      {/* {questions.length > 0 && (
         <Box mt={3}>
           <Button
             variant="contained"
@@ -211,7 +217,7 @@ const AssignQuestions = () => {
             {assigning ? <CircularProgress size={20} color="inherit" /> : "Assign Selected Questions"}
           </Button>
         </Box>
-      )}
+      )} */}
     </Paper>
   );
 };
