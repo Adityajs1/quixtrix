@@ -7,6 +7,7 @@ import {
   Button,
   Divider,
   IconButton,
+  Alert,
   CircularProgress,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -19,6 +20,7 @@ const AssignedQuestionsPage = () => {
   const newlyAdded = location.state?.selectedQuestions || [];
 
   const [assignedQuestions, setAssignedQuestions] = useState([]);
+  const [showSaveReminder, setShowSaveReminder] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const token = sessionStorage.getItem("accessToken");
@@ -27,7 +29,7 @@ const AssignedQuestionsPage = () => {
     "Content-Type": "application/json",
   };
 
-  // ✅ Fetch ONLY assigned questions from API
+  // ✅ Fetch & merge newly added (only in memory)
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       try {
@@ -35,19 +37,20 @@ const AssignedQuestionsPage = () => {
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
           { headers }
         );
-
         const data = await response.json();
-        let apiQuestions = Array.isArray(data.examQuestions) ? data.examQuestions : [];
+        const apiQuestions = Array.isArray(data.examQuestions)
+          ? data.examQuestions
+          : [];
 
-        // Prevent duplicate merge
         const uniqueNew = newlyAdded.filter(
           (newQ) => !apiQuestions.some((q) => q.questionId === newQ.questionId)
         );
 
+        if (uniqueNew.length > 0) setShowSaveReminder(true);
+
         const merged = [...apiQuestions, ...uniqueNew];
         setAssignedQuestions(merged);
       } catch (error) {
-        console.error("Error fetching assigned questions:", error);
         Swal.fire("Error", "Failed to load assigned questions.", "error");
       } finally {
         setLoading(false);
@@ -57,11 +60,11 @@ const AssignedQuestionsPage = () => {
     fetchAssignedQuestions();
   }, [examId, newlyAdded]);
 
-  // ✅ Confirm before remove
+  // ❌ Remove immediately with confirmation + API call
   const handleRemove = async (questionId) => {
     const result = await Swal.fire({
       title: "Are you sure?",
-      text: "Do you really want to remove this question?",
+      text: "Do you want to remove this question?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#d33",
@@ -70,14 +73,28 @@ const AssignedQuestionsPage = () => {
     });
 
     if (result.isConfirmed) {
-      setAssignedQuestions((prev) =>
-        prev.filter((q) => q.questionId !== questionId)
-      );
-      Swal.fire("Removed!", "Question has been removed.", "success");
+      try {
+        const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions?ids=${questionId}`;
+        const res = await fetch(url, {
+          method: "DELETE",
+          headers,
+        });
+
+        if (res.ok) {
+          setAssignedQuestions((prev) =>
+            prev.filter((q) => q.questionId !== questionId)
+          );
+          Swal.fire("Removed!", "Question deleted from server.", "success");
+        } else {
+          Swal.fire("Error", "Failed to delete question.", "error");
+        }
+      } catch (err) {
+        Swal.fire("Error", "Something went wrong.", "error");
+      }
     }
   };
 
-  // ✅ Save draft
+  // 💾 Save Draft (new additions only saved here)
   const handleSaveDraft = async () => {
     const payload = assignedQuestions.map((q, index) => ({
       questionId: q.questionId,
@@ -96,6 +113,7 @@ const AssignedQuestionsPage = () => {
 
       if (res.ok) {
         Swal.fire("Saved", "Draft saved successfully", "success");
+        setShowSaveReminder(false); // Hide alert after save
       } else {
         Swal.fire("Error", "Failed to save draft", "error");
       }
@@ -110,6 +128,12 @@ const AssignedQuestionsPage = () => {
         Your Exam ({assignedQuestions.length}/50)
       </Typography>
 
+      {showSaveReminder && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          You’ve added new questions. Please click <strong>Save Draft</strong> to save your updated list.
+        </Alert>
+      )}
+
       {loading ? (
         <Box display="flex" justifyContent="center" my={3}>
           <CircularProgress />
@@ -117,7 +141,7 @@ const AssignedQuestionsPage = () => {
       ) : assignedQuestions.length === 0 ? (
         <Typography>No questions assigned.</Typography>
       ) : (
-        assignedQuestions.map((question, index) => (
+        assignedQuestions.map((question) => (
           <Box
             key={question.questionId}
             sx={{
