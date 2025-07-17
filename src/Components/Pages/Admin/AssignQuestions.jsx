@@ -132,52 +132,58 @@ const AssignQuestions = () => {
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       {/* Header */}
-      <Box
-        p={3}
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-      >
-        <Box display="flex" alignItems="center" gap={2}>
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackIcon />}
-            onClick={() => navigate(-1)}
-            sx={{
-              minWidth: '100px',
-              textTransform: 'none',
-              fontWeight: 'bold',
-            }}
-          >
-            Back
-          </Button>
-          <Box>
-            <Typography variant="h5" fontWeight="bold" gutterBottom>
-              Assign Questions for: {examName}
-            </Typography>
-            <Typography variant="subtitle1" color="text.secondary">
-              Subject: {subject} | Grade: {gradeLevelId}
-            </Typography>
-          </Box>
-        </Box>
+   <Box
+  p={3}
+  display="flex"
+  justifyContent="space-between"
+  alignItems="center"
+>
+  {/* Left: Back Button */}
+  <Box>
+    <Button
+      variant="outlined"
+      startIcon={<ArrowBackIcon />}
+      onClick={() => navigate(-1)}
+      sx={{
+        minWidth: '100px',
+        textTransform: 'none',
+        fontWeight: 'bold',
+      }}
+    >
+      Back
+    </Button>
+  </Box>
 
-        <Button
-          variant="outlined"
-          color="secondary"
-          onClick={() =>
-            navigate(`/dashboard/assigned-questions/${examId}`, {
-              state: {
-                selectedQuestions: questions.filter((q) =>
-                  selectedQuestions.includes(q.questionId)
-                ),
-                examName,
-              },
-            })
-          }
-        >
-          Exam ({selectedQuestions.length} / {questions.length})
-        </Button>
-      </Box>
+  {/* Center: Exam Info */}
+  <Box flex={1} textAlign="center">
+    <Typography variant="h5" fontWeight="bold" gutterBottom>
+      Assign Questions for: {examName}
+    </Typography>
+    <Typography variant="subtitle1" color="text.secondary">
+      Subject: {subject} | Grade: {gradeLevelId}
+    </Typography>
+  </Box>
+
+  {/* Right: Assigned Questions Button */}
+  <Box>
+    <Button
+      variant="outlined"
+      color="secondary"
+      onClick={() =>
+        navigate(`/dashboard/assigned-questions/${examId}`, {
+          state: {
+            selectedQuestions: questions.filter((q) =>
+              selectedQuestions.includes(q.questionId)
+            ),
+            examName,
+          },
+        })
+      }
+    >
+     Exam: {selectedQuestions.length} / {questions.length}
+    </Button>
+  </Box>
+</Box>
 
 
 
