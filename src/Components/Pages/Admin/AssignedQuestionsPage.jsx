@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import {
   Box,
   Paper,
@@ -13,6 +13,9 @@ import Swal from "sweetalert2";
 
 const AssignedQuestionsPage = () => {
   const { examId } = useParams();
+  const location = useLocation();
+  const newlyAdded = location.state?.selectedQuestions || [];
+
   const [assignedQuestions, setAssignedQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +25,7 @@ const AssignedQuestionsPage = () => {
     "Content-Type": "application/json",
   };
 
-  // FETCH QUESTIONS
+  // 🟦 Merge and Fetch All Assigned Questions
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       try {
@@ -32,24 +35,27 @@ const AssignedQuestionsPage = () => {
         );
 
         const data = await response.json();
-        console.log("Assigned questions:", data);
+        let apiQuestions = Array.isArray(data.examQuestions) ? data.examQuestions : [];
 
-        if (Array.isArray(data.examQuestions)) {
-          setAssignedQuestions(data.examQuestions);
-        } else {
-          console.error("Unexpected response format:", data);
-        }
+        // Prevent duplicates and merge newly added from AssignQuestions page
+        const uniqueNew = newlyAdded.filter(
+          (newQ) => !apiQuestions.some((q) => q.questionId === newQ.questionId)
+        );
+
+        const merged = [...apiQuestions, ...uniqueNew];
+        setAssignedQuestions(merged);
       } catch (error) {
-        console.error("Error fetching questions:", error);
+        console.error("Error fetching assigned questions:", error);
+        Swal.fire("Error", "Failed to load assigned questions.", "error");
       } finally {
         setLoading(false);
       }
     };
 
     fetchAssignedQuestions();
-  }, [examId]);
+  }, [examId, newlyAdded]);
 
-  // DELETE QUESTION
+  // ❌ Remove a question
   const handleRemove = async (questionId) => {
     try {
       const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions?ids=${questionId}`;
@@ -62,17 +68,16 @@ const AssignedQuestionsPage = () => {
         setAssignedQuestions((prev) =>
           prev.filter((q) => q.questionId !== questionId)
         );
-        Swal.fire("Deleted", "Question removed from exam", "success");
+        Swal.fire("Deleted", "Question removed", "success");
       } else {
-        Swal.fire("Error", "Failed to remove question", "error");
+        Swal.fire("Error", "Failed to remove", "error");
       }
     } catch (err) {
-      console.error(err);
       Swal.fire("Error", "Something went wrong", "error");
     }
   };
 
-  // SAVE DRAFT
+  // 💾 Save draft
   const handleSaveDraft = async () => {
     const payload = assignedQuestions.map((q, index) => ({
       questionId: q.questionId,
@@ -95,23 +100,12 @@ const AssignedQuestionsPage = () => {
         Swal.fire("Error", "Failed to save draft", "error");
       }
     } catch (error) {
-      console.error(error);
       Swal.fire("Error", "Something went wrong", "error");
     }
   };
 
   return (
-    <Paper
-      sx={{
-        p: 4,
-        width: "100%",
-        maxWidth: 600,
-        mx: "auto",
-        mt: 4,
-        boxShadow: 3,
-        borderRadius: 2,
-      }}
-    >
+    <Paper sx={{ p: 4, maxWidth: 600, mx: "auto", mt: 4 }}>
       <Typography variant="h6" gutterBottom>
         Your Exam ({assignedQuestions.length}/50)
       </Typography>
@@ -126,7 +120,7 @@ const AssignedQuestionsPage = () => {
             key={question.questionId}
             sx={{
               border: "1px solid #ccc",
-              borderRadius: "8px",
+              borderRadius: 2,
               p: 2,
               my: 1,
               display: "flex",
@@ -134,9 +128,7 @@ const AssignedQuestionsPage = () => {
               alignItems: "center",
             }}
           >
-            <Typography>
-              {question.questionText || `Question ID: ${question.questionId}`}
-            </Typography>
+            <Typography>{question.questionText}</Typography>
             <IconButton
               onClick={() => handleRemove(question.questionId)}
               size="small"
@@ -150,11 +142,8 @@ const AssignedQuestionsPage = () => {
 
       <Divider sx={{ my: 2 }} />
 
-      <Button variant="outlined" fullWidth sx={{ mb: 2 }}>
-        PREVIEW EXAM
-      </Button>
       <Button variant="contained" color="primary" fullWidth onClick={handleSaveDraft}>
-        SAVE DRAFT
+        Save Draft
       </Button>
     </Paper>
   );
