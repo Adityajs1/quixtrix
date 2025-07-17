@@ -5,6 +5,7 @@ import {
   Button,
   CircularProgress,
 } from "@mui/material";
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
@@ -131,22 +132,35 @@ const AssignQuestions = () => {
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       {/* Header */}
-      <Box p={3} display="flex" justifyContent="space-between" alignItems="center">
-        <Box>
-            <Button
-              variant="outlined"
-              fullWidth
-              sx={{ mt: 2 }}
-              onClick={() => navigate(-1)}
-            >
-              Back
-            </Button>
-          <Typography variant="h5" fontWeight="bold" gutterBottom>
-            Assign Questions for: {examName}
-          </Typography>
-          <Typography variant="subtitle1" color="text.secondary">
-            Subject: {subject} | Grade: {gradeLevelId}
-          </Typography>
+      import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+
+      <Box
+        p={3}
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+      >
+        <Box display="flex" alignItems="center" gap={2}>
+          <Button
+            variant="outlined"
+            startIcon={<ArrowBackIcon />}
+            onClick={() => navigate(-1)}
+            sx={{
+              minWidth: '100px',
+              textTransform: 'none',
+              fontWeight: 'bold',
+            }}
+          >
+            Back
+          </Button>
+          <Box>
+            <Typography variant="h5" fontWeight="bold" gutterBottom>
+              Assign Questions for: {examName}
+            </Typography>
+            <Typography variant="subtitle1" color="text.secondary">
+              Subject: {subject} | Grade: {gradeLevelId}
+            </Typography>
+          </Box>
         </Box>
 
         <Button
@@ -166,6 +180,7 @@ const AssignQuestions = () => {
           Assigned Questions: {selectedQuestions.length}
         </Button>
       </Box>
+
 
       {/* Loading state */}
       {loading ? (
@@ -212,9 +227,9 @@ const AssignQuestions = () => {
       )}
 
       {/* Assign button */}
-{/* <Box mt={3}> */}
-       
-            {/* </Box> */}
+      {/* <Box mt={3}> */}
+
+      {/* </Box> */}
       {/* {questions.length > 0 && (
         <Box mt={3}>
           <Button
