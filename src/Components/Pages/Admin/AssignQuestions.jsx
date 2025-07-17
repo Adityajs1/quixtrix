@@ -5,7 +5,7 @@ import {
   Button,
   CircularProgress,
 } from "@mui/material";
-import { useParams, useNavigate  } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 
@@ -122,9 +122,14 @@ const AssignQuestions = () => {
         <Typography variant="h6">
           Assign Questions for: {examName}
         </Typography>
-        <Button variant="outlined" color="secondary">
+        <Button
+          variant="outlined"
+          color="secondary"
+          onClick={() => navigate(`/dashboard/assigned-questions/${examId}`)}
+        >
           Assigned Questions: {selectedQuestions.length}
         </Button>
+
       </Box>
 
       {loading ? (

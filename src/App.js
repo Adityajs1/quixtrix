@@ -25,6 +25,8 @@ import Profile from "./Components/Pages/Dashboard/Profile";
 import StudentTableList from "./Components/Pages/Teacher/StudentList";
 import CreateStudentForm from "./Components/Pages/Teacher/CreateStudent";
 import Questions from "./Components/Pages/Admin/Questions";
+import AssignedQuestionsPage from "./Components/Pages/Admin/AssignedQuestionsPage";
+
 import ExamDashboard from "./Components/Pages/Admin/ExamDashboard";
 
 const isAuthenticated = () => {
@@ -115,7 +117,7 @@ function App() {
                 )
               }
             >
-              
+
               <Route path="profile" element={<Profile />} />
               <Route path="students" element={<StudentTableList />} />
               <Route path="create-student" element={<CreateStudentForm />} />
@@ -126,6 +128,10 @@ function App() {
               <Route path="exams" element={<ExamDashboard />} />
               <Route path="questions" element={<Questions />} />
               <Route path="/dashboard/assign-questions/:examId" element={<AssignQuestions />} />
+              <Route
+                path="/dashboard/assigned-questions/:examId"
+                element={<AssignedQuestionsPage />}
+              />
               <Route path="teacher-details/:teacherId" element={<TeacherDetails />} />
             </Route>
 
