@@ -123,10 +123,11 @@ const AssignedQuestionsPage = () => {
   };
 
   return (
-    <Paper sx={{ p: 4, maxWidth: 600, mx: "auto", mt: 4 }}>
+    <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
       <Typography variant="h6" gutterBottom>
-        Your Exam ({assignedQuestions.length}/50)
-      </Typography>
+  Your Exam ({assignedQuestions.length} Questions)
+</Typography>
+
 
       {showSaveReminder && (
         <Alert severity="info" sx={{ mb: 2 }}>
