@@ -175,7 +175,7 @@ const AssignQuestions = () => {
             })
           }
         >
-          Assigned Questions: {selectedQuestions.length} / {questions.length}
+          Exam ({selectedQuestions.length} / {questions.length})
         </Button>
       </Box>
 
