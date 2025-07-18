@@ -17,6 +17,7 @@ const AssignedQuestionsPage = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const examName = location.state?.examName || "Your Exam";
   const newlyAdded = location.state?.selectedQuestions || [];
 
   const [assignedQuestions, setAssignedQuestions] = useState([]);
@@ -124,9 +125,9 @@ const AssignedQuestionsPage = () => {
 
   return (
     <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
-      <Typography variant="h6" gutterBottom>
-  Your Exam ({assignedQuestions.length} Questions)
-</Typography>
+       <Typography variant="h6" gutterBottom>
+      {examName} ({assignedQuestions.length} Questions)
+    </Typography>
 
 
       {showSaveReminder && (
