@@ -82,16 +82,8 @@ function Dashboard({ children }) {
   }, [role, navigate]);
 
   useEffect(() => {
-    const path = location.pathname.split("/")[1];
-    if (
-      path === "admin-dashboard" ||
-      path === "teacher-dashboard" ||
-      path === "student-dashboard"
-    ) {
-      setSelectedMenu("home");
-    } else {
-      setSelectedMenu(path);
-    }
+    const path = location.pathname.split("/")[2]; // Use index 2 for nested dashboard routes
+    setSelectedMenu(path || "home");
   }, [location]);
 
   const handleMenuItemClick = async (menuKey) => {
@@ -216,14 +208,17 @@ function Dashboard({ children }) {
                 sx={{
                   backgroundColor:
                     selectedMenu === item.key ? "#e0f7fa" : "transparent",
+                  color: selectedMenu === item.key ? "#007c91" : "inherit",
+                  fontWeight: selectedMenu === item.key ? "bold" : "normal",
                   "&:hover": {
                     backgroundColor: "#b2ebf2",
                   },
                   borderLeft:
                     selectedMenu === item.key
-                      ? "4px solid #00acc1"
+                      ? "4px solid #008ac1ff"
                       : "4px solid transparent",
                   pl: collapsed ? 1 : 2,
+                  transition: "all 0.3s ease",
                 }}
               >
                 <ListItemIcon>{item.icon}</ListItemIcon>
@@ -235,26 +230,16 @@ function Dashboard({ children }) {
       </Box>
 
       {/* Main Content */}
-      <Box
-        sx={{
-          flexGrow: 1,
-          p: 2,
-          marginLeft: `${currentDrawerWidth}px`,
-          transition: "margin-left 0.3s",
-        }}
-      >
-        {role === "ADMIN" && selectedMenu === "teachers" && (
-          <AdminDashboard selectedMenu={selectedMenu} />
-        )}
-        {role === "ADMIN" && selectedMenu === "exams" && <ExamDashboard />}
-        {role === "ADMIN" && selectedMenu === "questions" && <Questions />}
-        {selectedMenu === "students" && <StudentTableList />}
-        {selectedMenu === "createStudent" && role === "TEACHER" && (
-          <CreateStudentForm />
-        )}
-        <Outlet />
-        {children}
-      </Box>
+    <Box
+  sx={{
+    flexGrow: 1,
+    p: 2,
+    marginLeft: `${currentDrawerWidth}px`,
+    transition: "margin-left 0.3s",
+  }}
+>
+  <Outlet />
+</Box>
     </>
   );
 }
