@@ -45,6 +45,13 @@ const ExamDashboard = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const location = useLocation();
+useEffect(() => {
+  if (location.state) {
+    setSelectedGrade(location.state.selectedGrade || "");
+    setSelectedSubject(location.state.selectedSubject || "");
+  }
+}, [location.state]);
   const [newExam, setNewExam] = useState({
     examName: "",
     state: "",
