@@ -325,7 +325,14 @@ const handleassignquestion = (exam) => {
   }).toString();
 
   // navigate(`/dashboard/assign-questions?${query}`);
-  navigate(`/dashboard/assign-questions/${exam.examId}`);
+  // navigate(`/dashboard/assign-questions/${exam.examId}`);
+
+  navigate(`/dashboard/assign-questions/${exam.examId}`, {
+  state: {
+    selectedGrade: exam.gradeLevelId,
+    selectedSubject: exam.subject,
+  }
+});
 };
 
 

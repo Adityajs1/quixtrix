@@ -140,18 +140,24 @@ const AssignQuestions = () => {
 >
   {/* Left: Back Button */}
   <Box>
-    <Button
-      variant="outlined"
-      startIcon={<ArrowBackIcon />}
-      onClick={() => navigate(-1)}
-      sx={{
-        minWidth: '100px',
-        textTransform: 'none',
-        fontWeight: 'bold',
-      }}
-    >
-      Back
-    </Button>
+<Button
+  variant="outlined"
+  startIcon={<ArrowBackIcon />}
+  onClick={() => navigate("/dashboard/exams", {
+    state: {
+      selectedGrade,
+      selectedSubject
+    }
+  })}
+  sx={{
+    minWidth: '100px',
+    textTransform: 'none',
+    fontWeight: 'bold',
+  }}
+>
+  Back
+</Button>
+
   </Box>
 
   {/* Center: Exam Info */}

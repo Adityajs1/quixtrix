@@ -18,6 +18,7 @@ const AssignedQuestionsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const examName = location.state?.examName || "Your Exam";
+  const { selectedGrade, selectedSubject, selectedState } = location.state || {};
   const newlyAdded = location.state?.selectedQuestions || [];
 
   const [assignedQuestions, setAssignedQuestions] = useState([]);
