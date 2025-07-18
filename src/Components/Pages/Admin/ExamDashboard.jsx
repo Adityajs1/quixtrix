@@ -32,6 +32,8 @@ import { FormControl, InputLabel } from "@mui/material";
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
 
 
 const ExamDashboard = () => {
