@@ -9,7 +9,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
-
+import { useLocation } from 'react-router-dom';
 const AssignQuestions = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
@@ -21,6 +21,8 @@ const AssignQuestions = () => {
   const [alreadyAssigned, setAlreadyAssigned] = useState([]);
   const [loading, setLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const location = useLocation();
+const { selectedGrade, selectedSubject } = location.state || {};
 
   // ✅ Fetch exam details, questions, and already assigned ones
   useEffect(() => {
