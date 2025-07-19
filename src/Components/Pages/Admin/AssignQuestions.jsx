@@ -223,7 +223,7 @@ const { selectedGrade, selectedSubject } = location.state || {};
 
             {alreadyAssigned.includes(question.questionId) ? (
               <Button variant="contained" disabled size="small" color="success">
-                Already Selected
+                Already Added
               </Button>
             ) : (
               <Button
