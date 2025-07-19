@@ -337,9 +337,9 @@ const handleassignquestion = (exam) => {
   // navigate(`/dashboard/assign-questions?${query}`);
   // navigate(`/dashboard/assign-questions/${exam.examId}`);
 
-navigate(`/dashboard/assign-questions/${examId}`, {
+navigate(`/dashboard/assign-questions/${exam.examId}`, {
   state: {
-    examName: "Maths Final",
+    // examName: "Maths Final",
     selectedGrade: gradeLevelId,
     selectedSubject: subjectId,
     selectedState: selectedStateValue
