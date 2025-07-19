@@ -173,24 +173,23 @@ const { selectedGrade, selectedSubject } = location.state || {};
   </Box>
 
   {/* Right: Assigned Questions Button */}
-  <Box>
-    <Button
-      variant="outlined"
-      color="secondary"
-      onClick={() =>
-        navigate(`/dashboard/assigned-questions/${examId}`, {
-          state: {
-            selectedQuestions: questions.filter((q) =>
-              selectedQuestions.includes(q.questionId)
-            ),
-            examName,
-          },
-        })
-      }
-    >
-     Exam: {selectedQuestions.length} / {questions.length}
-    </Button>
-  </Box>
+<Button
+  variant="outlined"
+  color="secondary"
+  onClick={() =>
+    navigate(`/dashboard/assigned-questions/${examId}`, {
+      state: {
+        selectedQuestions: questions.filter((q) =>
+          selectedQuestions.includes(q.questionId)
+        ),
+        examName,
+      },
+    })
+  }
+>
+  Exam: {alreadyAssigned.length} / {questions.length}
+</Button>
+
 </Box>
 
 
