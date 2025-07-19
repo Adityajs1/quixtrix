@@ -330,7 +330,7 @@ const handleassignquestion = (exam) => {
   const query = new URLSearchParams({
     gradeLevel: exam.gradeLevelId,
     subject: exam.subject,
-    // examName: exam.examName,
+    state: exam.state,
     examId: exam.examId, 
   }).toString();
 
