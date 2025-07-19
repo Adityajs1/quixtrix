@@ -52,7 +52,7 @@ useEffect(() => {
   if (location.state) {
     setSelectedGrade(location.state.selectedGrade || "");
     setSelectedSubject(location.state.selectedSubject || "");
-    setSelectedSubject(location.state.selectedState || "");
+    setSelectedState(location.state.selectedState || "");
   }
 }, [location.state]);
   const [newExam, setNewExam] = useState({
