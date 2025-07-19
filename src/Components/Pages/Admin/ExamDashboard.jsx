@@ -37,23 +37,24 @@ import { useEffect } from 'react';
 
 
 const ExamDashboard = () => {
-  const ExamDashboard = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-
-  // ✅ Initial state using location.state (if available)
+  const [questionList, setQuestionList] = useState([]);
   const [selectedState, setSelectedState] = useState(location.state?.selectedState || "");
   const [selectedSubject, setSelectedSubject] = useState(location.state?.selectedSubject || "");
   const [selectedGrade, setSelectedGrade] = useState(location.state?.selectedGrade || "");
-
-  const [questionList, setQuestionList] = useState([]);
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-
+  const location = useLocation();
+  useEffect(() => {
+    if (location.state) {
+      setSelectedGrade(location.state.selectedGrade || "");
+      setSelectedSubject(location.state.selectedSubject || "");
+      setSelectedState(location.state.selectedState || "");
+    }
+  }, [location.state]);
   const [newExam, setNewExam] = useState({
     examName: "",
     state: "",
@@ -62,6 +63,7 @@ const ExamDashboard = () => {
     year: "",
   });
 
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editExam, setEditExam] = useState({
     examName: "",
     state: "",
@@ -69,15 +71,6 @@ const ExamDashboard = () => {
     gradeLevelId: "",
     year: "",
   });
-
-  // ✅ If needed to sync again from location.state
-  useEffect(() => {
-    if (location.state) {
-      setSelectedGrade(location.state.selectedGrade || "");
-      setSelectedSubject(location.state.selectedSubject || "");
-      setSelectedState(location.state.selectedState || "");
-    }
-  }, [location.state]);
 
   const fetchExams = async () => {
     setLoading(true);
