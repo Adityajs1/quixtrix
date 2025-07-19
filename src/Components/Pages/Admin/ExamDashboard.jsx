@@ -39,9 +39,9 @@ import { useEffect } from 'react';
 const ExamDashboard = () => {
   const navigate = useNavigate();
   const [questionList, setQuestionList] = useState([]);
-  const [selectedState, setSelectedState] = useState(location.state?.selectedState || "");
-  const [selectedSubject, setSelectedSubject] = useState(location.state?.selectedSubject || "");
-  const [selectedGrade, setSelectedGrade] = useState(location.state?.selectedGrade || "");
+  const [selectedState, setSelectedState] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("");
+  const [selectedGrade, setSelectedGrade] = useState("");
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
