@@ -52,7 +52,6 @@ useEffect(() => {
   if (location.state) {
     setSelectedGrade(location.state.selectedGrade || "");
     setSelectedSubject(location.state.selectedSubject || "");
-    setSelectedState(location.state.selectedState || "");
   }
 }, [location.state]);
   const [newExam, setNewExam] = useState({
@@ -330,7 +329,7 @@ const handleassignquestion = (exam) => {
   const query = new URLSearchParams({
     gradeLevel: exam.gradeLevelId,
     subject: exam.subject,
-    state: exam.state,
+    // examName: exam.examName,
     examId: exam.examId, 
   }).toString();
 
