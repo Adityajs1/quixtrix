@@ -173,7 +173,8 @@ const { selectedGrade, selectedSubject } = location.state || {};
   </Box>
 
   {/* Right: Assigned Questions Button */}
-<Button
+  <Box>
+    <Button
   variant="outlined"
   color="secondary"
   onClick={() =>
@@ -187,9 +188,10 @@ const { selectedGrade, selectedSubject } = location.state || {};
     })
   }
 >
-  Exam: {alreadyAssigned.length} / {questions.length}
+  Exam: {alreadyAssigned.length + selectedQuestions.length} / {questions.length}
 </Button>
 
+  </Box>
 </Box>
 
 
