@@ -48,13 +48,13 @@ const ExamDashboard = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const location = useLocation();
-  useEffect(() => {
-    if (location.state) {
-      setSelectedGrade(location.state.selectedGrade || "");
-      setSelectedSubject(location.state.selectedSubject || "");
-      setSelectedState(location.state.selectedState || "");
-    }
-  }, [location.state]);
+useEffect(() => {
+  if (location.state) {
+    setSelectedGrade(location.state.selectedGrade || "");
+    setSelectedSubject(location.state.selectedSubject || "");
+    setSelectedState(location.state.selectedState || "");
+  }
+}, [location.state]);
   const [newExam, setNewExam] = useState({
     examName: "",
     state: "",
@@ -337,10 +337,12 @@ const handleassignquestion = (exam) => {
   // navigate(`/dashboard/assign-questions?${query}`);
   // navigate(`/dashboard/assign-questions/${exam.examId}`);
 
-  navigate(`/dashboard/assign-questions/${exam.examId}`, {
+navigate(`/dashboard/assign-questions/${examId}`, {
   state: {
-    selectedGrade: exam.gradeLevelId,
-    selectedSubject: exam.subject,
+    examName: "Maths Final",
+    selectedGrade: gradeLevelId,
+    selectedSubject: subjectId,
+    selectedState: selectedStateValue
   }
 });
 };
