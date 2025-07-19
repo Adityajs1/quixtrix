@@ -37,14 +37,14 @@ import { useEffect } from 'react';
 
 
 const ExamDashboard = () => {
+  const ExamDashboard = () => {
   const navigate = useNavigate();
-  const location = useLocation(); // ✅ Fix: Initialize location
-  const { selectedGrade, selectedSubject, selectedState } = location.state || {};
+  const location = useLocation();
 
-  // ✅ Use received state values as default
-  const [selectedState, setSelectedState] = useState(selectedState || "");
-  const [selectedSubject, setSelectedSubject] = useState(selectedSubject || "");
-  const [selectedGrade, setSelectedGrade] = useState(selectedGrade || "");
+  // ✅ Initial state using location.state (if available)
+  const [selectedState, setSelectedState] = useState(location.state?.selectedState || "");
+  const [selectedSubject, setSelectedSubject] = useState(location.state?.selectedSubject || "");
+  const [selectedGrade, setSelectedGrade] = useState(location.state?.selectedGrade || "");
 
   const [questionList, setQuestionList] = useState([]);
   const [exams, setExams] = useState([]);
@@ -52,6 +52,7 @@ const ExamDashboard = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const [newExam, setNewExam] = useState({
     examName: "",
@@ -61,16 +62,6 @@ const ExamDashboard = () => {
     year: "",
   });
 
-  // ✅ Optional: Persist state on reload
-  useEffect(() => {
-    if (location.state) {
-      setSelectedGrade(location.state.selectedGrade || "");
-      setSelectedSubject(location.state.selectedSubject || "");
-      setSelectedState(location.state.selectedState || "");
-    }
-  }, [location.state]);
-
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editExam, setEditExam] = useState({
     examName: "",
     state: "",
@@ -78,6 +69,15 @@ const ExamDashboard = () => {
     gradeLevelId: "",
     year: "",
   });
+
+  // ✅ If needed to sync again from location.state
+  useEffect(() => {
+    if (location.state) {
+      setSelectedGrade(location.state.selectedGrade || "");
+      setSelectedSubject(location.state.selectedSubject || "");
+      setSelectedState(location.state.selectedState || "");
+    }
+  }, [location.state]);
 
   const fetchExams = async () => {
     setLoading(true);
