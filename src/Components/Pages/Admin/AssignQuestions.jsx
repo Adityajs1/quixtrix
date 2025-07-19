@@ -191,21 +191,18 @@ const AssignQuestions = () => {
           size="small"
           fullWidth
         />
-   <TextField
+        <TextField
           select
-          size="small"
-          variant="outlined"
           label="Difficulty"
           value={difficulty}
           onChange={(e) => setDifficulty(e.target.value)}
+          size="small"
           sx={{ minWidth: 150 }}
         >
           <MenuItem value="">All</MenuItem>
-          {difficultyOptions.map((d) => (
-            <MenuItem key={d} value={d}>
-              {d}
-            </MenuItem>
-          ))}
+          <MenuItem value="Easy">Easy</MenuItem>
+          <MenuItem value="Medium">Medium</MenuItem>
+          <MenuItem value="Hard">Hard</MenuItem>
         </TextField>
       </Box>
 
