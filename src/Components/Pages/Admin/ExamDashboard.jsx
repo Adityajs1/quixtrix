@@ -35,6 +35,8 @@ import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 
+import { useLocation } from 'react-router-dom';
+
 
 const ExamDashboard = () => {
   const navigate = useNavigate();
@@ -47,14 +49,12 @@ const ExamDashboard = () => {
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const location = useLocation();
-useEffect(() => {
-  if (location.state) {
-    setSelectedGrade(location.state.selectedGrade || "");
-    setSelectedSubject(location.state.selectedSubject || "");
-    setSelectedState(location.state.selectedState || "");
-  }
-}, [location.state]);
+const location = useLocation();
+const {
+  gradeLevelId,
+  subjectId,
+  selectedStateValue,
+} = location.state || {};
   const [newExam, setNewExam] = useState({
     examName: "",
     state: "",

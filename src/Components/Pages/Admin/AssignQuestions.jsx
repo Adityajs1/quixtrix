@@ -21,8 +21,9 @@ const AssignQuestions = () => {
   const [alreadyAssigned, setAlreadyAssigned] = useState([]);
   const [loading, setLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
-  const location = useLocation();
-const { selectedGrade, selectedSubject, selectedState } = location.state || {};
+const location = useLocation();
+const {  selectedGrade, selectedSubject, selectedState } = location.state || {};
+
 
 
   // ✅ Fetch exam details, questions, and already assigned ones
