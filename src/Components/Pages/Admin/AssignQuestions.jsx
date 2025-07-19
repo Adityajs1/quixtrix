@@ -22,7 +22,8 @@ const AssignQuestions = () => {
   const [loading, setLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
   const location = useLocation();
-const { selectedGrade, selectedSubject } = location.state || {};
+const { selectedGrade, selectedSubject, selectedState } = location.state || {};
+
 
   // ✅ Fetch exam details, questions, and already assigned ones
   useEffect(() => {
@@ -148,7 +149,8 @@ const { selectedGrade, selectedSubject } = location.state || {};
   onClick={() => navigate("/dashboard/exams", {
     state: {
       selectedGrade,
-      selectedSubject
+      selectedSubject,
+      selectedState,
     }
   })}
   sx={{
