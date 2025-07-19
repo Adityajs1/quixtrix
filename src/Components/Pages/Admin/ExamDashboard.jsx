@@ -38,22 +38,21 @@ import { useEffect } from 'react';
 
 const ExamDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation(); // ✅ Fix: Initialize location
+  const { selectedGrade, selectedSubject, selectedState } = location.state || {};
+
+  // ✅ Use received state values as default
+  const [selectedState, setSelectedState] = useState(selectedState || "");
+  const [selectedSubject, setSelectedSubject] = useState(selectedSubject || "");
+  const [selectedGrade, setSelectedGrade] = useState(selectedGrade || "");
+
   const [questionList, setQuestionList] = useState([]);
-  const [selectedState, setSelectedState] = useState("");
-  const [selectedSubject, setSelectedSubject] = useState("");
-  const [selectedGrade, setSelectedGrade] = useState("");
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const location = useLocation();
-useEffect(() => {
-  if (location.state) {
-    setSelectedGrade(location.state.selectedGrade || "");
-    setSelectedSubject(location.state.selectedSubject || "");
-  }
-}, [location.state]);
+
   const [newExam, setNewExam] = useState({
     examName: "",
     state: "",
@@ -61,6 +60,15 @@ useEffect(() => {
     gradeLevelId: "",
     year: "",
   });
+
+  // ✅ Optional: Persist state on reload
+  useEffect(() => {
+    if (location.state) {
+      setSelectedGrade(location.state.selectedGrade || "");
+      setSelectedSubject(location.state.selectedSubject || "");
+      setSelectedState(location.state.selectedState || "");
+    }
+  }, [location.state]);
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editExam, setEditExam] = useState({
