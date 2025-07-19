@@ -53,12 +53,11 @@ useEffect(() => {
     setSelectedGrade(location.state.selectedGrade || "");
     setSelectedSubject(location.state.selectedSubject || "");
     setSelectedState(location.state.selectedState || "");
+    fetchExams();
   }
 }, [location.state]);
 
-useEffect(() => {
-  fetchExams();
-}, [selectedGrade, selectedSubject, selectedState]);
+
 
   const [newExam, setNewExam] = useState({
     examName: "",
