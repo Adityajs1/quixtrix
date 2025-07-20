@@ -264,7 +264,7 @@ const AssignQuestions = () => {
       )}
 
       {/* Assign Button */}
-      {questions.length > 0 && (
+      {/* {questions.length > 0 && (
         <Box mt={3} textAlign="center">
           <Button
             variant="contained"
@@ -275,7 +275,7 @@ const AssignQuestions = () => {
             {assigning ? <CircularProgress size={20} color="inherit" /> : "Assign Selected Questions"}
           </Button>
         </Box>
-      )}
+      )} */}
     </Paper>
   );
 };
