@@ -120,15 +120,7 @@ const handleSaveDraft = async () => {
         timer: 1500,
         showConfirmButton: false,
       });
-      setTimeout(() => {
-        navigate("/dashboard/exams", {
-          state: {
-            selectedGrade,
-            selectedSubject,
-            selectedState,
-          },
-        });
-      }, 1500);
+      setTimeout(() => navigate(-1), 1500);
     } else {
       Swal.fire("Error", "Failed to save draft", "error");
     }
