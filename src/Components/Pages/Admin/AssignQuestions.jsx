@@ -22,6 +22,7 @@ const AssignQuestions = () => {
   const [examName, setExamName] = useState("");
   const [subject, setSubject] = useState("");
   const [gradeLevelId, setGradeLevelId] = useState("");
+  const [year, setYear] = useState("");
   const [selectedQuestions, setSelectedQuestions] = useState([]);
   const [alreadyAssigned, setAlreadyAssigned] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -41,10 +42,11 @@ const AssignQuestions = () => {
           { headers: { Authorization: `Bearer ${token}` } }
         );
         const exam = await examRes.json();
-        const { subject, gradeLevelId, examName } = exam;
+        const { subject, gradeLevelId, examName, year } = exam;
         setExamName(examName);
         setSubject(subject);
         setGradeLevelId(gradeLevelId);
+        setYear(year || "N/A");
 
         const query = new URLSearchParams({
           subject,
@@ -76,15 +78,6 @@ const AssignQuestions = () => {
 
     if (examId) fetchExamAndQuestions();
   }, [examId]);
-
-  useEffect(() => {
-    if (!questions.length) return;
-    setFiltering(true);
-    const timeout = setTimeout(() => {
-      setFiltering(false);
-    }, 300); // short delay to simulate filtering
-    return () => clearTimeout(timeout);
-  }, [searchTerm, difficulty]);
 
   const handleToggle = (questionId) => {
     setSelectedQuestions((prev) =>
@@ -134,69 +127,75 @@ const AssignQuestions = () => {
     }
   };
 
+  const filteredQuestions = questions.filter(
+    (q) =>
+      q.questionText.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      (difficulty ? q.difficulty === difficulty : true)
+  );
+
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       {/* Header */}
       <Box p={3} display="flex" justifyContent="space-between" alignItems="center">
-        <Box>
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackIcon />}
-            onClick={() =>
-              navigate("/dashboard/exams", {
-                state: {
-                  selectedGrade,
-                  selectedSubject,
-                  selectedState,
-                },
-              })
-            }
-            sx={{
-              minWidth: "100px",
-              textTransform: "none",
-              fontWeight: "bold",
-            }}
-          >
-            Back
-          </Button>
-        </Box>
+        <Button
+          variant="outlined"
+          startIcon={<ArrowBackIcon />}
+          onClick={() =>
+            navigate("/dashboard/exams", {
+              state: {
+                selectedGrade,
+                selectedSubject,
+                selectedState,
+              },
+            })
+          }
+          sx={{
+            minWidth: "100px",
+            textTransform: "none",
+            fontWeight: "bold",
+          }}
+        >
+          Back
+        </Button>
 
         <Box flex={1} textAlign="center">
           <Typography variant="h5" fontWeight="bold" gutterBottom>
             Assign Questions for: {examName}
           </Typography>
           <Typography variant="subtitle1" color="text.secondary">
-            Subject: {subject} | Grade: {gradeLevelId}
+            Subject: {subject} | Grade: {gradeLevelId} | Year: {year}
           </Typography>
         </Box>
 
-        <Box>
-          <Button
-            variant="outlined"
-            color="secondary"
-            onClick={() =>
-              navigate(`/dashboard/assigned-questions/${examId}`, {
-                state: {
-                  selectedQuestions: questions.filter((q) =>
-                    selectedQuestions.includes(q.questionId)
-                  ),
-                  examName,
-                },
-              })
-            }
-          >
-            Exam: {alreadyAssigned.length + selectedQuestions.length} / {questions.length}
-          </Button>
-        </Box>
+        <Button
+          variant="outlined"
+          color="secondary"
+          onClick={() =>
+            navigate(`/dashboard/assigned-questions/${examId}`, {
+              state: {
+                selectedQuestions: questions.filter((q) =>
+                  selectedQuestions.includes(q.questionId)
+                ),
+                examName,
+              },
+            })
+          }
+        >
+          Exam: {alreadyAssigned.length + selectedQuestions.length} / {questions.length}
+        </Button>
       </Box>
 
-      {/* Search + Difficulty Filter */}
+      {/* Search + Filter */}
       <Box display="flex" gap={2} mb={3}>
         <TextField
           variant="outlined"
           placeholder="Search questions..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => {
+            setFiltering(true);
+            setSearchTerm(e.target.value);
+            setTimeout(() => setFiltering(false), 500);
+          }}
           size="small"
           fullWidth
         />
@@ -204,7 +203,11 @@ const AssignQuestions = () => {
           select
           label="Difficulty"
           value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value)}
+          onChange={(e) => {
+            setFiltering(true);
+            setDifficulty(e.target.value);
+            setTimeout(() => setFiltering(false), 500);
+          }}
           size="small"
           sx={{ minWidth: 150 }}
         >
@@ -216,79 +219,63 @@ const AssignQuestions = () => {
       </Box>
 
       {/* Question List */}
-      {loading ? (
+      {loading || filtering ? (
         <Box display="flex" justifyContent="center" my={5}>
           <CircularProgress />
         </Box>
-      ) : filtering ? (
-        <Box display="flex" justifyContent="center" alignItems="center" my={5}>
-          <CircularProgress size={24} />
-          <Typography ml={2}>Filtering questions...</Typography>
-        </Box>
-      ) : (() => {
-          const filteredQuestions = questions.filter((q) =>
-            q.questionText.toLowerCase().includes(searchTerm.toLowerCase()) &&
-            (difficulty ? q.difficulty === difficulty : true)
-          );
-
-          if (filteredQuestions.length === 0) {
-            return (
-              <Box textAlign="center" my={5}>
-                <Typography variant="subtitle1" color="text.secondary">
-                  No questions found.
-                </Typography>
-              </Box>
-            );
-          }
-
-          return filteredQuestions.map((question, index) => (
-            <Box
-              key={index}
-              display="flex"
-              alignItems="center"
-              justifyContent="space-between"
-              mb={1}
-              p={2}
-              border="1px solid #ccc"
-              borderRadius={2}
-            >
-              <Box>
-                <Typography variant="body1">{question.questionText}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {question.description || "No description"}
-                </Typography>
-              </Box>
-
-              {alreadyAssigned.includes(question.questionId) ? (
-                <Button variant="contained" disabled size="small" color="success">
-                  Already Added
-                </Button>
-              ) : (
-                <Button
-                  variant={
-                    selectedQuestions.includes(question.questionId)
-                      ? "outlined"
-                      : "contained"
-                  }
-                  color={
-                    selectedQuestions.includes(question.questionId)
-                      ? "error"
-                      : "primary"
-                  }
-                  size="small"
-                  onClick={() => handleToggle(question.questionId)}
-                >
-                  {selectedQuestions.includes(question.questionId)
-                    ? "Remove"
-                    : "Add to Exam"}
-                </Button>
-              )}
+      ) : filteredQuestions.length === 0 ? (
+        <Typography textAlign="center" color="text.secondary" mt={5}>
+          No questions found.
+        </Typography>
+      ) : (
+        filteredQuestions.map((question, index) => (
+          <Box
+            key={index}
+            display="flex"
+            alignItems="center"
+            justifyContent="space-between"
+            mb={1}
+            p={2}
+            border="1px solid #ccc"
+            borderRadius={2}
+          >
+            <Box>
+              <Typography variant="body1">{question.questionText}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {question.description || "No description"}
+              </Typography>
+              <Typography variant="caption" color="primary">
+                Difficulty: {question.difficulty}
+              </Typography>
             </Box>
-          ));
-        })()
-      }
 
-  
+            {alreadyAssigned.includes(question.questionId) ? (
+              <Button variant="contained" disabled size="small" color="success">
+                Already Added
+              </Button>
+            ) : (
+              <Button
+                variant={
+                  selectedQuestions.includes(question.questionId)
+                    ? "outlined"
+                    : "contained"
+                }
+                color={
+                  selectedQuestions.includes(question.questionId)
+                    ? "error"
+                    : "primary"
+                }
+                size="small"
+                onClick={() => handleToggle(question.questionId)}
+              >
+                {selectedQuestions.includes(question.questionId)
+                  ? "Remove"
+                  : "Add to Exam"}
+              </Button>
+            )}
+          </Box>
+        ))
+      )}
     </Paper>
   );
 };
