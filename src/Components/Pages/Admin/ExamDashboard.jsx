@@ -53,8 +53,14 @@ useEffect(() => {
     setSelectedGrade(location.state.selectedGrade || "");
     setSelectedSubject(location.state.selectedSubject || "");
     setSelectedState(location.state.selectedState || "");
-     }
+  }
 }, [location.state]);
+
+useEffect(() => {
+  if (selectedGrade && selectedSubject && selectedState) {
+    fetchExams();
+  }
+}, [selectedGrade, selectedSubject, selectedState]);
 
 
 
