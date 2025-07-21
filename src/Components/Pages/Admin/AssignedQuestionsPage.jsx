@@ -96,33 +96,46 @@ const AssignedQuestionsPage = () => {
     }
   };
 
-  // 💾 Save Draft (new additions only saved here)
-  const handleSaveDraft = async () => {
-    const payload = assignedQuestions.map((q, index) => ({
-      questionId: q.questionId,
-      questionOrder: index + 1,
-    }));
+const handleSaveDraft = async () => {
+  const payload = assignedQuestions.map((q, index) => ({
+    questionId: q.questionId,
+    questionOrder: index + 1,
+  }));
 
-    try {
-      const res = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
-        {
-          method: "POST",
-          headers,
-          body: JSON.stringify(payload),
-        }
-      );
-
-      if (res.ok) {
-        Swal.fire("Saved", "Draft saved successfully", "success");
-        setShowSaveReminder(false); // Hide alert after save
-      } else {
-        Swal.fire("Error", "Failed to save draft", "error");
+  try {
+    const res = await fetch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
       }
-    } catch (error) {
-      Swal.fire("Error", "Something went wrong", "error");
+    );
+
+    if (res.ok) {
+      Swal.fire({
+        icon: "success",
+        title: "Saved",
+        text: "Draft saved successfully",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      setTimeout(() => {
+        navigate("/dashboard/exams", {
+          state: {
+            selectedGrade,
+            selectedSubject,
+            selectedState,
+          },
+        });
+      }, 1500);
+    } else {
+      Swal.fire("Error", "Failed to save draft", "error");
     }
-  };
+  } catch (error) {
+    Swal.fire("Error", "Something went wrong", "error");
+  }
+};
 
   return (
     <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
