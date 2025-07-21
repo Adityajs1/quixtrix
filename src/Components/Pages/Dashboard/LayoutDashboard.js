@@ -87,6 +87,9 @@ function Dashboard({ children }) {
   // Manually assign 'exams' as selected if we are on assigned-questions route
   if (fullPath.startsWith("/dashboard/assigned-questions")) {
     setSelectedMenu("exams");
+  }
+    if (fullPath.startsWith("/dashboard/assign-questions")) {
+    setSelectedMenu("exams");
   } else {
     const path = fullPath.split("/")[2];
     setSelectedMenu(path || "home");
