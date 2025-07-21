@@ -81,10 +81,18 @@ function Dashboard({ children }) {
     }
   }, [role, navigate]);
 
-  useEffect(() => {
-    const path = location.pathname.split("/")[2]; // Use index 2 for nested dashboard routes
+ useEffect(() => {
+  const fullPath = location.pathname;
+
+  // Manually assign 'exams' as selected if we are on assigned-questions route
+  if (fullPath.startsWith("/dashboard/assigned-questions")) {
+    setSelectedMenu("exams");
+  } else {
+    const path = fullPath.split("/")[2];
     setSelectedMenu(path || "home");
-  }, [location]);
+  }
+}, [location]);
+
 
   const handleMenuItemClick = async (menuKey) => {
     setSelectedMenu(menuKey);
