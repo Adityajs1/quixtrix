@@ -7,7 +7,7 @@ import {
   TextField,
   MenuItem,
 } from "@mui/material";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
@@ -26,9 +26,9 @@ const AssignQuestions = () => {
   const [alreadyAssigned, setAlreadyAssigned] = useState([]);
   const [loading, setLoading] = useState(false);
   const [assigning, setAssigning] = useState(false);
-
   const [searchTerm, setSearchTerm] = useState("");
   const [difficulty, setDifficulty] = useState("");
+  const [filtering, setFiltering] = useState(false);
 
   useEffect(() => {
     const fetchExamAndQuestions = async () => {
@@ -76,6 +76,15 @@ const AssignQuestions = () => {
 
     if (examId) fetchExamAndQuestions();
   }, [examId]);
+
+  useEffect(() => {
+    if (!questions.length) return;
+    setFiltering(true);
+    const timeout = setTimeout(() => {
+      setFiltering(false);
+    }, 300); // short delay to simulate filtering
+    return () => clearTimeout(timeout);
+  }, [searchTerm, difficulty]);
 
   const handleToggle = (questionId) => {
     setSelectedQuestions((prev) =>
@@ -143,9 +152,9 @@ const AssignQuestions = () => {
               })
             }
             sx={{
-              minWidth: '100px',
-              textTransform: 'none',
-              fontWeight: 'bold',
+              minWidth: "100px",
+              textTransform: "none",
+              fontWeight: "bold",
             }}
           >
             Back
@@ -211,13 +220,28 @@ const AssignQuestions = () => {
         <Box display="flex" justifyContent="center" my={5}>
           <CircularProgress />
         </Box>
-      ) : (
-        questions
-          .filter((q) =>
+      ) : filtering ? (
+        <Box display="flex" justifyContent="center" alignItems="center" my={5}>
+          <CircularProgress size={24} />
+          <Typography ml={2}>Filtering questions...</Typography>
+        </Box>
+      ) : (() => {
+          const filteredQuestions = questions.filter((q) =>
             q.questionText.toLowerCase().includes(searchTerm.toLowerCase()) &&
             (difficulty ? q.difficulty === difficulty : true)
-          )
-          .map((question, index) => (
+          );
+
+          if (filteredQuestions.length === 0) {
+            return (
+              <Box textAlign="center" my={5}>
+                <Typography variant="subtitle1" color="text.secondary">
+                  No questions found.
+                </Typography>
+              </Box>
+            );
+          }
+
+          return filteredQuestions.map((question, index) => (
             <Box
               key={index}
               display="flex"
@@ -260,22 +284,11 @@ const AssignQuestions = () => {
                 </Button>
               )}
             </Box>
-          ))
-      )}
+          ));
+        })()
+      }
 
-      {/* Assign Button */}
-      {/* {questions.length > 0 && (
-        <Box mt={3} textAlign="center">
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleAssign}
-            disabled={assigning}
-          >
-            {assigning ? <CircularProgress size={20} color="inherit" /> : "Assign Selected Questions"}
-          </Button>
-        </Box>
-      )} */}
+  
     </Paper>
   );
 };
