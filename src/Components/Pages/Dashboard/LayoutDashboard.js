@@ -241,14 +241,36 @@ function Dashboard({ children }) {
       </Box>
 
       {/* Main Content */}
-    <Box
+   <Box
   sx={{
     flexGrow: 1,
     p: 2,
     marginLeft: `${currentDrawerWidth}px`,
     transition: "margin-left 0.3s",
   }}
->test
+>
+  {location.pathname === "/admin-dashboard" && (
+    <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+      <Typography variant="h5" fontWeight="bold" color="primary">
+        Welcome to the Admin Dashboard
+      </Typography>
+    </Paper>
+  )}
+  {location.pathname === "/teacher-dashboard" && (
+    <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+      <Typography variant="h5" fontWeight="bold" color="secondary">
+        Welcome to the Teacher Dashboard
+      </Typography>
+    </Paper>
+  )}
+  {location.pathname === "/student-dashboard" && (
+    <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+      <Typography variant="h5" fontWeight="bold" color="success.main">
+        Welcome to the Student Dashboard
+      </Typography>
+    </Paper>
+  )}
+
   <Outlet />
 </Box>
     </>
