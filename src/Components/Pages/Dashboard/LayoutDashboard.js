@@ -9,6 +9,7 @@ import {
   Typography,
   IconButton,
   Tooltip,
+  Paper,
 } from "@mui/material";
 import {
   Home as HomeIcon,
