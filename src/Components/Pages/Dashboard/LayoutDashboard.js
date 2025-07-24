@@ -109,35 +109,12 @@ function Dashboard({ children }) {
       return;
     }
 
-   
-  const renderHomeScreen = () => {
-    const roleTitleMap = {
-      ADMIN: "Admin Dashboard",
-      TEACHER: "Teacher Dashboard",
-      STUDENT: "Student Dashboard",
-    };
-
-    const dashboardTitle = roleTitleMap[role] || "Dashboard";
-
-    return (
-      <Box p={3}>
-        <Paper elevation={3} sx={{ padding: 4, textAlign: "center" }}>
-          <Typography variant="h4" gutterBottom>
-            {dashboardTitle}
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Welcome to your dashboard. Use the menu to navigate.
-          </Typography>
-        </Paper>
-        <Divider sx={{ marginTop: 4 }} />
-      </Box>
-    );
-  };
-
-  switch (menuKey) {
-    case "home":
-      return renderHomeScreen(); // 👈 render component directly
-
+    switch (menuKey) {
+      case "home":
+        if (role === "ADMIN") navigate("/admin-dashboard");
+        else if (role === "TEACHER") navigate("/teacher-dashboard");
+        else navigate("/student-dashboard");
+        break;
       case "profile":
         navigate("/dashboard/profile");
         break;
@@ -161,6 +138,30 @@ function Dashboard({ children }) {
     }
   };
 
+
+
+  const renderHomeScreen = () => {
+    const title =
+      role === "ADMIN"
+        ? "Admin Dashboard"
+        : role === "TEACHER"
+        ? "Teacher Dashboard"
+        : "Student Dashboard";
+
+    return (
+      <Box p={3}>
+        <Paper elevation={3} sx={{ padding: 4, textAlign: "center" }}>
+          <Typography variant="h4" gutterBottom>
+            {title}
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Welcome to your dashboard. Use the menu to navigate.
+          </Typography>
+        </Paper>
+        <Divider sx={{ marginTop: 4 }} />
+      </Box>
+    );
+  };
   const homeItem = { text: "Home", icon: <HomeIcon />, key: "home" };
   const commonItems = [
     { text: "Profile", icon: <ProfileIcon />, key: "profile" },
