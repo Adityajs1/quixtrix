@@ -6,7 +6,8 @@ import {
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
 import Swal from 'sweetalert2';
-import { MathJaxContext, MathJax } from "better-react-mathjax";
+import { BlockMath, InlineMath } from 'react-katex';
+import 'katex/dist/katex.min.css';
 
 const config = {
   loader: { load: ["input/tex", "output/chtml"] },
@@ -380,88 +381,86 @@ const handleEditSave = async () => {
     }
   };
   return (
-     <MathJaxContext version={3} config={config}>
-      <Box sx={{ p: 3 }}>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-          <Typography variant="h4" fontWeight="bold">Questions</Typography>
-          <Button variant="contained" color="primary" onClick={handleOpen}>CREATE QUESTION</Button>
-        </Box>
+    <Box sx={{ p: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+        <Typography variant="h4" fontWeight="bold">Questions</Typography>
+        <Button variant="contained" color="primary" onClick={handleOpen}>CREATE QUESTION</Button>
+      </Box>
 
-        <Box display="flex" gap={2} mb={3}>
-          <TextField
-            select
-            label="Select Subject"
-            name="subject"
-            value={filters.subject}
-            onChange={handleFilterChange}
-            fullWidth
-          >
-            <MenuItem value="">All Subjects</MenuItem>
-            {subjects.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-          </TextField>
+      <Box display="flex" gap={2} mb={3}>
+        <TextField
+          select
+          label="Select Subject"
+          name="subject"
+          value={filters.subject}
+          onChange={handleFilterChange}
+          fullWidth
+        >
+          <MenuItem value="">All Subjects</MenuItem>
+          {subjects.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+        </TextField>
 
-          <TextField
-            select
-            label="Select Grade"
-            name="gradeLevel"
-            value={filters.gradeLevel}
-            onChange={handleFilterChange}
-            fullWidth
-          >
-            <MenuItem value="">All Grades</MenuItem>
-            {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
-          </TextField>
-        </Box>
+        <TextField
+          select
+          label="Select Grade"
+          name="gradeLevel"
+          value={filters.gradeLevel}
+          onChange={handleFilterChange}
+          fullWidth
+        >
+          <MenuItem value="">All Grades</MenuItem>
+          {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+        </TextField>
 
-        <Paper elevation={3}>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell align="center"><strong>S.No</strong></TableCell>
-                  <TableCell align="center"><strong>Question</strong></TableCell>
-                  <TableCell align="center"><strong>Grade Level</strong></TableCell>
-                  <TableCell align="center"><strong>Subject</strong></TableCell>
-                  <TableCell align="center"><strong>Difficulty</strong></TableCell>
-                  <TableCell align="center"><strong>Options</strong></TableCell>
+        {/* <Button variant="contained" onClick={handleSearch}>APPLY</Button> */}
+      </Box>
+
+      <Paper elevation={3}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell align="center"><strong>S.No</strong></TableCell>
+              <TableCell align="center"><strong>Question</strong></TableCell>
+              <TableCell align="center"><strong>Grade Level</strong></TableCell>
+              <TableCell align="center"><strong>Subject</strong></TableCell>
+              <TableCell align="center"><strong>Difficulty</strong></TableCell>
+              <TableCell align="center"><strong>Options</strong></TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {questions.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} align="center">
+                  No questions found
+                </TableCell>
+              </TableRow>
+            ) : (
+              questions.map((q, idx) => (
+                <TableRow key={q.questionId || idx} hover>
+                  <TableCell align="center">{idx + 1}</TableCell>
+                  <TableCell>
+                    <BlockMath math={q.questionText} />
+                  </TableCell>
+                  <TableCell align="center">{q.gradeLevelId}</TableCell>
+                  <TableCell align="center">{q.subject}</TableCell>
+                  <TableCell align="center">{q.difficulty}</TableCell>
+                  <TableCell align="center">
+                    <Tooltip title="Edit">
+                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" /></IconButton>
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <IconButton onClick={() => handleDelete(q.questionId)}>
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+
+                  </TableCell>
                 </TableRow>
-              </TableHead>
-              <TableBody>
-                {questions.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} align="center">No questions found</TableCell>
-                  </TableRow>
-                ) : (
-                  questions.map((q, idx) => (
-                    <TableRow key={q.questionId || idx} hover>
-                      <TableCell align="center">{idx + 1}</TableCell>
-                      <TableCell>
-                        <MathJax dynamic inline>
-                          {q.questionText}
-                        </MathJax>
-                      </TableCell>
-                      <TableCell align="center">{q.gradeLevelId}</TableCell>
-                      <TableCell align="center">{q.subject}</TableCell>
-                      <TableCell align="center">{q.difficulty}</TableCell>
-                      <TableCell align="center">
-                        <Tooltip title="Edit">
-                          <IconButton onClick={() => handleEditClick(q)}>
-                            <EditIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Delete">
-                          <IconButton onClick={() => handleDelete(q.questionId)}>
-                            <DeleteIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Paper>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </Paper>
 
       {/* Dialog to create questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
@@ -663,7 +662,7 @@ const handleEditSave = async () => {
                   .filter(opt => opt.label && opt.text)
                   .map((opt, i) => (
                     <MenuItem key={i} value={opt.label}>
-                      {opt.label} - {opt.text}
+                      {opt.label} - <InlineMath math={opt.text} />
                     </MenuItem>
                   ))}
               </TextField>
@@ -764,7 +763,7 @@ const handleEditSave = async () => {
               .filter(opt => opt.label && opt.text)
               .map((opt, i) => (
                 <MenuItem key={i} value={opt.label}>
-                  {opt.label} - {opt.text}
+                  {opt.label} - <InlineMath math={opt.text} />
                 </MenuItem>
               ))}
           </TextField>
@@ -779,8 +778,8 @@ const handleEditSave = async () => {
           <Button variant="contained" onClick={handleEditSave}>Save Changes</Button>
         </DialogActions>
       </Dialog>
-   </Box>
-    </MathJaxContext>
+
+    </Box>
   );
 };
 
