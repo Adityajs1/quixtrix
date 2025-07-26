@@ -120,7 +120,6 @@ const AssignedQuestionsPage = () => {
           showConfirmButton: false,
         });
         setShowSaveReminder(false);
-        // Optionally: navigate(-1);
       } else {
         Swal.fire("Error", "Failed to save draft", "error");
       }
@@ -131,9 +130,11 @@ const AssignedQuestionsPage = () => {
 
   const handleDragEnd = (result) => {
     if (!result.destination) return;
+
     const reordered = Array.from(assignedQuestions);
     const [removed] = reordered.splice(result.source.index, 1);
     reordered.splice(result.destination.index, 0, removed);
+
     setAssignedQuestions(reordered);
     setShowSaveReminder(true);
   };
@@ -185,8 +186,7 @@ const AssignedQuestionsPage = () => {
                         }}
                       >
                         <Typography>
-                          <strong>Q{index + 1}</strong>:{" "}
-                          {question.questionText}
+                          <strong>Q{index + 1}</strong>: {question.questionText}
                         </Typography>
                         <IconButton
                           onClick={() => handleRemove(question.questionId)}
