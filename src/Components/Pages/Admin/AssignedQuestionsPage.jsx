@@ -12,18 +12,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import Swal from "sweetalert2";
-import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-} from "@hello-pangea/dnd";
-
-const reorder = (list, startIndex, endIndex) => {
-  const result = Array.from(list);
-  const [removed] = result.splice(startIndex, 1);
-  result.splice(endIndex, 0, removed);
-  return result;
-};
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 
 const AssignedQuestionsPage = () => {
   const { examId } = useParams();
@@ -61,6 +50,7 @@ const AssignedQuestionsPage = () => {
         if (uniqueNew.length > 0) setShowSaveReminder(true);
 
         const merged = [...apiQuestions, ...uniqueNew];
+        merged.sort((a, b) => (a.questionOrder || 0) - (b.questionOrder || 0));
         setAssignedQuestions(merged);
       } catch (error) {
         Swal.fire("Error", "Failed to load assigned questions.", "error");
@@ -105,53 +95,48 @@ const AssignedQuestionsPage = () => {
     }
   };
 
-  const onDragEnd = (result) => {
+  const handleSaveDraft = async () => {
+    const payload = assignedQuestions.map((q, index) => ({
+      questionId: q.questionId,
+      questionOrder: index + 1,
+    }));
+
+    try {
+      const res = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
+        {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (res.ok) {
+        Swal.fire({
+          icon: "success",
+          title: "Saved",
+          text: "Draft saved successfully",
+          timer: 1500,
+          showConfirmButton: false,
+        });
+        setShowSaveReminder(false);
+        // Optionally: navigate(-1);
+      } else {
+        Swal.fire("Error", "Failed to save draft", "error");
+      }
+    } catch (error) {
+      Swal.fire("Error", "Something went wrong", "error");
+    }
+  };
+
+  const handleDragEnd = (result) => {
     if (!result.destination) return;
-    const reordered = reorder(
-      assignedQuestions,
-      result.source.index,
-      result.destination.index
-    );
+    const reordered = Array.from(assignedQuestions);
+    const [removed] = reordered.splice(result.source.index, 1);
+    reordered.splice(result.destination.index, 0, removed);
     setAssignedQuestions(reordered);
     setShowSaveReminder(true);
   };
-
-const handleSaveDraft = async () => {
-  // Explicitly update order before sending
-  const payload = assignedQuestions.map((q, index) => ({
-    questionId: q.questionId,
-    questionOrder: index + 1, // Send correct order
-  }));
-
-  try {
-    const res = await fetch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
-      {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
-      }
-    );
-
-    if (res.ok) {
-      Swal.fire({
-        icon: "success",
-        title: "Saved",
-        text: "Draft saved successfully with order.",
-        timer: 1500,
-        showConfirmButton: false,
-      });
-      
-      setShowSaveReminder(false);
-    } else {
-      const errorText = await res.text();
-      Swal.fire("Error", `Failed to save. ${errorText}`, "error");
-    }
-  } catch (error) {
-    Swal.fire("Error", "Something went wrong while saving order", "error");
-  }
-};
-
 
   return (
     <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
@@ -173,7 +158,7 @@ const handleSaveDraft = async () => {
       ) : assignedQuestions.length === 0 ? (
         <Typography>No questions assigned.</Typography>
       ) : (
-         <DragDropContext onDragEnd={handleDragEnd}>
+        <DragDropContext onDragEnd={handleDragEnd}>
           <Droppable droppableId="questionList">
             {(provided) => (
               <div {...provided.droppableProps} ref={provided.innerRef}>
