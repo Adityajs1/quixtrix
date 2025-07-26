@@ -31,6 +31,13 @@ const AssignedQuestionsPage = () => {
     "Content-Type": "application/json",
   };
 
+  // Agar backend se questionOrder na aaye toh temporary assign karenge
+  const assignOrderIfMissing = (questions) =>
+    questions.map((q, idx) => ({
+      ...q,
+      questionOrder: q.questionOrder ?? idx + 1,
+    }));
+
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       try {
@@ -43,14 +50,18 @@ const AssignedQuestionsPage = () => {
           ? data.examQuestions
           : [];
 
+        // Newly added questions jo backend me nahi hain unko add karo
         const uniqueNew = newlyAdded.filter(
           (newQ) => !apiQuestions.some((q) => q.questionId === newQ.questionId)
         );
 
         if (uniqueNew.length > 0) setShowSaveReminder(true);
 
-        const merged = [...apiQuestions, ...uniqueNew];
-        merged.sort((a, b) => (a.questionOrder || 0) - (b.questionOrder || 0));
+        let merged = [...apiQuestions, ...uniqueNew];
+        merged = assignOrderIfMissing(merged);
+
+        // Sort by questionOrder for correct display
+        merged.sort((a, b) => a.questionOrder - b.questionOrder);
         setAssignedQuestions(merged);
       } catch (error) {
         Swal.fire("Error", "Failed to load assigned questions.", "error");
@@ -62,6 +73,7 @@ const AssignedQuestionsPage = () => {
     fetchAssignedQuestions();
   }, [examId, newlyAdded]);
 
+  // Question remove karne ka function
   const handleRemove = async (questionId) => {
     const result = await Swal.fire({
       title: "Are you sure?",
@@ -95,6 +107,7 @@ const AssignedQuestionsPage = () => {
     }
   };
 
+  // Save draft with updated question order
   const handleSaveDraft = async () => {
     const payload = assignedQuestions.map((q, index) => ({
       questionId: q.questionId,
@@ -128,6 +141,7 @@ const AssignedQuestionsPage = () => {
     }
   };
 
+  // Drag and drop handle karne wala function
   const handleDragEnd = (result) => {
     if (!result.destination) return;
 
@@ -135,7 +149,13 @@ const AssignedQuestionsPage = () => {
     const [removed] = reordered.splice(result.source.index, 1);
     reordered.splice(result.destination.index, 0, removed);
 
-    setAssignedQuestions(reordered);
+    // Local state me questionOrder update kar rahe hain
+    const updatedWithOrder = reordered.map((q, idx) => ({
+      ...q,
+      questionOrder: idx + 1,
+    }));
+
+    setAssignedQuestions(updatedWithOrder);
     setShowSaveReminder(true);
   };
 
@@ -147,8 +167,7 @@ const AssignedQuestionsPage = () => {
 
       {showSaveReminder && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          You’ve added or reordered questions. Please click{" "}
-          <strong>Save Draft</strong> to save your updated list.
+          Aapne naye questions add ya reorder kiye hain. Kripya <strong>Save Draft</strong> pe click karen taki changes save ho jayein.
         </Alert>
       )}
 
@@ -157,7 +176,7 @@ const AssignedQuestionsPage = () => {
           <CircularProgress />
         </Box>
       ) : assignedQuestions.length === 0 ? (
-        <Typography>No questions assigned.</Typography>
+        <Typography>Koi question assigned nahi hai.</Typography>
       ) : (
         <DragDropContext onDragEnd={handleDragEnd}>
           <Droppable droppableId="questionList">
@@ -183,10 +202,11 @@ const AssignedQuestionsPage = () => {
                           justifyContent: "space-between",
                           alignItems: "center",
                           backgroundColor: "#f9f9f9",
+                          cursor: "grab",
                         }}
                       >
                         <Typography>
-                          <strong>Q{index + 1}</strong>: {question.questionText}
+                          <strong>Q{question.questionOrder}</strong>: {question.questionText}
                         </Typography>
                         <IconButton
                           onClick={() => handleRemove(question.questionId)}
