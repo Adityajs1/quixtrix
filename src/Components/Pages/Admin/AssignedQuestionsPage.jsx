@@ -141,8 +141,7 @@ const handleSaveDraft = async () => {
         timer: 1500,
         showConfirmButton: false,
       });
-      console.log("Payload to be sent:", payload);
-
+      
       setShowSaveReminder(false);
     } else {
       const errorText = await res.text();
@@ -174,14 +173,14 @@ const handleSaveDraft = async () => {
       ) : assignedQuestions.length === 0 ? (
         <Typography>No questions assigned.</Typography>
       ) : (
-        <DragDropContext onDragEnd={onDragEnd}>
-          <Droppable droppableId="questions">
+         <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId="questionList">
             {(provided) => (
-              <div ref={provided.innerRef} {...provided.droppableProps}>
+              <div {...provided.droppableProps} ref={provided.innerRef}>
                 {assignedQuestions.map((question, index) => (
                   <Draggable
                     key={question.questionId}
-                    draggableId={String(question.questionId)}
+                    draggableId={question.questionId.toString()}
                     index={index}
                   >
                     {(provided) => (
@@ -201,7 +200,8 @@ const handleSaveDraft = async () => {
                         }}
                       >
                         <Typography>
-                          {index + 1}. {question.questionText}
+                          <strong>Q{index + 1}</strong>:{" "}
+                          {question.questionText}
                         </Typography>
                         <IconButton
                           onClick={() => handleRemove(question.questionId)}
