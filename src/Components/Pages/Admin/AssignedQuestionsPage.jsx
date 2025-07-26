@@ -1,5 +1,3 @@
-// Updated AssignedQuestionsPage.jsx with correct ordering
-
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -155,7 +153,7 @@ const AssignedQuestionsPage = () => {
 
       {showSaveReminder && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Aapne naye questions add ya reorder kiye hain. Kripya <strong>Save Draft</strong> pe click karen taki changes save ho jayein.
+        You have added or ordered new questions. Please click<strong>Save Draft</strong>to save the changes.
         </Alert>
       )}
 
