@@ -116,38 +116,43 @@ const AssignedQuestionsPage = () => {
     setShowSaveReminder(true);
   };
 
-  const handleSaveDraft = async () => {
-    const payload = assignedQuestions.map((q, index) => ({
-      questionId: q.questionId,
-      questionOrder: index + 1,
-    }));
+const handleSaveDraft = async () => {
+  // Explicitly update order before sending
+  const payload = assignedQuestions.map((q, index) => ({
+    questionId: q.questionId,
+    questionOrder: index + 1, // Send correct order
+  }));
 
-    try {
-      const res = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
-        {
-          method: "POST",
-          headers,
-          body: JSON.stringify(payload),
-        }
-      );
-
-      if (res.ok) {
-        Swal.fire({
-          icon: "success",
-          title: "Saved",
-          text: "Draft saved successfully",
-          timer: 1500,
-          showConfirmButton: false,
-        });
-        setTimeout(() => navigate(-1), 1500);
-      } else {
-        Swal.fire("Error", "Failed to save draft", "error");
+  try {
+    const res = await fetch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
       }
-    } catch (error) {
-      Swal.fire("Error", "Something went wrong", "error");
+    );
+
+    if (res.ok) {
+      Swal.fire({
+        icon: "success",
+        title: "Saved",
+        text: "Draft saved successfully with order.",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      console.log("Payload to be sent:", payload);
+
+      setShowSaveReminder(false);
+    } else {
+      const errorText = await res.text();
+      Swal.fire("Error", `Failed to save. ${errorText}`, "error");
     }
-  };
+  } catch (error) {
+    Swal.fire("Error", "Something went wrong while saving order", "error");
+  }
+};
+
 
   return (
     <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
