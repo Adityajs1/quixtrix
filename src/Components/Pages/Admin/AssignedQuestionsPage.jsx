@@ -12,6 +12,12 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import Swal from "sweetalert2";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+} from "@hello-pangea/dnd";
+
 
 const AssignedQuestionsPage = () => {
   const { examId } = useParams();
@@ -128,6 +134,22 @@ const handleSaveDraft = async () => {
     Swal.fire("Error", "Something went wrong", "error");
   }
 };
+const reorder = (list, startIndex, endIndex) => {
+  const result = Array.from(list);
+  const [removed] = result.splice(startIndex, 1);
+  result.splice(endIndex, 0, removed);
+  return result;
+};
+const onDragEnd = (result) => {
+  if (!result.destination) return;
+  const items = reorder(
+    assignedQuestions,
+    result.source.index,
+    result.destination.index
+  );
+  setAssignedQuestions(items);
+  setShowSaveReminder(true); 
+};
 
   return (
     <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
@@ -149,29 +171,50 @@ const handleSaveDraft = async () => {
       ) : assignedQuestions.length === 0 ? (
         <Typography>No questions assigned.</Typography>
       ) : (
-        assignedQuestions.map((question) => (
-          <Box
+       <DragDropContext onDragEnd={onDragEnd}>
+  <Droppable droppableId="questions">
+    {(provided) => (
+      <div ref={provided.innerRef} {...provided.droppableProps}>
+        {assignedQuestions.map((question, index) => (
+          <Draggable
             key={question.questionId}
-            sx={{
-              border: "1px solid #ccc",
-              borderRadius: 2,
-              p: 2,
-              my: 1,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
+            draggableId={String(question.questionId)}
+            index={index}
           >
-            <Typography>{question.questionText}</Typography>
-            <IconButton
-              onClick={() => handleRemove(question.questionId)}
-              size="small"
-              sx={{ color: "red" }}
-            >
-              <CloseIcon />
-            </IconButton>
-          </Box>
-        ))
+            {(provided) => (
+              <Box
+                ref={provided.innerRef}
+                {...provided.draggableProps}
+                {...provided.dragHandleProps}
+                sx={{
+                  border: "1px solid #ccc",
+                  borderRadius: 2,
+                  p: 2,
+                  my: 1,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  backgroundColor: "#f9f9f9",
+                }}
+              >
+                <Typography>{question.questionText}</Typography>
+                <IconButton
+                  onClick={() => handleRemove(question.questionId)}
+                  size="small"
+                  sx={{ color: "red" }}
+                >
+                  <CloseIcon />
+                </IconButton>
+              </Box>
+            )}
+          </Draggable>
+        ))}
+        {provided.placeholder}
+      </div>
+    )}
+  </Droppable>
+</DragDropContext>
+
       )}
 
       <Divider sx={{ my: 2 }} />
