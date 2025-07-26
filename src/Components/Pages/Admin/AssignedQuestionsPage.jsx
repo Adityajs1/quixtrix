@@ -18,13 +18,18 @@ import {
   Draggable,
 } from "@hello-pangea/dnd";
 
+const reorder = (list, startIndex, endIndex) => {
+  const result = Array.from(list);
+  const [removed] = result.splice(startIndex, 1);
+  result.splice(endIndex, 0, removed);
+  return result;
+};
 
 const AssignedQuestionsPage = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const examName = location.state?.examName || "Your Exam";
-  const { selectedGrade, selectedSubject, selectedState } = location.state || {};
   const newlyAdded = location.state?.selectedQuestions || [];
 
   const [assignedQuestions, setAssignedQuestions] = useState([]);
@@ -37,7 +42,6 @@ const AssignedQuestionsPage = () => {
     "Content-Type": "application/json",
   };
 
-  // ✅ Fetch & merge newly added (only in memory)
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       try {
@@ -68,7 +72,6 @@ const AssignedQuestionsPage = () => {
     fetchAssignedQuestions();
   }, [examId, newlyAdded]);
 
-  // ❌ Remove immediately with confirmation + API call
   const handleRemove = async (questionId) => {
     const result = await Swal.fire({
       title: "Are you sure?",
@@ -92,7 +95,7 @@ const AssignedQuestionsPage = () => {
           setAssignedQuestions((prev) =>
             prev.filter((q) => q.questionId !== questionId)
           );
-          Swal.fire("Removed!", "Question deleted .", "success");
+          Swal.fire("Removed!", "Question deleted.", "success");
         } else {
           Swal.fire("Error", "Failed to delete question.", "error");
         }
@@ -102,65 +105,60 @@ const AssignedQuestionsPage = () => {
     }
   };
 
-const handleSaveDraft = async () => {
-  const payload = assignedQuestions.map((q, index) => ({
-    questionId: q.questionId,
-    questionOrder: index + 1,
-  }));
-
-  try {
-    const res = await fetch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
-      {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
-      }
+  const onDragEnd = (result) => {
+    if (!result.destination) return;
+    const reordered = reorder(
+      assignedQuestions,
+      result.source.index,
+      result.destination.index
     );
+    setAssignedQuestions(reordered);
+    setShowSaveReminder(true);
+  };
 
-    if (res.ok) {
-      Swal.fire({
-        icon: "success",
-        title: "Saved",
-        text: "Draft saved successfully",
-        timer: 1500,
-        showConfirmButton: false,
-      });
-      setTimeout(() => navigate(-1), 1500);
-    } else {
-      Swal.fire("Error", "Failed to save draft", "error");
+  const handleSaveDraft = async () => {
+    const payload = assignedQuestions.map((q, index) => ({
+      questionId: q.questionId,
+      questionOrder: index + 1,
+    }));
+
+    try {
+      const res = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
+        {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (res.ok) {
+        Swal.fire({
+          icon: "success",
+          title: "Saved",
+          text: "Draft saved successfully",
+          timer: 1500,
+          showConfirmButton: false,
+        });
+        setTimeout(() => navigate(-1), 1500);
+      } else {
+        Swal.fire("Error", "Failed to save draft", "error");
+      }
+    } catch (error) {
+      Swal.fire("Error", "Something went wrong", "error");
     }
-  } catch (error) {
-    Swal.fire("Error", "Something went wrong", "error");
-  }
-};
-const reorder = (list, startIndex, endIndex) => {
-  const result = Array.from(list);
-  const [removed] = result.splice(startIndex, 1);
-  result.splice(endIndex, 0, removed);
-  return result;
-};
-const onDragEnd = (result) => {
-  if (!result.destination) return;
-  const items = reorder(
-    assignedQuestions,
-    result.source.index,
-    result.destination.index
-  );
-  setAssignedQuestions(items);
-  setShowSaveReminder(true); 
-};
+  };
 
   return (
     <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
-       <Typography variant="h6" gutterBottom>
-      {examName} ({assignedQuestions.length} Questions)
-    </Typography>
-
+      <Typography variant="h6" gutterBottom>
+        {examName} ({assignedQuestions.length} Questions)
+      </Typography>
 
       {showSaveReminder && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          You’ve added new questions. Please click <strong>Save Draft</strong> to save your updated list.
+          You’ve added or reordered questions. Please click{" "}
+          <strong>Save Draft</strong> to save your updated list.
         </Alert>
       )}
 
@@ -171,50 +169,51 @@ const onDragEnd = (result) => {
       ) : assignedQuestions.length === 0 ? (
         <Typography>No questions assigned.</Typography>
       ) : (
-       <DragDropContext onDragEnd={onDragEnd}>
-  <Droppable droppableId="questions">
-    {(provided) => (
-      <div ref={provided.innerRef} {...provided.droppableProps}>
-        {assignedQuestions.map((question, index) => (
-          <Draggable
-            key={question.questionId}
-            draggableId={String(question.questionId)}
-            index={index}
-          >
+        <DragDropContext onDragEnd={onDragEnd}>
+          <Droppable droppableId="questions">
             {(provided) => (
-              <Box
-                ref={provided.innerRef}
-                {...provided.draggableProps}
-                {...provided.dragHandleProps}
-                sx={{
-                  border: "1px solid #ccc",
-                  borderRadius: 2,
-                  p: 2,
-                  my: 1,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  backgroundColor: "#f9f9f9",
-                }}
-              >
-                <Typography>{question.questionText}</Typography>
-                <IconButton
-                  onClick={() => handleRemove(question.questionId)}
-                  size="small"
-                  sx={{ color: "red" }}
-                >
-                  <CloseIcon />
-                </IconButton>
-              </Box>
+              <div ref={provided.innerRef} {...provided.droppableProps}>
+                {assignedQuestions.map((question, index) => (
+                  <Draggable
+                    key={question.questionId}
+                    draggableId={String(question.questionId)}
+                    index={index}
+                  >
+                    {(provided) => (
+                      <Box
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        {...provided.dragHandleProps}
+                        sx={{
+                          border: "1px solid #ccc",
+                          borderRadius: 2,
+                          p: 2,
+                          my: 1,
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          backgroundColor: "#f9f9f9",
+                        }}
+                      >
+                        <Typography>
+                          {index + 1}. {question.questionText}
+                        </Typography>
+                        <IconButton
+                          onClick={() => handleRemove(question.questionId)}
+                          size="small"
+                          sx={{ color: "red" }}
+                        >
+                          <CloseIcon />
+                        </IconButton>
+                      </Box>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </div>
             )}
-          </Draggable>
-        ))}
-        {provided.placeholder}
-      </div>
-    )}
-  </Droppable>
-</DragDropContext>
-
+          </Droppable>
+        </DragDropContext>
       )}
 
       <Divider sx={{ my: 2 }} />
