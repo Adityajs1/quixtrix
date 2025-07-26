@@ -7,6 +7,11 @@ import {
 import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
 import Swal from 'sweetalert2';
 import { MathJaxContext, MathJax } from "better-react-mathjax";
+
+const config = {
+  loader: { load: ["input/tex", "output/chtml"] },
+};
+
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
 const getFreshForm = () => ({
