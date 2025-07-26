@@ -1,3 +1,5 @@
+// Updated AssignedQuestionsPage.jsx with correct ordering
+
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -31,12 +33,8 @@ const AssignedQuestionsPage = () => {
     "Content-Type": "application/json",
   };
 
-  // Agar backend se questionOrder na aaye toh temporary assign karenge
-  const assignOrderIfMissing = (questions) =>
-    questions.map((q, idx) => ({
-      ...q,
-      questionOrder: q.questionOrder ?? idx + 1,
-    }));
+  const assignOrder = (questions) =>
+    questions.map((q, index) => ({ ...q, questionOrder: index + 1 }));
 
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
@@ -50,19 +48,15 @@ const AssignedQuestionsPage = () => {
           ? data.examQuestions
           : [];
 
-        // Newly added questions jo backend me nahi hain unko add karo
         const uniqueNew = newlyAdded.filter(
           (newQ) => !apiQuestions.some((q) => q.questionId === newQ.questionId)
         );
 
         if (uniqueNew.length > 0) setShowSaveReminder(true);
 
-        let merged = [...apiQuestions, ...uniqueNew];
-        merged = assignOrderIfMissing(merged);
-
-        // Sort by questionOrder for correct display
-        merged.sort((a, b) => a.questionOrder - b.questionOrder);
-        setAssignedQuestions(merged);
+        const merged = [...apiQuestions, ...uniqueNew];
+        const ordered = assignOrder(merged);
+        setAssignedQuestions(ordered);
       } catch (error) {
         Swal.fire("Error", "Failed to load assigned questions.", "error");
       } finally {
@@ -73,7 +67,6 @@ const AssignedQuestionsPage = () => {
     fetchAssignedQuestions();
   }, [examId, newlyAdded]);
 
-  // Question remove karne ka function
   const handleRemove = async (questionId) => {
     const result = await Swal.fire({
       title: "Are you sure?",
@@ -94,9 +87,11 @@ const AssignedQuestionsPage = () => {
         });
 
         if (res.ok) {
-          setAssignedQuestions((prev) =>
-            prev.filter((q) => q.questionId !== questionId)
-          );
+          const updated = assignedQuestions
+            .filter((q) => q.questionId !== questionId)
+            .map((q, index) => ({ ...q, questionOrder: index + 1 }));
+
+          setAssignedQuestions(updated);
           Swal.fire("Removed!", "Question deleted.", "success");
         } else {
           Swal.fire("Error", "Failed to delete question.", "error");
@@ -107,7 +102,6 @@ const AssignedQuestionsPage = () => {
     }
   };
 
-  // Save draft with updated question order
   const handleSaveDraft = async () => {
     const payload = assignedQuestions.map((q, index) => ({
       questionId: q.questionId,
@@ -141,7 +135,6 @@ const AssignedQuestionsPage = () => {
     }
   };
 
-  // Drag and drop handle karne wala function
   const handleDragEnd = (result) => {
     if (!result.destination) return;
 
@@ -149,13 +142,8 @@ const AssignedQuestionsPage = () => {
     const [removed] = reordered.splice(result.source.index, 1);
     reordered.splice(result.destination.index, 0, removed);
 
-    // Local state me questionOrder update kar rahe hain
-    const updatedWithOrder = reordered.map((q, idx) => ({
-      ...q,
-      questionOrder: idx + 1,
-    }));
-
-    setAssignedQuestions(updatedWithOrder);
+    const updated = assignOrder(reordered);
+    setAssignedQuestions(updated);
     setShowSaveReminder(true);
   };
 
@@ -206,7 +194,7 @@ const AssignedQuestionsPage = () => {
                         }}
                       >
                         <Typography>
-                          <strong>Q{question.questionOrder}</strong>: {question.questionText}
+                          <strong>Q{index + 1}</strong>: {question.questionText}
                         </Typography>
                         <IconButton
                           onClick={() => handleRemove(question.questionId)}
