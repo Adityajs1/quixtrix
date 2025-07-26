@@ -162,7 +162,7 @@ const AssignedQuestionsPage = () => {
           <CircularProgress />
         </Box>
       ) : assignedQuestions.length === 0 ? (
-        <Typography>Koi question assigned nahi hai.</Typography>
+        <Typography>No Question Assigned.</Typography>
       ) : (
         <DragDropContext onDragEnd={handleDragEnd}>
           <Droppable droppableId="questionList">
