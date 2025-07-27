@@ -458,11 +458,11 @@ const Questions = () => {
                   <TableCell align="center">{q.difficulty}</TableCell>
                   <TableCell align="center">
                     <Tooltip title="Edit">
-                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small"   color="primary" /></IconButton>
+                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
                     </Tooltip>
                     <Tooltip title="Delete">
                       <IconButton onClick={() => handleDelete(q.questionId)}>
-                        <DeleteIcon fontSize="small"  color="error" />
+                        <DeleteIcon fontSize="small" color="error" />
                       </IconButton>
                     </Tooltip>
 
@@ -713,6 +713,8 @@ const Questions = () => {
           {/* <TextField fullWidth name="question" label="Question" value={editForm.question} onChange={handleEditChange} margin="dense" /> */}
           <TextField
             fullWidth
+            multiline
+            minRows={2}
             name="question"
             label="Question"
             value={editForm.question}
@@ -722,15 +724,18 @@ const Questions = () => {
 
           <TextField
             fullWidth
+            multiline
+            minRows={2}
             name="description"
             label="Description (Optional)"
             value={editForm.description}
             onChange={handleEditChange}
             margin="dense"
           />
-
           <TextField
             fullWidth
+            multiline
+            minRows={1}
             name="tag"
             label="Tag (Optional)"
             value={editForm.tag}
@@ -744,7 +749,14 @@ const Questions = () => {
               <Box key={idx} display="flex" gap={1} mt={1}>
                 <Radio checked={editForm.correctOption === option.label} onChange={() => setEditForm(prev => ({ ...prev, correctOption: option.label }))} />
                 <Typography>{option.label}</Typography>
-                <TextField fullWidth label={`Option ${option.label}`} value={option.text} onChange={(e) => handleEditOptionChange(idx, e.target.value)} />
+                <TextField
+                  fullWidth
+                  multiline
+                  minRows={1}
+                  label={`Option ${option.label}`}
+                  value={option.text}
+                  onChange={(e) => handleEditOptionChange(idx, e.target.value)}
+                />
               </Box>
             ))}
           </Box>
