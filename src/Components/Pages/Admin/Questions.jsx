@@ -377,7 +377,7 @@ const Questions = () => {
       setQuestions((prev) => prev.filter((q) => q.questionId !== questionId));
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", "Failed to delete the question.", "error");
+      Swal.fire("Error", "You can't Delete this Question!", "error");
     }
   };
   return (
