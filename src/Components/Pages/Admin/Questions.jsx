@@ -420,7 +420,7 @@ const handleEditSave = async () => {
           <TableHead>
             <TableRow>
               <TableCell align="center"><strong>S.No</strong></TableCell>
-              <TableCell align="center"><strong>Question</strong></TableCell>
+              <TableCell align="center"><strong>Questions</strong></TableCell>
               <TableCell align="center"><strong>Grade Level</strong></TableCell>
               <TableCell align="center"><strong>Subject</strong></TableCell>
               <TableCell align="center"><strong>Difficulty</strong></TableCell>
