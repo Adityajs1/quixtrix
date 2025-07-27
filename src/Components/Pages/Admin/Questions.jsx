@@ -419,12 +419,13 @@ const Questions = () => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell align="center"><strong>S.No</strong></TableCell>
-              <TableCell align="center"><strong>Questions</strong></TableCell>
-              <TableCell align="center"><strong>Grade Level</strong></TableCell>
-              <TableCell align="center"><strong>Subject</strong></TableCell>
-              <TableCell align="center"><strong>Difficulty</strong></TableCell>
-              <TableCell align="center"><strong>Options</strong></TableCell>
+              <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
+              <TableCell align="left" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
+              <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
+              <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
+              <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
+              <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
+
             </TableRow>
           </TableHead>
           <TableBody>
