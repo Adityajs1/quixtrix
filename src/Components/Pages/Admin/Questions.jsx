@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
-  Paper, Tooltip, Radio, Table,  TableContainer, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
+  Paper, Tooltip, Radio, Table, TableContainer, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
   CircularProgress
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
@@ -117,7 +117,7 @@ const Questions = () => {
     return newErrors;
   };
   const fetchQuestionById = async (id) => {
-    
+
     try {
       const token = sessionStorage.getItem("accessToken");
       const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${id}/answers`, {
@@ -129,11 +129,11 @@ const Questions = () => {
       if (!response.ok) throw new Error("Failed to fetch question details");
 
       const data = await response.json();
-      
+
       return data;
     } catch (error) {
       console.error("Fetch Question Error:", error);
-      
+
       Swal.fire("Error", "Could not load question details for editing", "error");
       return null;
     }
@@ -182,61 +182,61 @@ const Questions = () => {
     setEditForm(prev => ({ ...prev, image: file }));
   };
 
-const handleEditSave = async () => {
-  const token = sessionStorage.getItem("accessToken");
-  if (!token || !currentEditQuestion) return;
+  const handleEditSave = async () => {
+    const token = sessionStorage.getItem("accessToken");
+    if (!token || !currentEditQuestion) return;
 
-  const answers = editForm.options.map((opt, index) => ({
-    questionId: currentEditQuestion.questionId,
-    answerLetterNumber: opt.label,
-    answerText: opt.text,
-    imageGuid: null,
-    isCorrect: opt.label === editForm.correctOption,
-    answerId: currentEditQuestion.answers?.[index]?.answerId || null,
-    description: null
-  }));
+    const answers = editForm.options.map((opt, index) => ({
+      questionId: currentEditQuestion.questionId,
+      answerLetterNumber: opt.label,
+      answerText: opt.text,
+      imageGuid: null,
+      isCorrect: opt.label === editForm.correctOption,
+      answerId: currentEditQuestion.answers?.[index]?.answerId || null,
+      description: null
+    }));
 
-  const payload = {
-    gradeLevelId: parseInt(editForm.gradeLevelId),
-    subject: editForm.subject,
-    questionText: editForm.question,
-    difficulty: editForm.difficulty,
-    description: editForm.description || '',
-    questionType: "multiple_choice",
-    dataType: "QuestionUpdateRecord",
-    tag: editForm.tag || '',
-    questionAnswer: answers
-  };
+    const payload = {
+      gradeLevelId: parseInt(editForm.gradeLevelId),
+      subject: editForm.subject,
+      questionText: editForm.question,
+      difficulty: editForm.difficulty,
+      description: editForm.description || '',
+      questionType: "multiple_choice",
+      dataType: "QuestionUpdateRecord",
+      tag: editForm.tag || '',
+      questionAnswer: answers
+    };
 
-  const formData = new FormData();
-  formData.append("metadata", new Blob([JSON.stringify(payload)], { type: "application/json" }));
-  if (editForm.image) {
-    formData.append("image", editForm.image);
-  }
-
-  try {
-    const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${currentEditQuestion.questionId}`, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${token}`
-      },
-      body: formData
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error("Update failed:", errorData);
-      Swal.fire("Error", "Update failed!", "error");
-    } else {
-      Swal.fire("Success", "Question updated!", "success");
-      setEditOpen(false);
-      fetchQuestions();
+    const formData = new FormData();
+    formData.append("metadata", new Blob([JSON.stringify(payload)], { type: "application/json" }));
+    if (editForm.image) {
+      formData.append("image", editForm.image);
     }
-  } catch (err) {
-    console.error("Network error:", err);
-    Swal.fire("Error", "Something went wrong", "error");
-  }
-};
+
+    try {
+      const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${currentEditQuestion.questionId}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("Update failed:", errorData);
+        Swal.fire("Error", "Update failed!", "error");
+      } else {
+        Swal.fire("Success", "Question updated!", "success");
+        setEditOpen(false);
+        fetchQuestions();
+      }
+    } catch (err) {
+      console.error("Network error:", err);
+      Swal.fire("Error", "Something went wrong", "error");
+    }
+  };
 
 
   const handleCreate = async () => {
@@ -314,10 +314,10 @@ const handleEditSave = async () => {
       if (!response.ok) throw new Error("Failed to fetch questions");
 
       const data = await response.json();
-      console.log("API Response:", data); 
+      console.log("API Response:", data);
       setQuestions(data.questionResponse || []);
     } catch (error) {
-      console.error("Fetch Error:", error); 
+      console.error("Fetch Error:", error);
       Swal.fire("Error", "Could not fetch questions", "error");
     } finally {
       setLoading(false);
@@ -438,7 +438,7 @@ const handleEditSave = async () => {
               questions.map((q, idx) => (
                 <TableRow key={q.questionId || idx} hover>
                   <TableCell align="center">{idx + 1}</TableCell>
-                  <TableCell>
+                  <TableCell align="left" sx={{ whiteSpace: 'normal', wordBreak: 'break-word', maxWidth: 300 }}>
                     <BlockMath math={q.questionText} />
                   </TableCell>
                   <TableCell align="center">{q.gradeLevelId}</TableCell>
