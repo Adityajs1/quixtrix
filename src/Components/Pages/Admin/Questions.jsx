@@ -394,7 +394,7 @@ const handleEditSave = async () => {
           name="subject"
           value={filters.subject}
           onChange={handleFilterChange}
-          sx={{ width: '30%' }}
+          fullWidth
         >
           <MenuItem value="">All Subjects</MenuItem>
           {subjects.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
@@ -406,7 +406,7 @@ const handleEditSave = async () => {
           name="gradeLevel"
           value={filters.gradeLevel}
           onChange={handleFilterChange}
-          sx={{ width: '30%' }}
+          fullWidth
         >
           <MenuItem value="">All Grades</MenuItem>
           {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
