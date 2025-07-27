@@ -387,33 +387,31 @@ const handleEditSave = async () => {
         <Button variant="contained" color="primary" onClick={handleOpen}>CREATE QUESTION</Button>
       </Box>
 
-      <Box display="flex" gap={2} mb={3}>
-        <TextField
-          select
-          label="Select Subject"
-          name="subject"
-          value={filters.subject}
-          onChange={handleFilterChange}
-          fullWidth
-        >
-          <MenuItem value="">All Subjects</MenuItem>
-          {subjects.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-        </TextField>
+<Box display="flex" gap={2} mb={3}>
+  <TextField
+    select
+    label="Select Subject"
+    name="subject"
+    value={filters.subject}
+    onChange={handleFilterChange}
+    sx={{ width: '30%' }}
+  >
+    <MenuItem value="">All Subjects</MenuItem>
+    {subjects.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+  </TextField>
 
-        <TextField
-          select
-          label="Select Grade"
-          name="gradeLevel"
-          value={filters.gradeLevel}
-          onChange={handleFilterChange}
-          fullWidth
-        >
-          <MenuItem value="">All Grades</MenuItem>
-          {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
-        </TextField>
-
-        {/* <Button variant="contained" onClick={handleSearch}>APPLY</Button> */}
-      </Box>
+  <TextField
+    select
+    label="Select Grade"
+    name="gradeLevel"
+    value={filters.gradeLevel}
+    onChange={handleFilterChange}
+    sx={{ width: '30%' }}
+  >
+    <MenuItem value="">All Grades</MenuItem>
+    {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+  </TextField>
+</Box>
 
       <Paper elevation={3}>
         <Table>
