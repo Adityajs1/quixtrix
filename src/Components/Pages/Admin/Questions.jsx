@@ -458,11 +458,11 @@ const Questions = () => {
                   <TableCell align="center">{q.difficulty}</TableCell>
                   <TableCell align="center">
                     <Tooltip title="Edit">
-                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" /></IconButton>
+                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small"   color="primary" /></IconButton>
                     </Tooltip>
                     <Tooltip title="Delete">
                       <IconButton onClick={() => handleDelete(q.questionId)}>
-                        <DeleteIcon fontSize="small" />
+                        <DeleteIcon fontSize="small"  color="error" />
                       </IconButton>
                     </Tooltip>
 
