@@ -439,9 +439,20 @@ const Questions = () => {
               questions.map((q, idx) => (
                 <TableRow key={q.questionId || idx} hover>
                   <TableCell align="center">{idx + 1}</TableCell>
-                  <TableCell align="left" sx={{ whiteSpace: 'normal', wordBreak: 'break-word', maxWidth: 300 }}>
-                    <BlockMath math={q.questionText} />
+                  <TableCell align="left" sx={{
+                    maxWidth: 400,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    cursor: 'pointer'
+                  }}>
+                    <Tooltip title={q.questionText}>
+                      <Typography variant="body2" noWrap>
+                        {q.questionText}
+                      </Typography>
+                    </Tooltip>
                   </TableCell>
+
                   <TableCell align="center">{q.gradeLevelId}</TableCell>
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
