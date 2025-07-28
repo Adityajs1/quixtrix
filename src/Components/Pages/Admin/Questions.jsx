@@ -41,6 +41,7 @@ const Questions = () => {
   const [firstLoad, setFirstLoad] = useState(true);
   const [gradeLevels, setGradeLevels] = useState(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
   const handleOpen = () => setOpen(true);
+  const role = sessionStorage.getItem("userRole");
   const handleClose = () => {
     setOpen(false);
     setFormList([getFreshForm()]);
@@ -384,7 +385,9 @@ const Questions = () => {
     <Box sx={{ p: 3 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h4" fontWeight="bold">Questions</Typography>
+        {role === "ADMIN" && (
         <Button variant="contained" color="primary" onClick={handleOpen}>CREATE QUESTION</Button>
+        )}
       </Box>
 
       <Box display="flex" gap={2} mb={3}>
@@ -424,8 +427,8 @@ const Questions = () => {
               <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
-              <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
-
+              {role === "ADMIN" && <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
+              }
             </TableRow>
           </TableHead>
           <TableBody>
@@ -456,7 +459,8 @@ const Questions = () => {
                   <TableCell align="center">{q.gradeLevelId}</TableCell>
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
-                  <TableCell align="center">
+                  {role === "ADMIN" && (
+                  <TableCell align="center">                    
                     <Tooltip title="Edit">
                       <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
                     </Tooltip>
@@ -465,8 +469,8 @@ const Questions = () => {
                         <DeleteIcon fontSize="small" color="error" />
                       </IconButton>
                     </Tooltip>
-
                   </TableCell>
+                  )}
                 </TableRow>
               ))
             )}

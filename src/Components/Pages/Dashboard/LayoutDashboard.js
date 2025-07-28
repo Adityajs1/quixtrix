@@ -152,6 +152,8 @@ function Dashboard({ children }) {
   const teacherItems = [
     { text: "Create Student", icon: <PersonAddIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
+    { text: "Exams", icon: <ExamsIcon />, key: "exams" },
+    { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
   ];
 
   const roleItems = role === "ADMIN" ? adminItems : teacherItems;

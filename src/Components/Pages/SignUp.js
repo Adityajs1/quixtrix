@@ -48,6 +48,7 @@ function Signup() {
     const newErrors = {};
 
     if (!formData.firstName) newErrors.firstName = 'Please enter First Name';
+    if (!formData.lastName) newErrors.lastName = 'Please enter Last Name';
     if (!formData.phoneNumber) {
       newErrors.phoneNumber = 'Please enter Mobile Number';
     } else if (!/^\d{10}$/.test(formData.phoneNumber)) {
@@ -138,6 +139,8 @@ function Signup() {
               size="small"
               value={formData.lastName}
               onChange={handleChange('lastName')}
+              error={!!errors.lastName}
+              helperText={errors.lastName}
             />
           </Box>
 

@@ -27,6 +27,7 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import GavelIcon from '@mui/icons-material/Hardware';
 import { FormControl, InputLabel } from "@mui/material";
 import axios from "axios";
@@ -48,6 +49,7 @@ const ExamDashboard = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const location = useLocation();
+  const role = sessionStorage.getItem("userRole");
 useEffect(() => {
   if (location.state) {
     setSelectedGrade(location.state.selectedGrade || "");
@@ -354,6 +356,9 @@ const handleassignquestion = (exam) => {
   }
 });
 };
+const handleView = (examId) => {
+    navigate(`/dashboard/assigned-questions/${examId}`);
+  };  
 
 
   return (
@@ -367,6 +372,7 @@ const handleassignquestion = (exam) => {
         <Typography variant="h4" fontWeight="bold">
           Exam
         </Typography>
+        {role === "ADMIN" && (
         <Button
           variant="contained"
           color="primary"
@@ -374,6 +380,7 @@ const handleassignquestion = (exam) => {
         >
           Create Exam
         </Button>
+        )}
       </Box>
 
       {/* Filters */}
@@ -547,6 +554,7 @@ const handleassignquestion = (exam) => {
                   <TableCell>
                     {new Date(exam.createdAt).toLocaleDateString()}
                   </TableCell>
+                  {role === "ADMIN" ? (
                   <TableCell align="center">
                     <IconButton
                       size="small"
@@ -570,6 +578,18 @@ const handleassignquestion = (exam) => {
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
+                  ) : role === "TEACHER" ? (
+                        <IconButton
+                          variant="outlined"
+                          color="info"
+                          size="small"
+                          onClick={() => handleView(exam.id)}
+                        >
+                          <VisibilityIcon />
+                        </IconButton>
+                      ) : (
+                        "N/A"
+                      )}
                 </TableRow>
               ))}
             </TableBody>
