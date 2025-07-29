@@ -357,7 +357,7 @@ const handleassignquestion = (exam) => {
 });
 };
 const handleView = (examId) => {
-    navigate(`/dashboard/assigned-questions/${examId}`);
+    navigate(`/dashboard/assigned-questions/${exam.examId}`);
   };  
 
 
@@ -583,7 +583,7 @@ const handleView = (examId) => {
                           variant="outlined"
                           color="info"
                           size="small"
-                          onClick={() => handleView(exam.id)}
+                          onClick={() => handleView(exam.examId)}
                         >
                           <VisibilityIcon />
                         </IconButton>
