@@ -153,7 +153,7 @@ const AssignedQuestionsPage = () => {
 
       {showSaveReminder && (
         <Alert severity="info" sx={{ mb: 2 }}>
-        You have added or ordered new questions. Please click<strong>Save Draft</strong> to save the changes.
+        You have added or ordered new questions. Please click <strong>Save Draft</strong> to save the changes.
         </Alert>
       )}
 
