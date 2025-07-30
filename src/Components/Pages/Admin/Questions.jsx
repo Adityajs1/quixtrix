@@ -6,7 +6,7 @@ import {
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
 import Swal from 'sweetalert2';
-import { BlockMath, InlineMath } from 'react-katex';
+import { BlockMath } from 'react-katex';
 import 'katex/dist/katex.min.css';
 
 const config = {
@@ -386,7 +386,7 @@ const Questions = () => {
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h4" fontWeight="bold">Questions</Typography>
         {role === "ADMIN" && (
-        <Button variant="contained" color="primary" onClick={handleOpen}>CREATE QUESTION</Button>
+          <Button variant="contained" color="primary" onClick={handleOpen}>CREATE QUESTION</Button>
         )}
       </Box>
 
@@ -460,16 +460,16 @@ const Questions = () => {
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
                   {role === "ADMIN" && (
-                  <TableCell align="center">                    
-                    <Tooltip title="Edit">
-                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <IconButton onClick={() => handleDelete(q.questionId)}>
-                        <DeleteIcon fontSize="small" color="error" />
-                      </IconButton>
-                    </Tooltip>
-                  </TableCell>
+                    <TableCell align="center">
+                      <Tooltip title="Edit">
+                        <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton onClick={() => handleDelete(q.questionId)}>
+                          <DeleteIcon fontSize="small" color="error" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
                   )}
                 </TableRow>
               ))
@@ -518,13 +518,21 @@ const Questions = () => {
               <TextField
                 fullWidth
                 name="question"
-                label="Question"
+                label="Question (LaTeX supported)"
                 value={formData.question}
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
                 error={!!errors[index]?.question}
                 helperText={errors[index]?.question}
               />
+
+              {/* LIVE MATH PREVIEW USING KaTeX */}
+              {formData.question && (
+                <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
+                  <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
+                  <BlockMath math={formData.question} />
+                </Box>
+              )}
 
               <Box mt={2}>
                 <Typography>Options:</Typography>
