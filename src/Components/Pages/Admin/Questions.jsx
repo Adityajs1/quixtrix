@@ -450,9 +450,7 @@ const Questions = () => {
                     cursor: 'pointer'
                   }}>
                     <Tooltip title={q.questionText}>
-                      <Typography variant="body2" noWrap>
-                        {q.questionText}
-                      </Typography>
+                      <BlockMath math={q.questionText} />
                     </Tooltip>
                   </TableCell>
 
@@ -725,14 +723,19 @@ const Questions = () => {
           {/* <TextField fullWidth name="question" label="Question" value={editForm.question} onChange={handleEditChange} margin="dense" /> */}
           <TextField
             fullWidth
-            multiline
-            minRows={2}
             name="question"
-            label="Question"
+            label="Question (LaTeX supported)"
             value={editForm.question}
             onChange={handleEditChange}
             margin="dense"
           />
+
+          {editForm.question && (
+            <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
+              <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
+              <BlockMath math={editForm.question} />
+            </Box>
+          )}
 
           <TextField
             fullWidth
