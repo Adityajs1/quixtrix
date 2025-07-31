@@ -31,7 +31,7 @@ const getFreshForm = () => ({
 });
 const Questions = () => {
     const [page, setPage] = useState(0);
-  const [rowsPerPage] = useState(50);
+  const [rowsPerPage] = useState(5);
     const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
