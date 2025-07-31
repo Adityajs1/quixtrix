@@ -13,6 +13,8 @@ const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
 
+
+ const paginatedQuestions = questions.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
 const getFreshForm = () => ({
@@ -419,62 +421,68 @@ const Questions = () => {
       </Box>
 
       <Paper elevation={3}>
-        <Table>
-          <TableHead>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
+            <TableCell align="left" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
+            <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
+            <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
+            <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
+            {role === "ADMIN" && <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {paginatedQuestions.length === 0 ? (
             <TableRow>
-              <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
-              <TableCell align="left" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
-              <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
-              <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
-              <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
-              {role === "ADMIN" && <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
-              }
+              <TableCell colSpan={6} align="center">No questions found</TableCell>
             </TableRow>
-          </TableHead>
-          <TableBody>
-            {questions.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} align="center">
-                  No questions found
+          ) : (
+            paginatedQuestions.map((q, idx) => (
+              <TableRow key={q.questionId || idx} hover>
+                <TableCell align="center">{page * rowsPerPage + idx + 1}</TableCell>
+                <TableCell align="left" sx={{
+                  maxWidth: 400,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  cursor: 'pointer'
+                }}>
+                  <Tooltip title={q.questionText}>
+                    <BlockMath math={q.questionText} />
+                  </Tooltip>
                 </TableCell>
-              </TableRow>
-            ) : (
-              questions.map((q, idx) => (
-                <TableRow key={q.questionId || idx} hover>
-                  <TableCell align="center">{idx + 1}</TableCell>
-                  <TableCell align="left" sx={{
-                    maxWidth: 400,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    cursor: 'pointer'
-                  }}>
-                    <Tooltip title={q.questionText}>
-                      <BlockMath math={q.questionText} />
+                <TableCell align="center">{q.gradeLevelId}</TableCell>
+                <TableCell align="center">{q.subject}</TableCell>
+                <TableCell align="center">{q.difficulty}</TableCell>
+                {role === "ADMIN" && (
+                  <TableCell align="center">
+                    <Tooltip title="Edit">
+                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <IconButton onClick={() => handleDelete(q.questionId)}>
+                        <DeleteIcon fontSize="small" color="error" />
+                      </IconButton>
                     </Tooltip>
                   </TableCell>
+                )}
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
 
-                  <TableCell align="center">{q.gradeLevelId}</TableCell>
-                  <TableCell align="center">{q.subject}</TableCell>
-                  <TableCell align="center">{q.difficulty}</TableCell>
-                  {role === "ADMIN" && (
-                    <TableCell align="center">
-                      <Tooltip title="Edit">
-                        <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
-                      </Tooltip>
-                      <Tooltip title="Delete">
-                        <IconButton onClick={() => handleDelete(q.questionId)}>
-                          <DeleteIcon fontSize="small" color="error" />
-                        </IconButton>
-                      </Tooltip>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </Paper>
+      {/* Pagination Controls */}
+      <TablePagination
+        component="div"
+        count={questions.length}
+        page={page}
+        onPageChange={handleChangePage}
+        rowsPerPage={rowsPerPage}
+        rowsPerPageOptions={[50]} // Only show 50 per page
+      />
+    </Paper>
 
       {/* Dialog to create questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
