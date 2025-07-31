@@ -30,9 +30,9 @@ const getFreshForm = () => ({
   explanation: '', image: null, gradeLevel: '', description: ''
 });
 const Questions = () => {
-    const [page, setPage] = useState(0);
+  const [page, setPage] = useState(0);
   const [rowsPerPage] = useState(50);
-    const handleChangePage = (event, newPage) => {
+  const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ const Questions = () => {
     gradeLevel: "3",
     subject: "Mathematics"
   });
-  
+
   const paginatedQuestions = questions.slice(
     page * rowsPerPage,
     page * rowsPerPage + rowsPerPage
@@ -433,68 +433,68 @@ const Questions = () => {
       </Box>
 
       <Paper elevation={3}>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
-            <TableCell align="left" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
-            <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
-            <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
-            <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
-            {role === "ADMIN" && <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {paginatedQuestions.length === 0 ? (
+        <Table>
+          <TableHead>
             <TableRow>
-              <TableCell colSpan={6} align="center">No questions found</TableCell>
+              <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
+              <TableCell align="left" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
+              <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
+              <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
+              <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
+              {role === "ADMIN" && <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>}
             </TableRow>
-          ) : (
-            paginatedQuestions.map((q, idx) => (
-              <TableRow key={q.questionId || idx} hover>
-                <TableCell align="center">{page * rowsPerPage + idx + 1}</TableCell>
-                <TableCell align="left" sx={{
-                  maxWidth: 400,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  cursor: 'pointer'
-                }}>
-                  <Tooltip title={q.questionText}>
-                    <BlockMath math={q.questionText} />
-                  </Tooltip>
-                </TableCell>
-                <TableCell align="center">{q.gradeLevelId}</TableCell>
-                <TableCell align="center">{q.subject}</TableCell>
-                <TableCell align="center">{q.difficulty}</TableCell>
-                {role === "ADMIN" && (
-                  <TableCell align="center">
-                    <Tooltip title="Edit">
-                      <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete">
-                      <IconButton onClick={() => handleDelete(q.questionId)}>
-                        <DeleteIcon fontSize="small" color="error" />
-                      </IconButton>
+          </TableHead>
+          <TableBody>
+            {paginatedQuestions.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center">No questions found</TableCell>
+              </TableRow>
+            ) : (
+              paginatedQuestions.map((q, idx) => (
+                <TableRow key={q.questionId || idx} hover>
+                  <TableCell align="center">{page * rowsPerPage + idx + 1}</TableCell>
+                  <TableCell align="left" sx={{
+                    maxWidth: 400,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    cursor: 'pointer'
+                  }}>
+                    <Tooltip title={q.questionText}>
+                      <BlockMath math={q.questionText} />
                     </Tooltip>
                   </TableCell>
-                )}
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+                  <TableCell align="center">{q.gradeLevelId}</TableCell>
+                  <TableCell align="center">{q.subject}</TableCell>
+                  <TableCell align="center">{q.difficulty}</TableCell>
+                  {role === "ADMIN" && (
+                    <TableCell align="center">
+                      <Tooltip title="Edit">
+                        <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton onClick={() => handleDelete(q.questionId)}>
+                          <DeleteIcon fontSize="small" color="error" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
 
-      {/* Pagination Controls */}
-      <TablePagination
-        component="div"
-        count={questions.length}
-        page={page}
-        onPageChange={handleChangePage}
-        rowsPerPage={rowsPerPage}
-        rowsPerPageOptions={[50]} // Only show 50 per page
-      />
-    </Paper>
+        {/* Pagination Controls */}
+        <TablePagination
+          component="div"
+          count={questions.length}
+          page={page}
+          onPageChange={handleChangePage}
+          rowsPerPage={rowsPerPage}
+          rowsPerPageOptions={[50]} // Only show 50 per page
+        />
+      </Paper>
 
       {/* Dialog to create questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
@@ -533,23 +533,36 @@ const Questions = () => {
               />
 
 
-              <TextField
-                fullWidth
-                name="question"
-                label="Question (LaTeX supported)"
-                value={formData.question}
-                onChange={(e) => handleChange(index, e)}
-                margin="dense"
-                error={!!errors[index]?.question}
-                helperText={errors[index]?.question}
-              />
-
-              {/* LIVE MATH PREVIEW USING KaTeX */}
-              {formData.question && (
-                <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
-                  <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
-                  <BlockMath math={formData.question} />
-                </Box>
+              {formData.subject === "Mathematics" ? (
+                <>
+                  <TextField
+                    fullWidth
+                    name="question"
+                    label="Question (LaTeX supported)"
+                    value={formData.question}
+                    onChange={(e) => handleChange(index, e)}
+                    margin="dense"
+                    error={!!errors[index]?.question}
+                    helperText={errors[index]?.question}
+                  />
+                  {formData.question && (
+                    <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
+                      <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
+                      <BlockMath math={formData.question} />
+                    </Box>
+                  )}
+                </>
+              ) : (
+                <TextField
+                  fullWidth
+                  name="question"
+                  label="Question"
+                  value={formData.question}
+                  onChange={(e) => handleChange(index, e)}
+                  margin="dense"
+                  error={!!errors[index]?.question}
+                  helperText={errors[index]?.question}
+                />
               )}
 
               <Box mt={2}>
@@ -704,10 +717,13 @@ const Questions = () => {
                   .filter(opt => opt.label && opt.text)
                   .map((opt, i) => (
                     <MenuItem key={i} value={opt.label}>
-                      {opt.label} - <InlineMath math={opt.text} />
+                      {opt.label} - {formData.subject === "Mathematics"
+                        ? <InlineMath math={opt.text} />
+                        : opt.text}
                     </MenuItem>
                   ))}
               </TextField>
+
             </Paper>
           ))}
           {formList.length < 5 && (
@@ -741,20 +757,32 @@ const Questions = () => {
         <DialogTitle>Edit Question</DialogTitle>
         <DialogContent dividers>
           {/* <TextField fullWidth name="question" label="Question" value={editForm.question} onChange={handleEditChange} margin="dense" /> */}
-          <TextField
-            fullWidth
-            name="question"
-            label="Question (LaTeX supported)"
-            value={editForm.question}
-            onChange={handleEditChange}
-            margin="dense"
-          />
-
-          {editForm.question && (
-            <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
-              <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
-              <BlockMath math={editForm.question} />
-            </Box>
+          {editForm.subject === "Mathematics" ? (
+            <>
+              <TextField
+                fullWidth
+                name="question"
+                label="Question (LaTeX supported)"
+                value={editForm.question}
+                onChange={handleEditChange}
+                margin="dense"
+              />
+              {editForm.question && (
+                <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
+                  <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
+                  <BlockMath math={editForm.question} />
+                </Box>
+              )}
+            </>
+          ) : (
+            <TextField
+              fullWidth
+              name="question"
+              label="Question"
+              value={editForm.question}
+              onChange={handleEditChange}
+              margin="dense"
+            />
           )}
 
           <TextField
