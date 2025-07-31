@@ -15,7 +15,14 @@ const config = {
 };
 
 
- const paginatedQuestions = questions.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+  const handleChangePage = (event, newPage) => {
+    setPage(newPage);
+  };
+
+  const paginatedQuestions = questions.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage
+  );
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
 const getFreshForm = () => ({
@@ -29,6 +36,8 @@ const getFreshForm = () => ({
   explanation: '', image: null, gradeLevel: '', description: ''
 });
 const Questions = () => {
+    const [page, setPage] = useState(0);
+  const [rowsPerPage] = useState(50);
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [formList, setFormList] = useState([getFreshForm()]);
