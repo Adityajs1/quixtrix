@@ -531,7 +531,21 @@ const Questions = () => {
                 onChange={(e) => handleChange(index, e)}
                 margin="dense"
               />
-
+              <TextField
+                fullWidth
+                select
+                name="subject"
+                label="Subject"
+                value={formData.subject}
+                onChange={(e) => handleChange(index, e)}
+                margin="dense"
+                error={!!errors[index]?.subject}
+                helperText={errors[index]?.subject}
+              >
+                {subjects.map((subj) => (
+                  <MenuItem key={subj} value={subj}>{subj}</MenuItem>
+                ))}
+              </TextField>
 
               {formData.subject === "Mathematics" ? (
                 <>
@@ -634,7 +648,7 @@ const Questions = () => {
                 )}
               </Box>
 
-             
+
 
               <TextField
                 fullWidth
