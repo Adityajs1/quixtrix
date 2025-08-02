@@ -356,8 +356,21 @@ const handleassignquestion = (exam) => {
   }
 });
 };
-const handleView = (examId) => {
-    navigate(`/dashboard/view-questions/${examId}`);
+
+const handleView = (exam) => {
+  const query = new URLSearchParams({
+    gradeLevel: exam.gradeLevelId,
+    subject: exam.subject,
+    // examName: exam.examName,
+    examId: exam.examId, 
+  }).toString();
+  navigate(`/dashboard/view-questions/${exam.examId}`, {
+  state: {
+      selectedGrade: exam.gradeLevelId,
+      selectedSubject: exam.subject,
+      selectedState: exam.state,
+    }
+});
   };  
 
 
@@ -580,10 +593,9 @@ const handleView = (examId) => {
                   </TableCell>
                   ) : role === "TEACHER" ? (
                         <IconButton
-                          variant="outlined"
                           color="info"
                           size="small"
-                          onClick={() => handleView(exam.examId)}
+                          onClick={() => handleView(exam)}
                         >
                           <VisibilityIcon />
                         </IconButton>
