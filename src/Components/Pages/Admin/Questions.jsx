@@ -849,8 +849,13 @@ const Questions = () => {
             {editForm.options
               .filter(opt => opt.label && opt.text)
               .map((opt, i) => (
+                // <MenuItem key={i} value={opt.label}>
+                //   <span style={{ fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif' }}>
+                //     {opt.label} - <InlineMath math={opt.text} />
+                //   </span>
+                // </MenuItem>
                 <MenuItem key={i} value={opt.label}>
-                  {opt.label} - <InlineMath math={opt.text} />
+                  {opt.label} - {opt.text}
                 </MenuItem>
               ))}
           </TextField>

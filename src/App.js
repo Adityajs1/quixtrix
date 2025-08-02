@@ -26,7 +26,7 @@ import StudentTableList from "./Components/Pages/Teacher/StudentList";
 import CreateStudentForm from "./Components/Pages/Teacher/CreateStudent";
 import Questions from "./Components/Pages/Admin/Questions";
 import AssignedQuestionsPage from "./Components/Pages/Admin/AssignedQuestionsPage";
-
+import ViewQuestions from "./Components/Pages/Admin/ViewQuestions";
 import ExamDashboard from "./Components/Pages/Admin/ExamDashboard";
 
 const isAuthenticated = () => {
@@ -132,6 +132,7 @@ function App() {
                 path="/dashboard/assigned-questions/:examId"
                 element={<AssignedQuestionsPage />}
               />
+              <Route path="/dashboard/view-questions/:examId" element={<ViewQuestions />} />
               <Route path="teacher-details/:teacherId" element={<TeacherDetails />} />
             </Route>
 

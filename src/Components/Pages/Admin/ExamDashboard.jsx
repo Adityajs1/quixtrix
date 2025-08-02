@@ -357,7 +357,7 @@ const handleassignquestion = (exam) => {
 });
 };
 const handleView = (examId) => {
-    navigate(`/dashboard/assigned-questions/${examId}`);
+    navigate(`/dashboard/view-questions/${examId}`);
   };  
 
 
