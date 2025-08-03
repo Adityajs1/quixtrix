@@ -592,6 +592,7 @@ const handleView = (exam) => {
                     </IconButton>
                   </TableCell>
                   ) : role === "TEACHER" ? (
+                    <TableCell align="center">
                         <IconButton
                           color="info"
                           size="small"
@@ -599,6 +600,7 @@ const handleView = (exam) => {
                         >
                           <VisibilityIcon />
                         </IconButton>
+                        </TableCell>
                       ) : (
                         "N/A"
                       )}

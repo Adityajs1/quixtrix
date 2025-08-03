@@ -7,6 +7,7 @@ import {
   Button,
   Paper,
   Pagination,
+  CircularProgress,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -32,8 +33,8 @@ const ViewQuestion = () => {
 
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
+      
       try {
-        setLoading(true);
         const token = sessionStorage.getItem("accessToken");
 
         const response = await fetch(
@@ -52,9 +53,16 @@ const ViewQuestion = () => {
     fetchAssignedQuestions();
   }, [questionId]);
 
+    if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+        <CircularProgress />
+      </Box>
+    );
+  }
   return (
     <Box p={3}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+      <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
@@ -71,11 +79,14 @@ const ViewQuestion = () => {
           Back
         </Button>
 
-        <Box textAlign="center" flex={1}>
-          <Typography variant="subtitle1" color="text.secondary">
+        
+          <Typography variant="h6" fontWeight="bold" sx={{ mr: "15%" }}>
             Subject: {question.subject} | Grade: {question.gradeLevelId} 
           </Typography>
-        </Box>
+        
+        <Typography variant="subtitle1" fontWeight="bold">
+          {/* Total Questions: {questions.length} */}
+        </Typography>
       </Box>
 
       <Paper

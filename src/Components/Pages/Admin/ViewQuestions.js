@@ -7,6 +7,7 @@ import {
   Button,
   Paper,
   Pagination,
+  CircularProgress,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -33,7 +34,6 @@ const ViewQuestions = () => {
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       try {
-        setLoading(true);
         const token = sessionStorage.getItem("accessToken");
 
         const examRes = await fetch(
@@ -70,7 +70,13 @@ const ViewQuestions = () => {
     (page - 1) * rowsPerPage,
     page * rowsPerPage
   );
-
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+        <CircularProgress />
+      </Box>
+    );
+  }
   return (
     <Box p={3}>
       <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
