@@ -5,17 +5,16 @@ import {
   CircularProgress, TablePagination
 } from '@mui/material';
 
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
 import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
-import 'katex/dist/katex.min.css';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+//import 'katex/dist/katex.min.css';
 
 const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
-
-
-
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
@@ -35,6 +34,7 @@ const Questions = () => {
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [formList, setFormList] = useState([getFreshForm()]);
@@ -47,7 +47,14 @@ const Questions = () => {
     gradeLevel: "3",
     subject: "Mathematics"
   });
-
+  useEffect(() => {
+  if (location.state) {
+    setFilters({
+      gradeLevel: location.state.selectedGrade,
+      subject: location.state.selectedSubject
+    });
+  }
+}, [location.state]);
   const paginatedQuestions = questions.slice(
     page * rowsPerPage,
     page * rowsPerPage + rowsPerPage
@@ -358,10 +365,19 @@ const Questions = () => {
     }
   }, [filters.gradeLevel, filters.subject]);
 
-
-
-
-
+  const navigate = useNavigate();
+  const handleView = (question) => {
+      const query = new URLSearchParams({
+        gradeLevel: question.gradeLevelId,
+        subject: question.subject, 
+      }).toString();
+      navigate(`/dashboard/view-question/${question.questionId}`, {
+      state: {
+          selectedGrade: question.gradeLevelId,
+          selectedSubject: question.subject,
+        }
+    });
+  };  
   const handleDelete = async (questionId) => {
     const confirm = await Swal.fire({
       title: 'Are you sure?',
@@ -441,7 +457,7 @@ const Questions = () => {
               <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
-              {role === "ADMIN" && <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>}
+              <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -460,14 +476,15 @@ const Questions = () => {
                     textOverflow: 'ellipsis',
                     cursor: 'pointer'
                   }}>
-                    <Tooltip title={q.questionText}>
+                    {/* <Tooltip title={q.questionText}>
                       <BlockMath math={q.questionText} />
-                    </Tooltip>
+                    </Tooltip> */}
+                    {q.questionText}
                   </TableCell>
                   <TableCell align="center">{q.gradeLevelId}</TableCell>
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
-                  {role === "ADMIN" && (
+                  {role === "ADMIN" ? (
                     <TableCell align="center">
                       <Tooltip title="Edit">
                         <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
@@ -478,7 +495,19 @@ const Questions = () => {
                         </IconButton>
                       </Tooltip>
                     </TableCell>
-                  )}
+                  ) : role === "TEACHER" ? (
+                    <TableCell align="center">
+                        <IconButton
+                          color="info"
+                          size="small"
+                          onClick={() => handleView(q)}
+                        >
+                          <VisibilityIcon />
+                        </IconButton>
+                      </TableCell>
+                      ) : (
+                        "N/A"
+                      )}
                 </TableRow>
               ))
             )}
@@ -849,13 +878,8 @@ const Questions = () => {
             {editForm.options
               .filter(opt => opt.label && opt.text)
               .map((opt, i) => (
-                // <MenuItem key={i} value={opt.label}>
-                //   <span style={{ fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif' }}>
-                //     {opt.label} - <InlineMath math={opt.text} />
-                //   </span>
-                // </MenuItem>
                 <MenuItem key={i} value={opt.label}>
-                  {opt.label} - {opt.text}
+                  {opt.label} - <InlineMath math={opt.text} />
                 </MenuItem>
               ))}
           </TextField>

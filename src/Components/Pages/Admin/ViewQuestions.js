@@ -6,6 +6,7 @@ import {
   FormControlLabel,
   Button,
   Paper,
+  Pagination,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -19,12 +20,13 @@ const ViewQuestions = () => {
 
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState("");
   const [examName, setExamName] = useState("");
   const [subject, setSubject] = useState("");
   const [gradeLevelId, setGradeLevelId] = useState("");
   const [year, setYear] = useState("");
+
+  const [page, setPage] = useState(1);
+  const rowsPerPage = 10;
 
   const { selectedGrade, selectedSubject, selectedState } = location.state || {};
 
@@ -33,6 +35,7 @@ const ViewQuestions = () => {
       try {
         setLoading(true);
         const token = sessionStorage.getItem("accessToken");
+
         const examRes = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`,
           { headers: { Authorization: `Bearer ${token}` } }
@@ -59,25 +62,14 @@ const ViewQuestions = () => {
     fetchAssignedQuestions();
   }, [examId]);
 
-  const currentQuestion = questions[currentIndex];
-
-  const handleOptionChange = (e) => {
-    setSelectedOption(e.target.value);
+  const handleChangePage = (_, newPage) => {
+    setPage(newPage);
   };
 
-  const handleNext = () => {
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-      setSelectedOption("");
-    }
-  };
-
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-      setSelectedOption("");
-    }
-  };
+  const paginatedQuestions = questions.slice(
+    (page - 1) * rowsPerPage,
+    page * rowsPerPage
+  );
 
   return (
     <Box p={3}>
@@ -113,57 +105,56 @@ const ViewQuestions = () => {
         </Typography>
       </Box>
 
-      {currentQuestion && (
-        <Paper elevation={3} sx={{ p: 4, maxWidth: 700, mx: "auto" }}>
-          <Typography variant="subtitle1" gutterBottom fontWeight="bold">
-            Question {currentIndex + 1}
-          </Typography>
+      {!loading &&
+        paginatedQuestions.map((q, index) => (
+          <Paper
+            key={index}
+            elevation={3}
+            sx={{ p: 3, mb: 3, maxWidth: 900, mx: "auto" }}
+          >
+            <Typography variant="subtitle1" gutterBottom fontWeight="bold">
+              Question {(page - 1) * rowsPerPage + index + 1}
+            </Typography>
 
-          <Typography variant="h6" mb={2}>
-            {currentQuestion.questionText}
-          </Typography>
+            <Typography variant="h6" mb={2}>
+              {q.questionText}
+            </Typography>
 
-          <RadioGroup value={currentQuestion.answers.find(a => a.isCorrect)?.answerLetterNumber} disabled>
-            {currentQuestion.answers.map((opt, idx) => {
+            <RadioGroup value={q.answers.find((a) => a.isCorrect)?.answerLetterNumber}>
+              {q.answers.map((opt, idx) => {
                 const isCorrect = opt.isCorrect;
                 return (
-                <Box
+                  <Box
                     key={idx}
                     sx={{
-                    border: isCorrect ? "2px solid green" : "1px solid #ccc",
-                    borderRadius: 2,
-                    backgroundColor: isCorrect ? "#e6f4ea" : "transparent",
-                    mb: 1,
-                    p: 1.5,
+                      border: isCorrect ? "2px solid green" : "1px solid #ccc",
+                      borderRadius: 2,
+                      backgroundColor: isCorrect ? "#e6f4ea" : "transparent",
+                      mb: 1,
+                      p: 1.5,
                     }}
-                >
+                  >
                     <FormControlLabel
-                    value={opt.answerLetterNumber}
-                    control={<Radio />}
-                    label={`${opt.answerLetterNumber}. ${opt.answerText}`}
+                      value={opt.answerLetterNumber}
+                      control={<Radio disabled />}
+                      label={`${opt.answerLetterNumber}. ${opt.answerText}`}
                     />
-                </Box>
+                  </Box>
                 );
-            })}
+              })}
             </RadioGroup>
+          </Paper>
+        ))}
 
-          <Box mt={4} display="flex" justifyContent="space-between">
-            <Button
-              variant="outlined"
-              onClick={handlePrevious}
-              disabled={currentIndex === 0}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleNext}
-              disabled={currentIndex === questions.length - 1}
-            >
-              Next
-            </Button>
-          </Box>
-        </Paper>
+      {questions.length > rowsPerPage && (
+        <Box display="flex" justifyContent="center" mt={4}>
+          <Pagination
+            count={Math.ceil(questions.length / rowsPerPage)}
+            page={page}
+            onChange={handleChangePage}
+            color="primary"
+          />
+        </Box>
       )}
     </Box>
   );
