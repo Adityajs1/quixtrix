@@ -11,6 +11,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
+import { InlineMath, BlockMath } from 'react-katex';
 
 const AssignQuestions = () => {
   const { examId } = useParams();
@@ -30,6 +31,7 @@ const AssignQuestions = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [filtering, setFiltering] = useState(false);
+  
 
   useEffect(() => {
     const fetchExamAndQuestions = async () => {
@@ -132,10 +134,23 @@ const AssignQuestions = () => {
       q.questionText.toLowerCase().includes(searchTerm.toLowerCase()) &&
       (difficulty ? q.difficulty === difficulty : true)
   );
-
+  const isMathExpression = (text) => {
+      return /[\\^_={}\[\]]/.test(text); 
+    };
+  
+  const QuestionRenderer = ({ text }) => {
+    if (!text) return null;
+    return isMathExpression(text) ? (
+      <BlockMath math={text} />
+    ) : (
+      <Typography variant="body1">{text}</Typography>
+      // <Typography variant="body1">i am here</Typography>
+    );
+  };
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       {/* Header */}
+      <style>{` .katex-html { display: none; } `}</style>
       <Box p={3} display="flex" justifyContent="space-between" alignItems="center">
         <Button
           variant="outlined"
@@ -240,7 +255,10 @@ const AssignQuestions = () => {
             borderRadius={2}
           >
             <Box>
-              <Typography variant="body1">{question.questionText}</Typography>
+              <Typography variant="body1">
+                {/* {question.questionText} */}
+                <QuestionRenderer text={question.questionText} />
+                </Typography>
               <Typography variant="body2" color="text.secondary">
                 {question.description || "No description"}
               </Typography>

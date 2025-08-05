@@ -13,6 +13,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import Swal from "sweetalert2";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { InlineMath, BlockMath } from 'react-katex';
 
 const AssignedQuestionsPage = () => {
   const { examId } = useParams();
@@ -144,9 +145,22 @@ const AssignedQuestionsPage = () => {
     setAssignedQuestions(updated);
     setShowSaveReminder(true);
   };
-
+  const isMathExpression = (text) => {
+        return /[\\^_={}\[\]]/.test(text); 
+      };
+    
+    const QuestionRenderer = ({ text }) => {
+      if (!text) return null;
+      return isMathExpression(text) ? (
+        <BlockMath math={text} />
+      ) : (
+        <Typography variant="body1">{text}</Typography>
+        // <Typography variant="body1">i am here</Typography>
+      );
+    };
   return (
     <Paper sx={{ p: 4, maxWidth: 800, mx: "auto", mt: 4 }}>
+      <style>{` .katex-html { display: none; } `}</style>
       <Typography variant="h6" gutterBottom>
         {examName} ({assignedQuestions.length} Questions)
       </Typography>
@@ -192,7 +206,7 @@ const AssignedQuestionsPage = () => {
                         }}
                       >
                         <Typography>
-                          <strong>Q{index + 1}</strong>: {question.questionText}
+                          <strong>Q{index + 1}</strong>: <QuestionRenderer text={question.questionText} />
                         </Typography>
                         <IconButton
                           onClick={() => handleRemove(question.questionId)}

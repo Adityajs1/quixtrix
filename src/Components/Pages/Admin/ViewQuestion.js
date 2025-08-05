@@ -13,6 +13,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
+import { InlineMath, BlockMath } from 'react-katex';
 
 const ViewQuestion = () => {
   const { questionId } = useParams();
@@ -60,8 +61,22 @@ const ViewQuestion = () => {
       </Box>
     );
   }
+  const isMathExpression = (text) => {
+      return /[\\^_={}\[\]]/.test(text); 
+    };
+  
+  const QuestionRenderer = ({ text }) => {
+    if (!text) return null;
+    return isMathExpression(text) ? (
+      <BlockMath math={text} />
+    ) : (
+      <Typography variant="body1">{text}</Typography>
+      // <Typography variant="body1">i am here</Typography>
+    );
+  };
   return (
     <Box p={3}>
+      <style>{` .katex-html { display: none; } `}</style>
       <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
         <Button
           variant="outlined"
@@ -94,7 +109,8 @@ const ViewQuestion = () => {
       >
 
       <Typography variant="h6" mb={2}>
-        {question.questionText}
+        {/* {question.questionText} */}
+        <QuestionRenderer text={question.questionText} />
       </Typography>
 
         <RadioGroup value={question?.answers?.find((a) => a.isCorrect)?.answerLetterNumber}>

@@ -411,8 +411,30 @@ const Questions = () => {
       Swal.fire("Error", "You can't Delete this Question!", "error");
     }
   };
+  // const isMath = (text) => text.includes("\\") || /[=^_]/.test(text);
+  // const SafeMathRender = ({ text }) => {
+  //   try {
+  //     return <BlockMath math={text} />;
+  //   } catch (err) {
+  //     return <Typography variant="body1">{text}</Typography>;
+  //   }
+  // };
+  const isMathExpression = (text) => {
+    return /[\\^_={}\[\]]/.test(text); 
+  };
+
+  const QuestionRenderer = ({ text }) => {
+    if (!text) return null;
+    return isMathExpression(text) ? (
+      <BlockMath math={text} />
+    ) : (
+      <Typography variant="body1">{text}</Typography>
+      // <Typography variant="body1">i am here</Typography>
+    );
+  };
   return (
     <Box sx={{ p: 3 }}>
+      <style>{` .katex-html { display: none; } `}</style>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h4" fontWeight="bold">Questions</Typography>
         {role === "ADMIN" && (
@@ -453,7 +475,7 @@ const Questions = () => {
           <TableHead>
             <TableRow>
               <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
-              <TableCell align="left" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
+              <TableCell align="center" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
@@ -476,10 +498,19 @@ const Questions = () => {
                     textOverflow: 'ellipsis',
                     cursor: 'pointer'
                   }}>
-                    {/* <Tooltip title={q.questionText}>
-                      <BlockMath math={q.questionText} />
-                    </Tooltip> */}
-                    {q.questionText}
+                    {/* {//isMath(q.questionText) ? ( */}
+                      {/* { //<Tooltip title={q.questionText}> */}
+                        <QuestionRenderer text={q.questionText} />
+                      {/* // </Tooltip> */} 
+                    {/* ) : ( */}
+                      {/* <p>{q.questionText}</p> */}
+                      
+                      {/* <QuestionRenderer text={q.questionText} /> */}
+                    {/* )} */}
+                    {/* <Tooltip title={q.questionText}> */}
+                      {/* <BlockMath math={q.questionText} /> */}
+                    {/* </Tooltip>  */}
+                    {/* {q.questionText} */}
                   </TableCell>
                   <TableCell align="center">{q.gradeLevelId}</TableCell>
                   <TableCell align="center">{q.subject}</TableCell>
