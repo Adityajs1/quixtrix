@@ -127,11 +127,14 @@ const ViewQuestion = () => {
                   p: 1.5,
                 }}
               >
-                <FormControlLabel
+                {/* <FormControlLabel
                   value={opt.answerLetterNumber}
                   control={<Radio disabled />}
                   label={`${opt.answerLetterNumber}. ${opt.answerText}`}
-                />
+                /> */}
+
+                <Typography variant="p" mb={2}>{opt.answerLetterNumber}<QuestionRenderer text={`${opt.answerText}`} /></Typography>
+                
               </Box>
             );
           })}

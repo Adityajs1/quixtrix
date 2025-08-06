@@ -10,6 +10,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import { getAccessToken } from '../../../API/Auth';
+import { useNavigate } from 'react-router-dom';
 
 function TeacherStudentTable() {
   const [students, setStudents] = useState([]);
@@ -20,6 +21,7 @@ function TeacherStudentTable() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [formData, setFormData] = useState({});
   const [selectedStudents, setSelectedStudents] = useState([]);
+  const navigate = useNavigate();
 
   const teacherId = sessionStorage.getItem('teacherAccountId');
   const usStates = [
@@ -258,13 +260,29 @@ function TeacherStudentTable() {
       },
     },
   };
-
+  const navigateCreateStudent = () => {    
+    navigate(`/dashboard/create-student`);
+  }
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
-      <Typography variant="h5" gutterBottom>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={4}
+      >
+        <Typography variant="h5" gutterBottom>
         Students
       </Typography>
-
+      <Button
+        variant="contained"
+        color="primary"
+        onClick={() => navigateCreateStudent()}
+      >
+        Create Student
+      </Button>
+      </Box>
+      
       <TextField
         placeholder="Search Students"
         variant="outlined"

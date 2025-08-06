@@ -122,9 +122,9 @@ function Dashboard({ children }) {
       case "students":
         navigate("/dashboard/students");
         break;
-      case "createStudent":
-        navigate("/dashboard/create-student");
-        break;
+      // case "createStudent":
+      //   navigate("/dashboard/create-student");
+      //   break;
       case "teachers":
         navigate("/dashboard/teachers");
         break;
@@ -150,7 +150,7 @@ function Dashboard({ children }) {
     { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
   ];
   const teacherItems = [
-    { text: "Create Student", icon: <PersonAddIcon />, key: "createStudent" },
+    // { text: "Create Student", icon: <PersonAddIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
     { text: "Exams", icon: <ExamsIcon />, key: "exams" },
     { text: "Questions", icon: <MenuBookIcon />, key: "questions" },

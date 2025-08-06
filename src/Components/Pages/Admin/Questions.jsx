@@ -2,14 +2,18 @@ import React, { useState, useEffect } from 'react';
 import {
   Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
   Paper, Tooltip, Radio, Table, TableContainer, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
-  CircularProgress, TablePagination
+  CircularProgress, TablePagination, Checkbox
 } from '@mui/material';
 
 import { useNavigate, useLocation } from 'react-router-dom';
+import { getAccessToken } from '../../../API/Auth';
 import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
+import axios from "axios";
 import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+
 //import 'katex/dist/katex.min.css';
 
 const config = {
@@ -43,6 +47,13 @@ const Questions = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [currentEditQuestion, setCurrentEditQuestion] = useState(null);
   const [editForm, setEditForm] = useState(getFreshForm());
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [studentList, setStudentList] = useState([]);
+  const [selectedStudents, setSelectedStudents] = useState([]);
+  const [selectAll, setSelectAll] = useState(false);
+  const teacherId = sessionStorage.getItem('teacherAccountId');
+  const [error, setError] = useState(null);
+  const [selectedQuestionForAssign, setSelectedQuestionForAssign] = useState(null);
   const [filters, setFilters] = useState({
     gradeLevel: "3",
     subject: "Mathematics"
@@ -432,6 +443,41 @@ const Questions = () => {
       // <Typography variant="body1">i am here</Typography>
     );
   };
+  const handleAssignQuestion = async (question) => {
+    setSelectedQuestionForAssign(question);
+    await fetchStudentsByTeacher();
+    setAssignDialogOpen(true);
+  };
+  const fetchStudentsByTeacher = async () => {
+      const accessToken = getAccessToken();
+      if (!teacherId) {
+        setError('Teacher ID is missing. Please log in again.');
+        setLoading(false);
+        return;
+      }
+      try {
+        const response = await fetch(
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`,
+          {
+            headers: {
+              accept: 'application/json',
+              Authorization: `Bearer ${accessToken}`,
+            },
+          }
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setStudentList(data);
+        } else {
+          setError(`Failed to fetch students: ${response.statusText}`);
+        }
+    } catch (error) {
+      setError(`Error fetching students: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Box sx={{ p: 3 }}>
       <style>{` .katex-html { display: none; } `}</style>
@@ -535,6 +581,13 @@ const Questions = () => {
                         >
                           <VisibilityIcon />
                         </IconButton>
+                        <IconButton
+                          color="info"
+                          size="small"
+                          onClick={() => handleAssignQuestion(q)}
+                        >
+                          <AssignmentIndIcon />
+                        </IconButton>
                       </TableCell>
                       ) : (
                         "N/A"
@@ -555,6 +608,93 @@ const Questions = () => {
           rowsPerPageOptions={[50]} // Only show 50 per page
         />
       </Paper>
+      <Dialog
+          open={assignDialogOpen}
+          onClose={() => setAssignDialogOpen(false)}
+          maxWidth="sm"
+          fullWidth
+        >
+          <DialogTitle>Assign Exam to Students</DialogTitle>
+          <DialogContent>
+            <Box>
+              <Box display="flex" alignItems="center" mb={1}>
+                <Checkbox
+                  checked={selectAll}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSelectAll(checked);
+                    setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
+                  }}
+                />
+                <Typography>Select All</Typography>
+              </Box>
+  
+              {studentList.length === 0 ? (
+                <Typography>No students found.</Typography>
+              ) : (
+                studentList.map((student) => (
+                  <Box key={student.studentId} display="flex" alignItems="center" mb={1}>
+                    <Checkbox
+                      checked={selectedStudents.includes(student.studentId)}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setSelectedStudents((prev) =>
+                          checked
+                            ? [...prev, student.studentId]
+                            : prev.filter((id) => id !== student.studentId)
+                        );
+                      }}
+                    />
+                    <Typography>{student.firstName} {student.lastName} </Typography>
+                  </Box>
+                ))
+              )}
+            </Box>
+          </DialogContent>
+  
+          <DialogActions>
+            <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
+              Cancel
+            </Button>
+            <Button
+              onClick={async () => {
+                  try {
+                    const token = sessionStorage.getItem("accessToken");
+                    const teacherId = sessionStorage.getItem("teacherAccountId"); 
+  
+                    const payload = {
+                      assignmentType: "QUESTION",
+                      studentIds: selectedStudents,
+                      examIds: [],
+                      questionIds: [selectedQuestionForAssign.questionId], // Optional: fill if needed
+                      dueDate: new Date().toISOString(), // Or use a date picker if needed
+                    };
+  
+                    await axios.post(
+                      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                      payload,
+                      {
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                      }
+                    );
+  
+                    Swal.fire("Success", "Question assigned successfully!", "success");
+                    setAssignDialogOpen(false);
+                  } catch (error) {
+                    console.error("Error assigning exam:", error);
+                    Swal.fire("Error", "Failed to assign exam", "error");
+                  }
+                }}
+              color="primary"
+              disabled={selectedStudents.length === 0}
+              variant="contained"
+            >
+              Assign
+            </Button>
+          </DialogActions>
+        </Dialog>
 
       {/* Dialog to create questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
