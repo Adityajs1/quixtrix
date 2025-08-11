@@ -78,6 +78,8 @@ const ExamDashboard = () => {
       fetchExams();
     }
   }, [selectedGrade, selectedSubject, selectedState]);
+  const token = sessionStorage.getItem("accessToken");
+  // const teacherId = sessionStorage.getItem("teacherAccountId");
 
   const toggleStudent = (id) => {
     setSelectedStudents((prev) =>
