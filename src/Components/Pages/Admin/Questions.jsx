@@ -633,119 +633,97 @@ const Questions = () => {
           rowsPerPageOptions={[50]} // Only show 50 per page
         />
       </Paper>
-      <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Assign Question to Students</DialogTitle>
+     <Dialog
+        open={assignDialogOpen}
+        onClose={() => setAssignDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Assign Exam to Students</DialogTitle>
         <DialogContent>
-          {studentList.length === 0 ? (
-            <Typography>No students found.</Typography>
-          ) : (
-            <List>
-              {/* Select All Row */}
-              <ListItem
-                sx={{
-                  borderRadius: "12px",
-                  mb: 1,
-                  bgcolor: "#fff",
-                  boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
-                  "&:hover": { bgcolor: "#f9f9f9", cursor: "pointer" }
+          <Box>
+            <Box display="flex" alignItems="center" mb={1}>
+              <Checkbox
+                checked={selectAll}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setSelectAll(checked);
+                  setSelectedStudents(
+                    checked ? studentList.map(s => s.studentId) : []
+                  );
                 }}
-                onClick={toggleSelectAll}
-                secondaryAction={
-                  <IconButton edge="end">
-                    {allSelected ? (
-                      <CheckCircle sx={{ color: "green" }} />
-                    ) : (
-                      <RadioButtonUnchecked sx={{ color: "#ccc" }} />
-                    )}
-                  </IconButton>
-                }
-              >
-                <ListItemAvatar>
-                  <Avatar sx={{ bgcolor: "#ffc107", color: "#555" }}>A</Avatar>
-                </ListItemAvatar>
-                <ListItemText
-                  primary="Select All"
-                  secondary="Assign to all students"
-                  primaryTypographyProps={{ fontWeight: "bold" }}
-                />
-              </ListItem>
+              />
+              <Typography>Select All</Typography>
+            </Box>
 
-              {/* Students List */}
-              {studentList.map((student, index) => {
-                const isSelected = selectedStudents.includes(student.studentId);
-                return (
-                  <ListItem
-                    key={student.studentId}
-                    sx={{
-                      borderRadius: "12px",
-                      mb: 1,
-                      bgcolor: "#fff",
-                      boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
-                      "&:hover": { bgcolor: "#f9f9f9", cursor: "pointer" }
+            {studentList.length === 0 ? (
+              <Typography>No students found.</Typography>
+            ) : (
+              studentList.map((student) => (
+                <Box
+                  key={student.studentId}
+                  display="flex"
+                  alignItems="center"
+                  mb={1}
+                >
+                  <Checkbox
+                    checked={selectedStudents.includes(student.studentId)}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setSelectedStudents((prev) =>
+                        checked
+                          ? [...prev, student.studentId]
+                          : prev.filter((id) => id !== student.studentId)
+                      );
                     }}
-                    onClick={() => toggleStudent(student.studentId)}
-                    secondaryAction={
-                      <IconButton edge="end">
-                        {isSelected ? (
-                          <CheckCircle sx={{ color: "green" }} />
-                        ) : (
-                          <RadioButtonUnchecked sx={{ color: "#ccc" }} />
-                        )}
-                      </IconButton>
-                    }
-                  >
-                    <ListItemAvatar>
-                      <Avatar
-                        sx={{
-                          bgcolor: ["#d1c4e9", "#b3e5fc", "#c8e6c9", "#f8bbd0"][index % 4],
-                          color: "#555"
-                        }}
-                      >
-                        {student.firstName[0]}
-                      </Avatar>
-                    </ListItemAvatar>
-                    <ListItemText
-                      primary={`${student.firstName} ${student.lastName}`}
-                      secondary="Description"
-                      primaryTypographyProps={{ fontWeight: "bold" }}
-                    />
-                  </ListItem>
-                );
-              })}
-            </List>
-          )}
+                  />
+                  <Typography>
+                    {student.firstName} {student.lastName}
+                  </Typography>
+                </Box>
+              ))
+            )}
+          </Box>
         </DialogContent>
+
         <DialogActions>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
           </Button>
           <Button
-            variant="contained"
-            color="primary"
-            disabled={selectedStudents.length === 0}
             onClick={async () => {
               try {
+                const token = sessionStorage.getItem("accessToken");
+                const teacherId = sessionStorage.getItem("teacherAccountId");
+
                 const payload = {
                   assignmentType: "QUESTION",
                   studentIds: selectedStudents,
                   examIds: [],
                   questionIds: [selectedQuestionForAssign.questionId],
-                  dueDate: new Date().toISOString()
+                  dueDate: new Date().toISOString(),
                 };
 
                 await axios.post(
                   `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
                   payload,
-                  { headers: { Authorization: `Bearer ${token}` } }
+                  {
+                    headers: {
+                      Authorization: `Bearer ${token}`,
+                    },
+                  }
                 );
 
                 Swal.fire("Success", "Question assigned successfully!", "success");
                 setAssignDialogOpen(false);
               } catch (error) {
-                console.error("Error assigning question:", error);
-                Swal.fire("Error", "Failed to assign question", "error");
+                console.error("Error assigning exam:", error);
+                Swal.fire("Error", "Failed to assign exam", "error");
               }
             }}
+            color="primary"
+            disabled={selectedStudents.length === 0}
+            variant="contained"
           >
             Assign
           </Button>
