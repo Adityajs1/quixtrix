@@ -58,19 +58,19 @@ const ExamDashboard = () => {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const location = useLocation();
   const role = sessionStorage.getItem("userRole");
-useEffect(() => {
-  if (location.state) {
-    setSelectedGrade(location.state.selectedGrade || "");
-    setSelectedSubject(location.state.selectedSubject || "");
-    setSelectedState(location.state.selectedState || "");
-  }
-}, [location.state]);
+  useEffect(() => {
+    if (location.state) {
+      setSelectedGrade(location.state.selectedGrade || "");
+      setSelectedSubject(location.state.selectedSubject || "");
+      setSelectedState(location.state.selectedState || "");
+    }
+  }, [location.state]);
 
-useEffect(() => {
-  if (selectedGrade && selectedSubject && selectedState) {
-    fetchExams();
-  }
-}, [selectedGrade, selectedSubject, selectedState]);
+  useEffect(() => {
+    if (selectedGrade && selectedSubject && selectedState) {
+      fetchExams();
+    }
+  }, [selectedGrade, selectedSubject, selectedState]);
 
 
 
@@ -319,66 +319,66 @@ useEffect(() => {
   const [open, setOpen] = useState(false);
   const [selectedExam, setSelectedExam] = useState(null);
 
-// const handleassignquestion = async (exam) => {
-//   setSelectedExam(exam);
-//   setOpen(true);
+  // const handleassignquestion = async (exam) => {
+  //   setSelectedExam(exam);
+  //   setOpen(true);
 
-//   const token = sessionStorage.getItem("accessToken");
+  //   const token = sessionStorage.getItem("accessToken");
 
-//   const query = new URLSearchParams({
-//     gradeLevel: exam.gradeLevelId,
-//     subject: exam.subject,
-//     pageNumber: 1,
-//     pageSize: 8,
-//   }).toString();
+  //   const query = new URLSearchParams({
+  //     gradeLevel: exam.gradeLevelId,
+  //     subject: exam.subject,
+  //     pageNumber: 1,
+  //     pageSize: 8,
+  //   }).toString();
 
-//   const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
-//     headers: {
-//       Authorization: `Bearer ${token}`,
-//     },
-//   });
+  //   const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
+  //     headers: {
+  //       Authorization: `Bearer ${token}`,
+  //     },
+  //   });
 
-//   const result = await response.json();
-//   console.log("Questions fetched:", result);
+  //   const result = await response.json();
+  //   console.log("Questions fetched:", result);
 
-//   setQuestionList(result?.questionResponse || []); 
-// };
+  //   setQuestionList(result?.questionResponse || []); 
+  // };
 
-const handleassignquestion = (exam) => {
-  const query = new URLSearchParams({
-    gradeLevel: exam.gradeLevelId,
-    subject: exam.subject,
-    // examName: exam.examName,
-    examId: exam.examId, 
-  }).toString();
+  const handleassignquestion = (exam) => {
+    const query = new URLSearchParams({
+      gradeLevel: exam.gradeLevelId,
+      subject: exam.subject,
+      // examName: exam.examName,
+      examId: exam.examId,
+    }).toString();
 
-  // navigate(`/dashboard/assign-questions?${query}`);
-  // navigate(`/dashboard/assign-questions/${exam.examId}`);
+    // navigate(`/dashboard/assign-questions?${query}`);
+    // navigate(`/dashboard/assign-questions/${exam.examId}`);
 
-  navigate(`/dashboard/assign-questions/${exam.examId}`, {
-  state: {
-    selectedGrade: exam.gradeLevelId,
-    selectedSubject: exam.subject,
-    selectedState: exam.state,
-  }
-});
-};
+    navigate(`/dashboard/assign-questions/${exam.examId}`, {
+      state: {
+        selectedGrade: exam.gradeLevelId,
+        selectedSubject: exam.subject,
+        selectedState: exam.state,
+      }
+    });
+  };
 
-const handleView = (exam) => {
-  const query = new URLSearchParams({
-    gradeLevel: exam.gradeLevelId,
-    subject: exam.subject,
-    // examName: exam.examName,
-    examId: exam.examId, 
-  }).toString();
-  navigate(`/dashboard/view-questions/${exam.examId}`, {
-  state: {
-      selectedGrade: exam.gradeLevelId,
-      selectedSubject: exam.subject,
-      selectedState: exam.state,
-    }
-});
-  };  
+  const handleView = (exam) => {
+    const query = new URLSearchParams({
+      gradeLevel: exam.gradeLevelId,
+      subject: exam.subject,
+      // examName: exam.examName,
+      examId: exam.examId,
+    }).toString();
+    navigate(`/dashboard/view-questions/${exam.examId}`, {
+      state: {
+        selectedGrade: exam.gradeLevelId,
+        selectedSubject: exam.subject,
+        selectedState: exam.state,
+      }
+    });
+  };
   const fetchStudentsByTeacher = async () => {
     const accessToken = getAccessToken();
     if (!teacherId) {
@@ -402,12 +402,12 @@ const handleView = (exam) => {
       } else {
         setError(`Failed to fetch students: ${response.statusText}`);
       }
-  } catch (error) {
-    setError(`Error fetching students: ${error.message}`);
-  } finally {
-    setLoading(false);
-  }
-};
+    } catch (error) {
+      setError(`Error fetching students: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAssignExamToStudents = async (exam) => {
     setSelectedExamForAssign(exam);
@@ -427,13 +427,13 @@ const handleView = (exam) => {
           Exam
         </Typography>
         {role === "ADMIN" && (
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          Create Exam
-        </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => setCreateDialogOpen(true)}
+          >
+            Create Exam
+          </Button>
         )}
       </Box>
 
@@ -609,49 +609,49 @@ const handleView = (exam) => {
                     {new Date(exam.createdAt).toLocaleDateString()}
                   </TableCell>
                   {role === "ADMIN" ? (
-                  <TableCell align="center">
-                    <IconButton
-                      size="small"
-                      color="secondary"
-                      onClick={() => handleassignquestion(exam)}
-                    >
-                      <GavelIcon />
-                    </IconButton>
-                    <IconButton
-                      size="small"
-                      color="primary"
-                      onClick={() => handleEditClick(exam)}
-                    >
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton
-                      size="small"
-                      color="error"
-                      onClick={() => handleDeleteClick(exam.examId)}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
+                    <TableCell align="center">
+                      <IconButton
+                        size="small"
+                        color="secondary"
+                        onClick={() => handleassignquestion(exam)}
+                      >
+                        <GavelIcon />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        color="primary"
+                        onClick={() => handleEditClick(exam)}
+                      >
+                        <EditIcon />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => handleDeleteClick(exam.examId)}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </TableCell>
                   ) : role === "TEACHER" ? (
                     <TableCell align="center">
-                        <IconButton
-                          color="info"
-                          size="small"
-                          onClick={() => handleView(exam)}
-                        >
-                          <VisibilityIcon />
-                        </IconButton>
-                        <IconButton
-                          color="info"
-                          size="small"
-                          onClick={() => handleAssignExamToStudents(exam)}
-                        >
-                          <AssignmentIndIcon />
-                        </IconButton>
-                        </TableCell>
-                      ) : (
-                        "N/A"
-                      )}
+                      <IconButton
+                        color="info"
+                        size="small"
+                        onClick={() => handleView(exam)}
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
+                      <IconButton
+                        color="info"
+                        size="small"
+                        onClick={() => handleAssignExamToStudents(exam)}
+                      >
+                        <AssignmentIndIcon />
+                      </IconButton>
+                    </TableCell>
+                  ) : (
+                    "N/A"
+                  )}
                 </TableRow>
               ))}
             </TableBody>
@@ -659,88 +659,88 @@ const handleView = (exam) => {
         </TableContainer>
       )}
 
-      <Dialog
-        open={assignDialogOpen}
-        onClose={() => setAssignDialogOpen(false)}
-        maxWidth="sm"
-        fullWidth
-      >
+      <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Assign Exam to Students</DialogTitle>
         <DialogContent>
-          <Box>
-            <Box display="flex" alignItems="center" mb={1}>
-              <Checkbox
-                checked={selectAll}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setSelectAll(checked);
-                  setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
-                }}
-              />
-              <Typography>Select All</Typography>
-            </Box>
-
-            {studentList.length === 0 ? (
-              <Typography>No students found.</Typography>
-            ) : (
-              studentList.map((student) => (
-                <Box key={student.studentId} display="flex" alignItems="center" mb={1}>
-                  <Checkbox
-                    checked={selectedStudents.includes(student.studentId)}
-                    onChange={(e) => {
-                      const checked = e.target.checked;
-                      setSelectedStudents((prev) =>
-                        checked
-                          ? [...prev, student.studentId]
-                          : prev.filter((id) => id !== student.studentId)
-                      );
+          {studentList.length === 0 ? (
+            <Typography>No students found.</Typography>
+          ) : (
+            <List>
+              {studentList.map((student, index) => {
+                const isSelected = selectedStudents.includes(student.studentId);
+                return (
+                  <ListItem
+                    key={student.studentId}
+                    sx={{
+                      borderRadius: "12px",
+                      mb: 1,
+                      bgcolor: "#fff",
+                      boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
+                      "&:hover": { bgcolor: "#f9f9f9", cursor: "pointer" }
                     }}
-                  />
-                  <Typography>{student.firstName} {student.lastName} </Typography>
-                </Box>
-              ))
-            )}
-          </Box>
+                    onClick={() => toggleStudent(student.studentId)}
+                    secondaryAction={
+                      <IconButton edge="end">
+                        {isSelected ? (
+                          <CheckCircle sx={{ color: "green" }} />
+                        ) : (
+                          <RadioButtonUnchecked sx={{ color: "#ccc" }} />
+                        )}
+                      </IconButton>
+                    }
+                  >
+                    <ListItemAvatar>
+                      <Avatar
+                        sx={{
+                          bgcolor: ["#d1c4e9", "#b3e5fc", "#c8e6c9", "#f8bbd0"][index % 4],
+                          color: "#555"
+                        }}
+                      >
+                        {student.firstName[0]}
+                      </Avatar>
+                    </ListItemAvatar>
+                    <ListItemText
+                      primary={`${student.firstName} ${student.lastName}`}
+                      secondary="Description"
+                      primaryTypographyProps={{ fontWeight: "bold" }}
+                    />
+                  </ListItem>
+                );
+              })}
+            </List>
+          )}
         </DialogContent>
-
         <DialogActions>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
           </Button>
           <Button
-            onClick={async () => {
-                try {
-                  const token = sessionStorage.getItem("accessToken");
-                  const teacherId = sessionStorage.getItem("teacherAccountId"); 
-
-                  const payload = {
-                    assignmentType: "EXAM",
-                    studentIds: selectedStudents,
-                    examIds: [selectedExamForAssign.examId],
-                    questionIds: [], // Optional: fill if needed
-                    dueDate: new Date().toISOString(), // Or use a date picker if needed
-                  };
-
-                  await axios.post(
-                    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
-                    payload,
-                    {
-                      headers: {
-                        Authorization: `Bearer ${token}`,
-                      },
-                    }
-                  );
-
-                  Swal.fire("Success", "Exam assigned successfully!", "success");
-                  setAssignDialogOpen(false);
-                } catch (error) {
-                  console.error("Error assigning exam:", error);
-                  Swal.fire("Error", "Failed to assign exam", "error");
-                }
-              }}
+            variant="contained"
             color="primary"
             disabled={selectedStudents.length === 0}
-            variant="contained"
+            onClick={async () => {
+              try {
+                const payload = {
+                  assignmentType: "EXAM",
+                  studentIds: selectedStudents,
+                  examIds: [selectedExamForAssign.examId],
+                  questionIds: [],
+                  dueDate: new Date().toISOString()
+                };
+
+                await axios.post(
+                  `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                  payload,
+                  { headers: { Authorization: `Bearer ${token}` } }
+                );
+
+                Swal.fire("Success", "Exam assigned successfully!", "success");
+                setAssignDialogOpen(false);
+              } catch (error) {
+                console.error("Error assigning exam:", error);
+                Swal.fire("Error", "Failed to assign exam", "error");
+              }
+            }}
           >
             Assign
           </Button>
@@ -1136,48 +1136,48 @@ const handleView = (exam) => {
           </Button>
         </DialogActions>
       </Dialog>
-    <Modal open={open} onClose={() => setOpen(false)}>
-  <Box
-    sx={{
-      width: 500,
-      bgcolor: "background.paper",
-      boxShadow: 24,
-      borderRadius: 2,
-      p: 3,
-      mx: "auto",
-      mt: 10,
-      maxHeight: "80vh",
-      overflowY: "auto",
-    }}
-  >
-    <Typography variant="h6" gutterBottom>
-      Select Questions for {selectedExam?.examName || "Exam"}
-    </Typography>
+      <Modal open={open} onClose={() => setOpen(false)}>
+        <Box
+          sx={{
+            width: 500,
+            bgcolor: "background.paper",
+            boxShadow: 24,
+            borderRadius: 2,
+            p: 3,
+            mx: "auto",
+            mt: 10,
+            maxHeight: "80vh",
+            overflowY: "auto",
+          }}
+        >
+          <Typography variant="h6" gutterBottom>
+            Select Questions for {selectedExam?.examName || "Exam"}
+          </Typography>
 
-{questionList && questionList.length === 0 ? (
-  <Typography>No questions found.</Typography>
-) : (
-  questionList?.map((question, index) => (
-    <Box key={index} display="flex" alignItems="center" mb={1}>
-      <img
-        src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
-        alt={`Question ${index + 1}`}
-        style={{ width: 40, height: 40, borderRadius: '50%', marginRight: 10 }}
-      />
-      <Box flexGrow={1}>
-        <Typography variant="body1">{question.questionText}</Typography>
-        <Typography variant="body2" color="text.secondary">
-          {question.description || "No description"}
-        </Typography>
-      </Box>
-      <Checkbox />
-    </Box>
-  ))
-)}
+          {questionList && questionList.length === 0 ? (
+            <Typography>No questions found.</Typography>
+          ) : (
+            questionList?.map((question, index) => (
+              <Box key={index} display="flex" alignItems="center" mb={1}>
+                <img
+                  src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
+                  alt={`Question ${index + 1}`}
+                  style={{ width: 40, height: 40, borderRadius: '50%', marginRight: 10 }}
+                />
+                <Box flexGrow={1}>
+                  <Typography variant="body1">{question.questionText}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {question.description || "No description"}
+                  </Typography>
+                </Box>
+                <Checkbox />
+              </Box>
+            ))
+          )}
 
 
-  </Box>
-</Modal>
+        </Box>
+      </Modal>
 
       <style>
         {`
