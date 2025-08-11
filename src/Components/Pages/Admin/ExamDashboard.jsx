@@ -79,7 +79,11 @@ const ExamDashboard = () => {
     }
   }, [selectedGrade, selectedSubject, selectedState]);
 
-
+  const toggleStudent = (id) => {
+    setSelectedStudents((prev) =>
+      prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
+    );
+  };
 
   const [newExam, setNewExam] = useState({
     examName: "",
