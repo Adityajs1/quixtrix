@@ -279,7 +279,7 @@ function TeacherStudentTable() {
         color="primary"
         onClick={() => navigateCreateStudent()}
       >
-        Create Student
+        Add Student
       </Button>
       </Box>
       

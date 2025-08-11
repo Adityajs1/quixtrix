@@ -143,7 +143,7 @@ function CreateStudentForm() {
     <Box sx={{ p: 3 }}>
       <Paper elevation={3} sx={{ p: 4 }}>
         <Typography variant="h5" gutterBottom>
-          Create Student
+          Add Student
         </Typography>
         <form onSubmit={handleSubmit}>
           {/* First Name and Last Name */}
