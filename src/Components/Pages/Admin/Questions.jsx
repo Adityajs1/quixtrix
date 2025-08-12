@@ -689,7 +689,7 @@ const Questions = () => {
                   borderRadius={2}
                   sx={{
                     backgroundColor: isSelected ? "#e0f7e9" : "#fff",
-                    boxShadow: isSelected ? "0 0 5px #4caf50" : "none",
+                    boxShadow: isSelected ? "0 0 5px #4caf4f" : "none",
                     cursor: "pointer",
                     "&:hover": {
                       backgroundColor: isSelected ? "#d0f1d9" : "#f5f5f5",
