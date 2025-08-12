@@ -21,6 +21,60 @@ const config = {
 };
 
 
+ const [selectAll, setSelectAll] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredStudents, setFilteredStudents] = useState(studentList);
+
+  useEffect(() => {
+    // Filter students based on search term
+    setFilteredStudents(
+      studentList.filter(
+        (student) =>
+          `${student.firstName} ${student.lastName}`
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase())
+      )
+    );
+  }, [searchTerm, studentList]);
+
+  useEffect(() => {
+    // Sync selectAll checkbox based on selection
+    if (
+      filteredStudents.length > 0 &&
+      filteredStudents.every((student) => selectedStudents.includes(student.studentId))
+    ) {
+      setSelectAll(true);
+    } else {
+      setSelectAll(false);
+    }
+  }, [selectedStudents, filteredStudents]);
+
+  const handleSelectAllChange = (e) => {
+    const checked = e.target.checked;
+    setSelectAll(checked);
+    if (checked) {
+      // Add all filtered students to selectedStudents
+      const filteredStudentIds = filteredStudents.map((s) => s.studentId);
+      const newSelected = Array.from(new Set([...selectedStudents, ...filteredStudentIds]));
+      setSelectedStudents(newSelected);
+    } else {
+      // Remove all filtered students from selectedStudents
+      const filteredStudentIds = filteredStudents.map((s) => s.studentId);
+      const newSelected = selectedStudents.filter((id) => !filteredStudentIds.includes(id));
+      setSelectedStudents(newSelected);
+    }
+  };
+
+  const handleStudentCheckboxChange = (e, studentId) => {
+    const checked = e.target.checked;
+    if (checked) {
+      setSelectedStudents((prev) => [...prev, studentId]);
+    } else {
+      setSelectedStudents((prev) => prev.filter((id) => id !== studentId));
+    }
+  };
+
+
 
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -57,22 +111,6 @@ const Questions = () => {
   const teacherId = sessionStorage.getItem('teacherAccountId');
   const [error, setError] = useState(null);
   const [selectedQuestionForAssign, setSelectedQuestionForAssign] = useState(null);
-
-    const [searchTerm, setSearchTerm] = useState("");
-
-  // Filter students based on search term
-  const filteredStudents = studentList.filter((student) => {
-    const fullName = `${student.firstName} ${student.lastName}`.toLowerCase();
-    return fullName.includes(searchTerm.toLowerCase());
-  });
-
-
-    useEffect(() => {
-    const allSelected =
-      filteredStudents.length > 0 &&
-      filteredStudents.every((student) => selectedStudents.includes(student.studentId));
-    setSelectAll(allSelected);
-  }, [filteredStudents, selectedStudents, setSelectAll]);
   const [filters, setFilters] = useState({
     gradeLevel: "3",
     subject: "Mathematics"
@@ -627,31 +665,25 @@ const Questions = () => {
           rowsPerPageOptions={[50]} // Only show 50 per page
         />
       </Paper>
- <Dialog
-      open={assignDialogOpen}
-      onClose={() => setAssignDialogOpen(false)}
-      maxWidth="sm"
-      fullWidth
-    >
+ <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
       <DialogTitle>Assign Questions to Students</DialogTitle>
       <DialogContent>
         <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-          <TextField
-            placeholder="Search students..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            size="small"
-            variant="outlined"
-            sx={{ flexGrow: 1, marginRight: 2 }}
-          />
+          <Checkbox checked={selectAll} onChange={handleSelectAllChange} />
+          <Typography>Select All</Typography>
+          <Box flexGrow={1} mx={2}>
+            <TextField
+              fullWidth
+              placeholder="Search students..."
+              size="small"
+              variant="outlined"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </Box>
           <Typography>
             Selected: {selectedStudents.length} / Total: {studentList.length}
           </Typography>
-        </Box>
-
-        <Box display="flex" alignItems="center" mb={1}>
-          <Checkbox checked={selectAll} onChange={setSelectAll} />
-          <Typography>Select All</Typography>
         </Box>
 
         {filteredStudents.length === 0 ? (
@@ -662,16 +694,15 @@ const Questions = () => {
               key={student.studentId}
               display="flex"
               alignItems="center"
-              mb={1}
               p={1}
-              borderRadius={1}
-              sx={{ backgroundColor: "#f9f9f9" }}
+              mb={1}
+              sx={{ borderRadius: 1, bgcolor: "#fafafa" }}
             >
               <Checkbox
                 checked={selectedStudents.includes(student.studentId)}
-                onChange={(e) => setSelectedStudents(student.studentId, e.target.checked)}
+                onChange={(e) => handleStudentCheckboxChange(e, student.studentId)}
               />
-              <Box>
+              <Box ml={1}>
                 <Typography fontWeight="bold">
                   {student.firstName} {student.lastName}
                 </Typography>
@@ -727,8 +758,6 @@ const Questions = () => {
         </Button>
       </DialogActions>
     </Dialog>
-
-
       {/* Dialog to create questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>Create Questions</DialogTitle>
