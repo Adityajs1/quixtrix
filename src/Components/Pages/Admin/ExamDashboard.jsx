@@ -672,14 +672,41 @@ const ExamDashboard = () => {
         </TableContainer>
       )}
 
-      <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Assign Exam to Students</DialogTitle>
-        <DialogContent>
-          {studentList.length === 0 ? (
-            <Typography>No students found.</Typography>
-          ) : (
+   <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
+      <DialogTitle>Assign Exam to Students</DialogTitle>
+      <DialogContent>
+        {studentList.length === 0 ? (
+          <Typography>No students found.</Typography>
+        ) : (
+          <>
+            {/* Search + Select All Row */}
+            <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+              <Box display="flex" alignItems="center">
+                <Checkbox
+                  checked={selectAll}
+                  onChange={(e) => handleSelectAllChange(e.target.checked)}
+                />
+                <Typography>Select All</Typography>
+              </Box>
+              <Typography>
+                Selected: {selectedStudents.length} / Total: {studentList.length}
+              </Typography>
+            </Box>
+
+            {/* Search Field */}
+            <TextField
+              variant="outlined"
+              size="small"
+              placeholder="Search students..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              fullWidth
+              sx={{ mb: 2 }}
+            />
+
+            {/* Students List */}
             <List>
-              {studentList.map((student, index) => {
+              {filteredStudents.map((student, index) => {
                 const isSelected = selectedStudents.includes(student.studentId);
                 return (
                   <ListItem
@@ -721,44 +748,45 @@ const ExamDashboard = () => {
                 );
               })}
             </List>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            disabled={selectedStudents.length === 0}
-            onClick={async () => {
-              try {
-                const payload = {
-                  assignmentType: "EXAM",
-                  studentIds: selectedStudents,
-                  examIds: [selectedExamForAssign.examId],
-                  questionIds: [],
-                  dueDate: new Date().toISOString()
-                };
+          </>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
+          Cancel
+        </Button>
+        <Button
+          variant="contained"
+          color="primary"
+          disabled={selectedStudents.length === 0}
+          onClick={async () => {
+            try {
+              const payload = {
+                assignmentType: "EXAM",
+                studentIds: selectedStudents,
+                examIds: [selectedExamForAssign.examId],
+                questionIds: [],
+                dueDate: new Date().toISOString()
+              };
 
-                await axios.post(
-                  `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
-                  payload,
-                  { headers: { Authorization: `Bearer ${token}` } }
-                );
+              await axios.post(
+                `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                payload,
+                { headers: { Authorization: `Bearer ${token}` } }
+              );
 
-                Swal.fire("Success", "Exam assigned successfully!", "success");
-                setAssignDialogOpen(false);
-              } catch (error) {
-                console.error("Error assigning exam:", error);
-                Swal.fire("Error", "Failed to assign exam", "error");
-              }
-            }}
-          >
-            Assign
-          </Button>
-        </DialogActions>
-      </Dialog>
+              Swal.fire("Success", "Exam assigned successfully!", "success");
+              setAssignDialogOpen(false);
+            } catch (error) {
+              console.error("Error assigning exam:", error);
+              Swal.fire("Error", "Failed to assign exam", "error");
+            }
+          }}
+        >
+          Assign
+        </Button>
+      </DialogActions>
+    </Dialog>
 
       {/* Edit Dialog */}
       <Dialog
