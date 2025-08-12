@@ -53,6 +53,7 @@ const ExamDashboard = () => {
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [studentList, setStudentList] = useState([]);
   const [selectedStudents, setSelectedStudents] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectAll, setSelectAll] = useState(false);
   const [selectedExamForAssign, setSelectedExamForAssign] = useState(null);
   const teacherId = sessionStorage.getItem('teacherAccountId');
@@ -72,7 +73,10 @@ const ExamDashboard = () => {
       setSelectedState(location.state.selectedState || "");
     }
   }, [location.state]);
-const filteredStudents = studentList.filter((student) =>
+
+
+
+   const filteredStudents = studentList.filter((student) =>
     `${student.firstName} ${student.lastName}`
       .toLowerCase()
       .includes(searchQuery.toLowerCase())
@@ -84,9 +88,7 @@ const filteredStudents = studentList.filter((student) =>
     }
   }, [selectedGrade, selectedSubject, selectedState]);
   const token = sessionStorage.getItem("accessToken");
-  // const teacherId = sessionStorage.getItem("teacherAccountId");
-// const [selectAll, setSelectAll] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+
 
   const toggleStudent = (id) => {
     setSelectedStudents((prev) =>
