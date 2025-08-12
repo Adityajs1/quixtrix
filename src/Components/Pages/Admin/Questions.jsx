@@ -20,63 +20,6 @@ const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
 
-
- const [selectAll, setSelectAll] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filteredStudents, setFilteredStudents] = useState(studentList);
-
-  useEffect(() => {
-    // Filter students based on search term
-    setFilteredStudents(
-      studentList.filter(
-        (student) =>
-          `${student.firstName} ${student.lastName}`
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase())
-      )
-    );
-  }, [searchTerm, studentList]);
-
-  useEffect(() => {
-    // Sync selectAll checkbox based on selection
-    if (
-      filteredStudents.length > 0 &&
-      filteredStudents.every((student) => selectedStudents.includes(student.studentId))
-    ) {
-      setSelectAll(true);
-    } else {
-      setSelectAll(false);
-    }
-  }, [selectedStudents, filteredStudents]);
-
-  const handleSelectAllChange = (e) => {
-    const checked = e.target.checked;
-    setSelectAll(checked);
-    if (checked) {
-      // Add all filtered students to selectedStudents
-      const filteredStudentIds = filteredStudents.map((s) => s.studentId);
-      const newSelected = Array.from(new Set([...selectedStudents, ...filteredStudentIds]));
-      setSelectedStudents(newSelected);
-    } else {
-      // Remove all filtered students from selectedStudents
-      const filteredStudentIds = filteredStudents.map((s) => s.studentId);
-      const newSelected = selectedStudents.filter((id) => !filteredStudentIds.includes(id));
-      setSelectedStudents(newSelected);
-    }
-  };
-
-  const handleStudentCheckboxChange = (e, studentId) => {
-    const checked = e.target.checked;
-    if (checked) {
-      setSelectedStudents((prev) => [...prev, studentId]);
-    } else {
-      setSelectedStudents((prev) => prev.filter((id) => id !== studentId));
-    }
-  };
-
-
-
-
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
 const getFreshForm = () => ({
@@ -665,54 +608,129 @@ const Questions = () => {
           rowsPerPageOptions={[50]} // Only show 50 per page
         />
       </Paper>
- <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-      <DialogTitle>Assign Questions to Students</DialogTitle>
+     <Dialog
+      open={assignDialogOpen}
+      onClose={() => setAssignDialogOpen(false)}
+      maxWidth="sm"
+      fullWidth
+    >
+      <DialogTitle>Assign Exam to Students</DialogTitle>
       <DialogContent>
-        <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-          <Checkbox checked={selectAll} onChange={handleSelectAllChange} />
-          <Typography>Select All</Typography>
-          <Box flexGrow={1} mx={2}>
-            <TextField
-              fullWidth
-              placeholder="Search students..."
-              size="small"
-              variant="outlined"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+        <Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Checkbox
+              checked={selectAll}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setSelectAll(checked);
+                setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
+              }}
+              sx={{
+                "& .MuiSvgIcon-root": {
+                  borderRadius: "50%", // round checkboxes
+                  fontSize: 28,
+                },
+              }}
             />
+            <Typography fontWeight="bold" fontSize={16}>
+              Select All
+            </Typography>
           </Box>
-          <Typography>
-            Selected: {selectedStudents.length} / Total: {studentList.length}
-          </Typography>
-        </Box>
 
-        {filteredStudents.length === 0 ? (
-          <Typography>No students found.</Typography>
-        ) : (
-          filteredStudents.map((student) => (
-            <Box
-              key={student.studentId}
-              display="flex"
-              alignItems="center"
-              p={1}
-              mb={1}
-              sx={{ borderRadius: 1, bgcolor: "#fafafa" }}
-            >
-              <Checkbox
-                checked={selectedStudents.includes(student.studentId)}
-                onChange={(e) => handleStudentCheckboxChange(e, student.studentId)}
-              />
-              <Box ml={1}>
-                <Typography fontWeight="bold">
-                  {student.firstName} {student.lastName}
-                </Typography>
-                <Typography variant="body2" color="textSecondary">
-                  Description
-                </Typography>
-              </Box>
-            </Box>
-          ))
-        )}
+          {studentList.length === 0 ? (
+            <Typography>No students found.</Typography>
+          ) : (
+            studentList.map((student) => {
+              const isSelected = selectedStudents.includes(student.studentId);
+
+              // Use first letter as avatar or replace with image if available
+              const avatarLetter = student.firstName?.[0] || "?";
+
+              // Different background colors for avatar circles
+              const avatarBgColors = ["#D8D8F9", "#D8EDF9", "#B8D8F9", "#D8F9EB", "#E0D8F9"];
+              const avatarBg = avatarBgColors[student.studentId % avatarBgColors.length];
+
+              return (
+                <Box
+                  key={student.studentId}
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="space-between"
+                  mb={1.5}
+                  px={1}
+                  py={0.75}
+                  borderRadius={2}
+                  sx={{
+                    backgroundColor: isSelected ? "#e0f7e9" : "#fff",
+                    boxShadow: isSelected ? "0 0 5px #4caf50" : "none",
+                    cursor: "pointer",
+                    "&:hover": {
+                      backgroundColor: isSelected ? "#d0f1d9" : "#f5f5f5",
+                    },
+                    transition: "background-color 0.2s ease",
+                  }}
+                  onClick={() => {
+                    if (isSelected) {
+                      setSelectedStudents((prev) =>
+                        prev.filter((id) => id !== student.studentId)
+                      );
+                    } else {
+                      setSelectedStudents((prev) => [...prev, student.studentId]);
+                    }
+                  }}
+                >
+                  <Box display="flex" alignItems="center" gap={2}>
+                    <Avatar
+                      sx={{
+                        bgcolor: avatarBg,
+                        width: 40,
+                        height: 40,
+                        color: "#555",
+                        fontWeight: "bold",
+                        fontSize: 18,
+                      }}
+                    >
+                      {avatarLetter}
+                    </Avatar>
+                    <Box>
+                      <Typography fontWeight="bold" fontSize={15}>
+                        {student.firstName} {student.lastName}
+                      </Typography>
+                      <Typography fontSize={13} color="text.secondary">
+                        Description
+                      </Typography>
+                    </Box>
+                  </Box>
+
+                  <Checkbox
+                    checked={isSelected}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      const checked = e.target.checked;
+                      if (checked) {
+                        setSelectedStudents((prev) => [...prev, student.studentId]);
+                      } else {
+                        setSelectedStudents((prev) =>
+                          prev.filter((id) => id !== student.studentId)
+                        );
+                      }
+                    }}
+                    sx={{
+                      color: isSelected ? "#4caf50" : undefined,
+                      "&.Mui-checked": {
+                        color: "#4caf50",
+                      },
+                      "& .MuiSvgIcon-root": {
+                        borderRadius: "50%",
+                        fontSize: 28,
+                      },
+                    }}
+                  />
+                </Box>
+              );
+            })
+          )}
+        </Box>
       </DialogContent>
 
       <DialogActions>
@@ -758,6 +776,7 @@ const Questions = () => {
         </Button>
       </DialogActions>
     </Dialog>
+
       {/* Dialog to create questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
         <DialogTitle>Create Questions</DialogTitle>
