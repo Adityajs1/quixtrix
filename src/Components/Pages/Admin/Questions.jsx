@@ -41,21 +41,7 @@ const Questions = () => {
     setPage(newPage);
   };
 
-  //   const [selectAll, setSelectAll] = useState(false);
-  // const [selectedStudents, setSelectedStudents] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  // Update selectAll checkbox if selectedStudents changes
-  useEffect(() => {
-    setSelectAll(selectedStudents.length === studentList.length && studentList.length > 0);
-  }, [selectedStudents, studentList]);
-
-  // Filtered list based on search term
-  const filteredStudents = studentList.filter((student) => {
-    const fullName = `${student.firstName} ${student.lastName}`.toLowerCase();
-    return fullName.includes(searchTerm.toLowerCase());
-  });
-
+  
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState([]);
