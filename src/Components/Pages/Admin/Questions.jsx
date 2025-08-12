@@ -686,11 +686,11 @@ const Questions = () => {
                   py={0.75}
                   borderRadius={2}
                   sx={{
-                    backgroundColor: isSelected ? "#e0f7e9" : "#fff",
-                    boxShadow: isSelected ? "0 0 5px #4caf4f" : "none",
+                    backgroundColor: "#fff",
+                    boxShadow:"none",
                     cursor: "pointer",
                     "&:hover": {
-                      backgroundColor: isSelected ? "#d0f1d9" : "#f5f5f5",
+                      backgroundColor:  "#f5f5f5",
                     },
                     transition: "background-color 0.2s ease",
                   }}
