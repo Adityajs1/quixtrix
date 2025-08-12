@@ -608,39 +608,51 @@ const Questions = () => {
           rowsPerPageOptions={[50]} // Only show 50 per page
         />
       </Paper>
-     <Dialog
-      open={assignDialogOpen}
-      onClose={() => setAssignDialogOpen(false)}
-      maxWidth="sm"
-      fullWidth
-    >
+<Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
       <DialogTitle>Assign Exam to Students</DialogTitle>
       <DialogContent>
-        <Box>
-          <Box display="flex" alignItems="center" mb={2}>
-            <Checkbox
-              checked={selectAll}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setSelectAll(checked);
-                setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
-              }}
-              sx={{
-                "& .MuiSvgIcon-root": {
-                  borderRadius: "50%", // round checkboxes
-                  fontSize: 28,
-                },
-              }}
-            />
-            <Typography fontWeight="bold" fontSize={16}>
-              Select All
+        <Box mb={2}>
+          <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+            <Box display="flex" alignItems="center" gap={1}>
+              <Checkbox
+                checked={selectAll}
+                onChange={(e) => handleSelectAllChange(e.target.checked)}
+                sx={{
+                  "& .MuiSvgIcon-root": {
+                    borderRadius: "50%", // round checkboxes
+                    fontSize: 28,
+                  },
+                }}
+              />
+              <Typography fontWeight="bold" fontSize={16}>
+                Select All
+              </Typography>
+            </Box>
+            <Typography fontSize={14} color="text.secondary" fontWeight="bold">
+              Selected: {selectedStudents.length} / Total: {studentList.length}
             </Typography>
           </Box>
 
-          {studentList.length === 0 ? (
+          <TextField
+            fullWidth
+            variant="outlined"
+            size="small"
+            placeholder="Search students..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </Box>
+
+        <Box
+          sx={{
+            maxHeight: 350,
+            overflowY: "auto",
+          }}
+        >
+          {filteredStudents.length === 0 ? (
             <Typography>No students found.</Typography>
           ) : (
-            studentList.map((student) => {
+            filteredStudents.map((student) => {
               const isSelected = selectedStudents.includes(student.studentId);
 
               // Use first letter as avatar or replace with image if available
