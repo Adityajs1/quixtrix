@@ -671,11 +671,11 @@ const Questions = () => {
                     };
   
                     await axios.post(
-                      https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments,
+                      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
                       payload,
                       {
                         headers: {
-                    Authorization: `Bearer ${token}`
+                          Authorization: `Bearer ${token}`,
                         },
                       }
                     );
