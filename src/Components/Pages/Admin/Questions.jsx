@@ -20,6 +20,22 @@ const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
 
+  const [selectAll, setSelectAll] = useState(false);
+  const [selectedStudents, setSelectedStudents] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Update selectAll checkbox if selectedStudents changes
+  useEffect(() => {
+    setSelectAll(selectedStudents.length === studentList.length && studentList.length > 0);
+  }, [selectedStudents, studentList]);
+
+  // Filtered list based on search term
+  const filteredStudents = studentList.filter((student) => {
+    const fullName = `${student.firstName} ${student.lastName}`.toLowerCase();
+    return fullName.includes(searchTerm.toLowerCase());
+  });
+
+
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
 const getFreshForm = () => ({
@@ -614,16 +630,14 @@ const Questions = () => {
         <Box mb={2}>
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
             <Box display="flex" alignItems="center" gap={1}>
-              <Checkbox
-                checked={selectAll}
-                onChange={(e) => handleSelectAllChange(e.target.checked)}
-                sx={{
-                  "& .MuiSvgIcon-root": {
-                    borderRadius: "50%", // round checkboxes
-                    fontSize: 28,
-                  },
-                }}
-              />
+                <Checkbox
+                                 checked={selectAll}
+                                 onChange={(e) => {
+                                   const checked = e.target.checked;
+                                   setSelectAll(checked);
+                                   setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
+                                 }}
+                               />
               <Typography fontWeight="bold" fontSize={16}>
                 Select All
               </Typography>
