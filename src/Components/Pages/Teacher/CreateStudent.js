@@ -10,9 +10,12 @@ import {
   refreshAccessToken,
   logout,
 } from '../../../API/Auth'; // Import the utilities from the auth file
+import { useNavigate } from 'react-router-dom';
 
 
 function CreateStudentForm() {
+const navigate = useNavigate();
+
   const [formData, setFormData] = useState({});
   const [responseMessage, setResponseMessage] = useState('');
   const usStates = [
@@ -278,7 +281,14 @@ function CreateStudentForm() {
     </Select>
   </FormControl>
 </Box>
-
+ <Button
+            variant="outlined"
+            color="secondary"
+            sx={{ mt: 2, mr: 2 }}
+            onClick={() => navigate(-1)}
+          >
+            Back
+          </Button>
           <Button type="submit" variant="contained" color="primary" sx={{ mt: 2 }}>
             Submit
           </Button>
