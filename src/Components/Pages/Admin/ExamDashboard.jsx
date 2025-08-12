@@ -80,6 +80,8 @@ const ExamDashboard = () => {
   }, [selectedGrade, selectedSubject, selectedState]);
   const token = sessionStorage.getItem("accessToken");
   // const teacherId = sessionStorage.getItem("teacherAccountId");
+// const [selectAll, setSelectAll] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const toggleStudent = (id) => {
     setSelectedStudents((prev) =>
