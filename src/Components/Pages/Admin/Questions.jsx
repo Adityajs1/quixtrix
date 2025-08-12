@@ -686,13 +686,11 @@ const Questions = () => {
                   py={0.75}
                   borderRadius={2}
                   sx={{
-                    backgroundColor: "#fff",
-                    boxShadow:"none",
-                    cursor: "pointer",
-                    "&:hover": {
-                      backgroundColor:  "#f5f5f5",
-                    },
-                    transition: "background-color 0.2s ease",
+                      borderRadius: "12px",
+                        mb: 1,
+                        bgcolor: "#fff",
+                        boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
+                        "&:hover": { bgcolor: "#f9f9f9", cursor: "pointer" }
                   }}
                   onClick={() => {
                     if (isSelected) {
