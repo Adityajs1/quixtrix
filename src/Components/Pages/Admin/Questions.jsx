@@ -57,9 +57,7 @@ const Questions = () => {
     const [searchTerm, setSearchTerm] = useState("");
 
   // // Update selectAll checkbox if selectedStudents changes
-  useEffect(() => {
-    setSelectAll(selectedStudents.length === studentList.length && studentList.length > 0);
-  }, [selectedStudents, studentList]);
+
 
   // Filtered list based on search term
   const filteredStudents = studentList.filter((student) => {
