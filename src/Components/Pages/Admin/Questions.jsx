@@ -650,14 +650,15 @@ const Questions = () => {
           </Box>
 
           <Box display="flex" alignItems="center" mb={1}>
-            <Checkbox
-              checked={selectAll}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setSelectAll(checked);
-                setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
-              }}
-            />
+               <Checkbox
+                  checked={selectAll}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSelectAll(checked);
+                    setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
+                  }}
+                />
+                <Typography>Select All</Typography>
           </Box>
 
           {filteredStudents.length === 0 ? (
