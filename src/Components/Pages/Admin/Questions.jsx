@@ -53,6 +53,19 @@ const Questions = () => {
   const [editForm, setEditForm] = useState(getFreshForm());
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [studentList, setStudentList] = useState([]);
+
+    const [searchTerm, setSearchTerm] = useState("");
+
+  // // Update selectAll checkbox if selectedStudents changes
+  // useEffect(() => {
+  //   setSelectAll(selectedStudents.length === studentList.length && studentList.length > 0);
+  // }, [selectedStudents, studentList]);
+
+  // Filtered list based on search term
+  const filteredStudents = studentList.filter((student) => {
+    const fullName = `${student.firstName} ${student.lastName}`.toLowerCase();
+    return fullName.includes(searchTerm.toLowerCase());
+  });
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const teacherId = sessionStorage.getItem('teacherAccountId');
