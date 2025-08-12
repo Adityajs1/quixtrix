@@ -72,6 +72,11 @@ const ExamDashboard = () => {
       setSelectedState(location.state.selectedState || "");
     }
   }, [location.state]);
+const filteredStudents = studentList.filter((student) =>
+    `${student.firstName} ${student.lastName}`
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+  );
 
   useEffect(() => {
     if (selectedGrade && selectedSubject && selectedState) {
