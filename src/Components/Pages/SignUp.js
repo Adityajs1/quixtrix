@@ -226,7 +226,7 @@ function Signup() {
           </Box>
 
           <Box sx={{ display: 'flex', gap: 2, mt: 4 }}>
-            <Button variant="outlined" onClick={() => navigate('/login')} fullWidth>
+            <Button variant="outlined" onClick={() => navigate('/teacher-login')} fullWidth>
               Cancel
             </Button>
             <Button type="submit" variant="contained" fullWidth sx={{ backgroundColor: '#006699' }}>
