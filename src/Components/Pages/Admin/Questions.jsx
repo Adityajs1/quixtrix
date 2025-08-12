@@ -608,7 +608,7 @@ const Questions = () => {
           rowsPerPageOptions={[50]} // Only show 50 per page
         />
       </Paper>
-    <Dialog
+  <Dialog
           open={assignDialogOpen}
           onClose={() => setAssignDialogOpen(false)}
           maxWidth="sm"
@@ -675,7 +675,7 @@ const Questions = () => {
                       payload,
                       {
                         headers: {
-                          Authorization: Bearer ${token},
+                           Authorization: `Bearer ${token}`,
                         },
                       }
                     );
