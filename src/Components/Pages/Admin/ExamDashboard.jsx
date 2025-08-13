@@ -682,7 +682,7 @@ const ExamDashboard = () => {
       )}
 
       <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Assign Exam to Students</DialogTitle>
+        <DialogTitle  sx={{ fontWeight: 'bold' }} >Assign Exam to Students</DialogTitle>
         <DialogContent>
           {studentList.length === 0 ? (
             <Typography>No students found.</Typography>
