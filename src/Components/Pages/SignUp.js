@@ -94,7 +94,7 @@ function Signup() {
         confirmPassword: ''
       });
 
-      navigate('/login');
+      navigate('/teacher-login');
     } catch (err) {
       setApiError(err?.response?.data?.message || 'Signup failed. Please try again.');
     }
