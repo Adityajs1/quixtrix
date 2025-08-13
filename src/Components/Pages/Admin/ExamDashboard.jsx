@@ -76,7 +76,7 @@ const ExamDashboard = () => {
 
 
 
-   const filteredStudents = studentList.filter((student) =>
+  const filteredStudents = studentList.filter((student) =>
     `${student.firstName} ${student.lastName}`
       .toLowerCase()
       .includes(searchQuery.toLowerCase())
@@ -733,13 +733,30 @@ const ExamDashboard = () => {
                       }}
                       onClick={() => toggleStudent(student.studentId)}
                       secondaryAction={
-                        <IconButton edge="end">
-                          {isSelected ? (
-                            <CheckCircle sx={{ color: "green" }} />
-                          ) : (
-                            <RadioButtonUnchecked sx={{ color: "#ccc" }} />
-                          )}
-                        </IconButton>
+                        <Checkbox
+                          checked={isSelected}
+                          onChange={(e) => {
+                            e.stopPropagation();
+                            const checked = e.target.checked;
+                            if (checked) {
+                              setSelectedStudents((prev) => [...prev, student.studentId]);
+                            } else {
+                              setSelectedStudents((prev) =>
+                                prev.filter((id) => id !== student.studentId)
+                              );
+                            }
+                          }}
+                          sx={{
+                            color: isSelected ? "#4caf50" : undefined,
+                            "&.Mui-checked": {
+                              color: "#4caf50",
+                            },
+                            "& .MuiSvgIcon-root": {
+                              borderRadius: 0, // square instead of circle
+                              fontSize: 28,
+                            },
+                          }}
+                        />
                       }
                     >
                       <ListItemAvatar>
