@@ -624,7 +624,7 @@ const Questions = () => {
         />
       </Paper>
 <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-      <DialogTitle>Assign Exam to Students</DialogTitle>
+      <DialogTitle>Assign Questions to Students</DialogTitle>
       <DialogContent>
         <Box mb={2}>
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
