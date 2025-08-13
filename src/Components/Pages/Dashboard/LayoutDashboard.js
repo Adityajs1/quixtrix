@@ -82,32 +82,52 @@ function Dashboard({ children }) {
     }
   }, [role, navigate]);
 
- useEffect(() => {
-  const fullPath = location.pathname;
+  useEffect(() => {
+    const fullPath = location.pathname;
 
-  // Manually assign 'exams' as selected if we are on assigned-questions route
-  if (fullPath.startsWith("/dashboard/assigned-questions")) {
-    setSelectedMenu("exams");
-  }
+    // Manually assign 'exams' as selected if we are on assigned-questions route
+    if (fullPath.startsWith("/dashboard/assigned-questions")) {
+      setSelectedMenu("exams");
+    }
     if (fullPath.startsWith("/dashboard/assign-questions")) {
-    setSelectedMenu("exams");
-  } else {
-    const path = fullPath.split("/")[2];
-    setSelectedMenu(path || "home");
-  }
-}, [location]);
+      setSelectedMenu("exams");
+    } else {
+      const path = fullPath.split("/")[2];
+      setSelectedMenu(path || "home");
+    }
+  }, [location]);
 
 
   const handleMenuItemClick = async (menuKey) => {
     setSelectedMenu(menuKey);
 
+    // if (menuKey === "logout") {
+    //   const confirmLogout = window.confirm("Are you sure you want to logout?");
+    //   if (!confirmLogout) return;
+    //   sessionStorage.clear();
+    //   navigate(role !== "ADMIN" ? "/" : "/login");
+    //   window.location.reload();
+    //   return;
+    // }
+
+
     if (menuKey === "logout") {
-      const confirmLogout = window.confirm("Are you sure you want to logout?");
-      if (!confirmLogout) return;
-      sessionStorage.clear();
-      navigate(role !== "ADMIN" ? "/" : "/login");
-      window.location.reload();
-      return;
+      Swal.fire({
+        title: "Are you sure?",
+        text: "You will be logged out from your account.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, logout",
+        cancelButtonText: "Cancel"
+      }).then((result) => {
+        if (result.isConfirmed) {
+          sessionStorage.clear();
+          navigate(role !== "ADMIN" ? "/" : "/login");
+          window.location.reload();
+        }
+      });
     }
 
     switch (menuKey) {
@@ -244,38 +264,38 @@ function Dashboard({ children }) {
       </Box>
 
       {/* Main Content */}
-   <Box
-  sx={{
-    flexGrow: 1,
-    p: 2,
-    marginLeft: `${currentDrawerWidth}px`,
-    transition: "margin-left 0.3s",
-  }}
->
-  {location.pathname === "/admin-dashboard" && (
-    <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
-      <Typography variant="h5" fontWeight="bold" color="primary">
-        Welcome to the Admin Dashboard
-      </Typography>
-    </Paper>
-  )}
-  {location.pathname === "/teacher-dashboard" && (
-    <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
-      <Typography variant="h5" fontWeight="bold" color="secondary">
-        Welcome to the Teacher Dashboard
-      </Typography>
-    </Paper>
-  )}
-  {location.pathname === "/student-dashboard" && (
-    <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
-      <Typography variant="h5" fontWeight="bold" color="success.main">
-        Welcome to the Student Dashboard
-      </Typography>
-    </Paper>
-  )}
+      <Box
+        sx={{
+          flexGrow: 1,
+          p: 2,
+          marginLeft: `${currentDrawerWidth}px`,
+          transition: "margin-left 0.3s",
+        }}
+      >
+        {location.pathname === "/admin-dashboard" && (
+          <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+            <Typography variant="h5" fontWeight="bold" color="primary">
+              Welcome to the Admin Dashboard
+            </Typography>
+          </Paper>
+        )}
+        {location.pathname === "/teacher-dashboard" && (
+          <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+            <Typography variant="h5" fontWeight="bold" color="secondary">
+              Welcome to the Teacher Dashboard
+            </Typography>
+          </Paper>
+        )}
+        {location.pathname === "/student-dashboard" && (
+          <Paper elevation={3} sx={{ p: 3, mb: 2 }}>
+            <Typography variant="h5" fontWeight="bold" color="success.main">
+              Welcome to the Student Dashboard
+            </Typography>
+          </Paper>
+        )}
 
-  <Outlet />
-</Box>
+        <Outlet />
+      </Box>
     </>
   );
 }
