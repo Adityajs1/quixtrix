@@ -725,31 +725,21 @@ const ExamDashboard = () => {
                 sx={{ mb: 2 }}
               /> */}
 
-              <Box display="flex" gap={2} mt={1}>
-                <TextField
-                  fullWidth
-                  variant="outlined"
-                  size="small"
-                  placeholder="Search students..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  sx={{
-                    flex: 1,
-                    "& .MuiInputBase-root": { height: 40 }
-                  }}
-                />
 
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                  <DateTimePicker
-                    label="Due Date & Time"
-                    value={dueDate}
-                    onChange={(newValue) => setDueDate(newValue)}
-                    renderInput={(params) => (
-                      <TextField {...params} size="small" sx={{ flex: 1 }} />
-                    )}
-                  />
-                </LocalizationProvider>
-              </Box>
+              <TextField
+                fullWidth
+                variant="outlined"
+                size="small"
+                placeholder="Search students..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                sx={{
+                  flex: 1,
+                  "& .MuiInputBase-root": { height: 40 }
+                }}
+              />
+
+
 
 
 
@@ -819,6 +809,17 @@ const ExamDashboard = () => {
           )}
         </DialogContent>
         <DialogActions>
+
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <DateTimePicker
+              label="Due Date & Time"
+              value={dueDate}
+              onChange={(newValue) => setDueDate(newValue)}
+              renderInput={(params) => (
+                <TextField {...params} size="small" sx={{ flex: 1 }} />
+              )}
+            />
+          </LocalizationProvider>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
           </Button>
