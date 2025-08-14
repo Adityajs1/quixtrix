@@ -774,18 +774,18 @@ const Questions = () => {
           </Box>
         </DialogContent>
 
-        <DialogActions>
+        <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <DateTimePicker
               label="Due Date & Time"
               value={dueDate}
               onChange={(newValue) => setDueDate(newValue)}
               renderInput={(params) => (
-                <TextField {...params} size="small" sx={{ flex: 1 }} />
+                <TextField {...params} size="small" sx={{ minWidth: 200 }} />
               )}
             />
           </LocalizationProvider>
-
+          <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
           </Button>
