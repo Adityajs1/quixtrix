@@ -825,7 +825,7 @@ const ExamDashboard = () => {
                     studentIds: selectedStudents,
                     examIds: [selectedExamForAssign.examId],
                     questionIds: [],
-                    dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
+                    dueDate: new Date().toISOString(),
                   };
 
                   await axios.post(

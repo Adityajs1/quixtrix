@@ -800,7 +800,7 @@ const Questions = () => {
                   studentIds: selectedStudents,
                   examIds: [],
                   questionIds: [selectedQuestionForAssign.questionId],
-                  dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
+                  dueDate: new Date().toISOString(),
                 };
 
                 await axios.post(
