@@ -71,6 +71,7 @@ const ExamDashboard = () => {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const location = useLocation();
   const [dueDate, setDueDate] = useState(new Date());
+  const [isAssigning, setIsAssigning] = useState(false);
 
 
   const role = sessionStorage.getItem("userRole");
@@ -825,43 +826,51 @@ const ExamDashboard = () => {
             <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
               Cancel
             </Button>
-            <Button
-              onClick={async () => {
-                try {
-                  const token = sessionStorage.getItem("accessToken");
-                  const teacherId = sessionStorage.getItem("teacherAccountId");
+                          <Button
+                onClick={async () => {
+                  try {
+                    setIsAssigning(true);
+                    const token = sessionStorage.getItem("accessToken");
+                    const teacherId = sessionStorage.getItem("teacherAccountId");
 
-                  const payload = {
-                    assignmentType: "QUESTION",
-                    studentIds: selectedStudents,
-                    examIds: [],
-                    questionIds: [selectedQuestionForAssign.questionId], // Optional: fill if needed
-                    dueDate: new Date().toISOString(), // Or use a date picker if needed
-                  };
+                    const payload = {
+                      assignmentType: "EXAM",
+                      studentIds: selectedStudents,
+                      examIds: [selectedExamForAssign.examId],
+                      questionIds: [],
+                      dueDate: dueDate.toISOString(),
+                    };
 
-                  await axios.post(
-                    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
-                    payload,
-                    {
-                      headers: {
-                        Authorization: `Bearer ${token}`,
-                      },
-                    }
-                  );
+                    await axios.post(
+                      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                      payload,
+                      {
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                      }
+                    );
 
-                  Swal.fire("Success", "Question assigned successfully!", "success");
-                  setAssignDialogOpen(false);
-                } catch (error) {
-                  console.error("Error assigning exam:", error);
-                  Swal.fire("Error", "Failed to assign exam", "error");
+                    Swal.fire("Success", "Exam assigned successfully!", "success");
+                    setAssignDialogOpen(false);
+                    setSelectedStudents([]);
+                    setSelectAll(false);
+                  } catch (error) {
+                    console.error("Error assigning exam:", error);
+                    Swal.fire("Error", "Failed to assign exam", "error");
+                  } finally {
+                    setIsAssigning(false);
+                  }
+                }}
+                color="primary"
+                disabled={selectedStudents.length === 0 || isAssigning}
+                variant="contained"
+                startIcon={
+                  isAssigning ? <CircularProgress size={20} color="inherit" /> : null
                 }
-              }}
-              color="primary"
-              disabled={selectedStudents.length === 0}
-              variant="contained"
-            >
-              Assign
-            </Button>
+              >
+                {isAssigning ? "Assigning..." : "Assign"}
+              </Button>
           </Box>
         </DialogActions>
 
