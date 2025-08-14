@@ -73,6 +73,46 @@ const Questions = () => {
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const teacherId = sessionStorage.getItem('teacherAccountId');
+
+  // Keep selectAll checkbox in sync with selectedStudents
+  useEffect(() => {
+    if (studentList.length > 0) {
+      setSelectAll(selectedStudents.length === studentList.length);
+    }
+  }, [selectedStudents, studentList]);
+
+  // Clean up selected students when search term changes
+  useEffect(() => {
+    if (searchTerm) {
+      // Remove any selected students that are no longer in the filtered list
+      const validSelectedStudents = selectedStudents.filter(studentId => 
+        filteredStudents.some(student => student.studentId === studentId)
+      );
+      if (validSelectedStudents.length !== selectedStudents.length) {
+        setSelectedStudents(validSelectedStudents);
+      }
+    }
+  }, [searchTerm, filteredStudents, selectedStudents]);
+
+  // Handle individual student selection
+  const handleStudentSelection = (studentId, checked) => {
+    if (checked) {
+      setSelectedStudents(prev => [...prev, studentId]);
+    } else {
+      setSelectedStudents(prev => prev.filter(id => id !== studentId));
+    }
+  };
+
+  // Handle select all functionality
+  const handleSelectAll = (checked) => {
+    if (checked) {
+      // Select all students
+      setSelectedStudents(studentList.map(s => s.studentId));
+    } else {
+      // Deselect all students
+      setSelectedStudents([]);
+    }
+  };
   const [error, setError] = useState(null);
   const [selectedQuestionForAssign, setSelectedQuestionForAssign] = useState(null);
   const [filters, setFilters] = useState({
@@ -469,6 +509,9 @@ const Questions = () => {
   };
   const handleAssignQuestion = async (question) => {
     setSelectedQuestionForAssign(question);
+    // Reset selections when opening dialog
+    setSelectedStudents([]);
+    setSelectAll(false);
     await fetchStudentsByTeacher();
     setAssignDialogOpen(true);
   };
@@ -640,11 +683,7 @@ const Questions = () => {
               <Box display="flex" alignItems="center" gap={1}>
                 <Checkbox
                   checked={selectAll}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setSelectAll(checked);
-                    setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
-                  }}
+                  onChange={(e) => handleSelectAll(e.target.checked)}
                 />
                 <Typography fontWeight="bold" fontSize={16}>
                   Select All
@@ -710,15 +749,6 @@ const Questions = () => {
                       boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
                       "&:hover": { bgcolor: "#f9f9f9", cursor: "pointer" }
                     }}
-                    onClick={() => {
-                      if (isSelected) {
-                        setSelectedStudents((prev) =>
-                          prev.filter((id) => id !== student.studentId)
-                        );
-                      } else {
-                        setSelectedStudents((prev) => [...prev, student.studentId]);
-                      }
-                    }}
                   >
                     <Box display="flex" alignItems="center" gap={2}>
                       <Avatar
@@ -747,14 +777,7 @@ const Questions = () => {
                       checked={isSelected}
                       onChange={(e) => {
                         e.stopPropagation();
-                        const checked = e.target.checked;
-                        if (checked) {
-                          setSelectedStudents((prev) => [...prev, student.studentId]);
-                        } else {
-                          setSelectedStudents((prev) =>
-                            prev.filter((id) => id !== student.studentId)
-                          );
-                        }
+                        handleStudentSelection(student.studentId, e.target.checked);
                       }}
                       sx={{
                         color: isSelected ? "#4caf50" : undefined,
