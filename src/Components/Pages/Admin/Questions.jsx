@@ -13,9 +13,10 @@ import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { format } from "date-fns";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 
 
 
@@ -1020,48 +1021,42 @@ const Questions = () => {
 
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <DatePicker
-              selected={dueDate}
-              onChange={(date) => setDueDate(date)}
-              showTimeSelect
-              timeFormat="HH:mm"
-              timeIntervals={15}
-              timeCaption="Time"
-              dateFormat="MMMM d, yyyy h:mm aa"
-              placeholderText="Select Due Date & Time"
-              className="custom-datepicker"
-              wrapperClassName="datepicker-wrapper"
-              popperClassName="datepicker-popper"
-              customInput={
-                <TextField
-                  label="Due Date & Time"
-                  size="small"
-                  sx={{
-                    minWidth: 280,
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "12px",
-                      backgroundColor: "#f8f9fa",
-                      "&:hover": {
-                        backgroundColor: "#e9ecef",
-                      },
-                      "&.Mui-focused": {
-                        backgroundColor: "#ffffff",
-                        boxShadow: "0 0 0 2px rgba(25, 118, 210, 0.2)",
-                      }
-                    },
-                    "& .MuiInputLabel-root": {
-                      color: "#6c757d",
-                      fontWeight: 500,
-                    },
-                    "& .MuiInputBase-input": {
-                      color: "#495057",
-                      fontWeight: 500,
-                      cursor: "pointer",
-                    }
-                  }}
-                />
-              }
-            />
+                         <LocalizationProvider dateAdapter={AdapterDateFns}>
+               <DateTimePicker
+                 label="Due Date & Time"
+                 value={dueDate}
+                 onChange={(newValue) => setDueDate(newValue)}
+                 renderInput={(params) => (
+                   <TextField 
+                     {...params} 
+                     size="small" 
+                     sx={{ 
+                       minWidth: 280,
+                       "& .MuiOutlinedInput-root": {
+                         borderRadius: "12px",
+                         backgroundColor: "#f8f9fa",
+                         "&:hover": {
+                           backgroundColor: "#e9ecef",
+                         },
+                         "&.Mui-focused": {
+                           backgroundColor: "#ffffff",
+                           boxShadow: "0 0 0 2px rgba(25, 118, 210, 0.2)",
+                         }
+                       },
+                       "& .MuiInputLabel-root": {
+                         color: "#6c757d",
+                         fontWeight: 500,
+                       },
+                       "& .MuiInputBase-input": {
+                         color: "#495057",
+                         fontWeight: 500,
+                         cursor: "pointer",
+                       }
+                     }}
+                   />
+                 )}
+               />
+             </LocalizationProvider>
           </Box>
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
