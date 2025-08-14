@@ -72,6 +72,7 @@ const ExamDashboard = () => {
   const location = useLocation();
   const [dueDate, setDueDate] = useState(new Date());
   const [isAssigning, setIsAssigning] = useState(false);
+  const [selectedCount, setSelectedCount] = useState(0);
 
 
   const role = sessionStorage.getItem("userRole");
@@ -93,11 +94,9 @@ const ExamDashboard = () => {
 
   // Get count of selected students from filtered results
   const getSelectedCount = () => {
-    const count = selectedStudents.filter(id => 
+    return selectedStudents.filter(id => 
       filteredStudents.some(student => student.studentId === id)
     ).length;
-    console.log('Selected count:', count, 'Total filtered:', filteredStudents.length, 'Total selected:', selectedStudents.length);
-    return count;
   };
 
   useEffect(() => {
@@ -124,6 +123,14 @@ const ExamDashboard = () => {
     } else {
       setSelectAll(false);
     }
+  }, [selectedStudents, filteredStudents]);
+
+  // Update selected count whenever selections or filtered students change
+  useEffect(() => {
+    const count = selectedStudents.filter(id => 
+      filteredStudents.some(student => student.studentId === id)
+    ).length;
+    setSelectedCount(count);
   }, [selectedStudents, filteredStudents]);
 
   const [newExam, setNewExam] = useState({
@@ -466,6 +473,7 @@ const ExamDashboard = () => {
     setSelectedStudents([]);
     setSelectAll(false);
     setSearchQuery("");
+    setSelectedCount(0);
     await fetchStudentsByTeacher();
     setAssignDialogOpen(true);
   };
@@ -475,6 +483,7 @@ const ExamDashboard = () => {
     setSelectedStudents([]);
     setSelectAll(false);
     setSearchQuery("");
+    setSelectedCount(0);
   };
 
   return (
@@ -735,7 +744,6 @@ const ExamDashboard = () => {
                         checked={selectAll}
                         onChange={(e) => {
                           const checked = e.target.checked;
-                          console.log('Select All changed to:', checked);
                           setSelectAll(checked);
                           if (checked) {
                             // Add all filtered students to selection
@@ -745,14 +753,12 @@ const ExamDashboard = () => {
                                 newSelection.push(student.studentId);
                               }
                             });
-                            console.log('New selection from Select All:', newSelection);
                             setSelectedStudents(newSelection);
                           } else {
                             // Remove only filtered students from selection
                             const newSelection = selectedStudents.filter(id => 
                               !filteredStudents.some(student => student.studentId === id)
                             );
-                            console.log('New selection from Select All:', newSelection);
                             setSelectedStudents(newSelection);
                           }
                         }}
@@ -760,7 +766,7 @@ const ExamDashboard = () => {
                   <Typography>Select All</Typography>
                 </Box>
                                  <Typography>
-                   Selected: {getSelectedCount()} / Total: {filteredStudents.length}
+                   Selected: {selectedCount} / Total: {filteredStudents.length}
                  </Typography>
               </Box>
 
@@ -811,23 +817,14 @@ const ExamDashboard = () => {
                        secondaryAction={
                          <Checkbox
                            checked={isSelected}
-                           onChange={(e) => {
-                             const checked = e.target.checked;
-                             console.log(`Student ${student.firstName} ${student.lastName} checkbox changed to:`, checked);
-                             if (checked) {
-                               setSelectedStudents((prev) => {
-                                 const newSelection = [...prev, student.studentId];
-                                 console.log('New selection:', newSelection);
-                                 return newSelection;
-                               });
-                             } else {
-                               setSelectedStudents((prev) => {
-                                 const newSelection = prev.filter((id) => id !== student.studentId);
-                                 console.log('New selection:', newSelection);
-                                 return newSelection;
-                               });
-                             }
-                           }}
+                                                       onChange={(e) => {
+                              const checked = e.target.checked;
+                              if (checked) {
+                                setSelectedStudents(prev => [...prev, student.studentId]);
+                              } else {
+                                setSelectedStudents(prev => prev.filter(id => id !== student.studentId));
+                              }
+                            }}
                            sx={{
                              color: isSelected ? "#4caf50" : undefined,
                              "&.Mui-checked": {
