@@ -763,13 +763,25 @@ const ExamDashboard = () => {
                         <Checkbox
                           checked={isSelected}
                           onChange={(e) => {
-                            e.stopPropagation(); // parent click ko roke
-                            toggleStudent(student.studentId); // same function call
+                            e.stopPropagation();
+                            const checked = e.target.checked;
+                            if (checked) {
+                              setSelectedStudents((prev) => [...prev, student.studentId]);
+                            } else {
+                              setSelectedStudents((prev) =>
+                                prev.filter((id) => id !== student.studentId)
+                              );
+                            }
                           }}
                           sx={{
                             color: isSelected ? "#4caf50" : undefined,
-                            "&.Mui-checked": { color: "#4caf50" },
-                            "& .MuiSvgIcon-root": { borderRadius: 0, fontSize: 28 },
+                            "&.Mui-checked": {
+                              color: "#4caf50",
+                            },
+                            "& .MuiSvgIcon-root": {
+                              borderRadius: 0, // square instead of circle
+                              fontSize: 28,
+                            },
                           }}
                         />
                       }
@@ -790,7 +802,6 @@ const ExamDashboard = () => {
                         primaryTypographyProps={{ fontWeight: "bold" }}
                       />
                     </ListItem>
-
                   );
                 })}
               </List>
@@ -814,37 +825,37 @@ const ExamDashboard = () => {
             <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
               Cancel
             </Button>
-             <Button
+            <Button
               onClick={async () => {
-                  try {
-                    const token = sessionStorage.getItem("accessToken");
-                    const teacherId = sessionStorage.getItem("teacherAccountId"); 
-  
-                    const payload = {
-                      assignmentType: "QUESTION",
-                      studentIds: selectedStudents,
-                      examIds: [],
-                      questionIds: [selectedQuestionForAssign.questionId], // Optional: fill if needed
-                      dueDate: new Date().toISOString(), // Or use a date picker if needed
-                    };
-  
-                    await axios.post(
-                      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
-                      payload,
-                      {
-                        headers: {
-                          Authorization: `Bearer ${token}`,
-                        },
-                      }
-                    );
-  
-                    Swal.fire("Success", "Question assigned successfully!", "success");
-                    setAssignDialogOpen(false);
-                  } catch (error) {
-                    console.error("Error assigning exam:", error);
-                    Swal.fire("Error", "Failed to assign exam", "error");
-                  }
-                }}
+                try {
+                  const token = sessionStorage.getItem("accessToken");
+                  const teacherId = sessionStorage.getItem("teacherAccountId");
+
+                  const payload = {
+                    assignmentType: "QUESTION",
+                    studentIds: selectedStudents,
+                    examIds: [],
+                    questionIds: [selectedQuestionForAssign.questionId], // Optional: fill if needed
+                    dueDate: new Date().toISOString(), // Or use a date picker if needed
+                  };
+
+                  await axios.post(
+                    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                    payload,
+                    {
+                      headers: {
+                        Authorization: `Bearer ${token}`,
+                      },
+                    }
+                  );
+
+                  Swal.fire("Success", "Question assigned successfully!", "success");
+                  setAssignDialogOpen(false);
+                } catch (error) {
+                  console.error("Error assigning exam:", error);
+                  Swal.fire("Error", "Failed to assign exam", "error");
+                }
+              }}
               color="primary"
               disabled={selectedStudents.length === 0}
               variant="contained"
