@@ -771,7 +771,7 @@ const ExamDashboard = () => {
                       </ListItemAvatar>
                       <ListItemText
                         primary={`${student.firstName} ${student.lastName}`}
-                        secondary="Description"
+                        secondary={`${student.emailAddress}`}
                         primaryTypographyProps={{ fontWeight: "bold" }}
                       />
                     </ListItem>

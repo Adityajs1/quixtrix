@@ -720,7 +720,7 @@ const Questions = () => {
                         {student.firstName} {student.lastName}
                       </Typography>
                       <Typography fontSize={13} color="text.secondary">
-                        Description
+                     {student.emailAddress}
                       </Typography>
                     </Box>
                   </Box>
