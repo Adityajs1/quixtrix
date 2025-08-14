@@ -808,7 +808,7 @@ const ExamDashboard = () => {
             </>
           )}
         </DialogContent>
-        <DialogActions sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <DateTimePicker
               label="Due Date & Time"
