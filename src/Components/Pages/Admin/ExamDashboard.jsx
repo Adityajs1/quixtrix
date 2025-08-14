@@ -44,6 +44,9 @@ import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import dayjs from "dayjs";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { format } from "date-fns";
@@ -714,7 +717,18 @@ const ExamDashboard = () => {
                 </Typography>
               </Box>
 
-              {/* Search + DateTimePicker in One Row */}
+              {/* Search Field */}
+              {/* <TextField
+                variant="outlined"
+                size="small"
+                placeholder="Search students..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                fullWidth
+                sx={{ mb: 2 }}
+              /> */}
+
+
               <Box display="flex" gap={2} mb={2}>
                 <TextField
                   variant="outlined"
@@ -726,19 +740,14 @@ const ExamDashboard = () => {
                 />
 
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DateTimePicker
-                    label="Due Date & Time"
-                    value={dueDate}
-                    minDateTime={dayjs()} // Prevent past selection
-                    onChange={(newValue) => setDueDate(newValue)}
-                    format="YYYY-MM-DD HH:mm"
-                    slotProps={{
-                      textField: {
-                        size: "small",
-                        fullWidth: true
-                      }
-                    }}
-                  />
+                      <DateTimePicker
+                                label="Due Date & Time"
+                                value={dueDate}
+                                onChange={(newValue) => setDueDate(newValue)}
+                                renderInput={(params) => (
+                                  <TextField {...params} fullWidth size="small" sx={{ mt: 2 }} />
+                                )}
+                              />
                 </LocalizationProvider>
               </Box>
 
@@ -773,8 +782,13 @@ const ExamDashboard = () => {
                           }}
                           sx={{
                             color: isSelected ? "#4caf50" : undefined,
-                            "&.Mui-checked": { color: "#4caf50" },
-                            "& .MuiSvgIcon-root": { borderRadius: 0, fontSize: 28 },
+                            "&.Mui-checked": {
+                              color: "#4caf50",
+                            },
+                            "& .MuiSvgIcon-root": {
+                              borderRadius: 0, // square instead of circle
+                              fontSize: 28,
+                            },
                           }}
                         />
                       }
@@ -801,7 +815,6 @@ const ExamDashboard = () => {
             </>
           )}
         </DialogContent>
-
         <DialogActions>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
