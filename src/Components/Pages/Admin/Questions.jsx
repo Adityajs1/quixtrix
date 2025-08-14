@@ -13,10 +13,8 @@ import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { format } from "date-fns";
+import CustomDateTimePicker from './CustomDateTimePicker';
 
 
 
@@ -798,16 +796,13 @@ const Questions = () => {
         </DialogContent>
 
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <LocalizationProvider dateAdapter={AdapterDateFns}>
-            <DateTimePicker
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <CustomDateTimePicker
               label="Due Date & Time"
               value={dueDate}
               onChange={(newValue) => setDueDate(newValue)}
-              renderInput={(params) => (
-                <TextField {...params} size="small" sx={{ minWidth: 200 }} />
-              )}
             />
-          </LocalizationProvider>
+          </Box>
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
@@ -823,7 +818,7 @@ const Questions = () => {
                   studentIds: selectedStudents,
                   examIds: [],
                   questionIds: [selectedQuestionForAssign.questionId],
-                  dueDate: new Date().toISOString(),
+                  dueDate: dueDate.toISOString(),
                 };
 
                 await axios.post(
@@ -846,6 +841,17 @@ const Questions = () => {
             color="primary"
             disabled={selectedStudents.length === 0}
             variant="contained"
+            sx={{
+              borderRadius: "12px",
+              textTransform: "none",
+              fontWeight: 600,
+              px: 3,
+              py: 1.2,
+              boxShadow: "0 4px 12px rgba(25, 118, 210, 0.3)",
+              "&:hover": {
+                boxShadow: "0 6px 20px rgba(25, 118, 210, 0.4)",
+              }
+            }}
           >
             Assign
           </Button>
