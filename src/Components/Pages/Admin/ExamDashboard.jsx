@@ -105,6 +105,16 @@ const ExamDashboard = () => {
     );
   };
 
+  // Update selectAll when individual selections change
+  useEffect(() => {
+    if (studentList.length > 0) {
+      const allSelected = studentList.every(student => 
+        selectedStudents.includes(student.studentId)
+      );
+      setSelectAll(allSelected);
+    }
+  }, [selectedStudents, studentList]);
+
   const [newExam, setNewExam] = useState({
     examName: "",
     state: "",
@@ -442,8 +452,18 @@ const ExamDashboard = () => {
 
   const handleAssignExamToStudents = async (exam) => {
     setSelectedExamForAssign(exam);
+    setSelectedStudents([]);
+    setSelectAll(false);
+    setSearchQuery("");
     await fetchStudentsByTeacher();
     setAssignDialogOpen(true);
+  };
+
+  const handleCloseAssignDialog = () => {
+    setAssignDialogOpen(false);
+    setSelectedStudents([]);
+    setSelectAll(false);
+    setSearchQuery("");
   };
 
   return (
@@ -690,7 +710,7 @@ const ExamDashboard = () => {
         </TableContainer>
       )}
 
-      <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
+             <Dialog open={assignDialogOpen} onClose={handleCloseAssignDialog} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 'bold' }} >Assign Exam to Students</DialogTitle>
         <DialogContent>
           {studentList.length === 0 ? (
@@ -750,43 +770,41 @@ const ExamDashboard = () => {
                 {filteredStudents.map((student, index) => {
                   const isSelected = selectedStudents.includes(student.studentId);
                   return (
-                    <ListItem
-                      key={student.studentId}
-                      sx={{
-                        borderRadius: "12px",
-                        mb: 1,
-                        bgcolor: "#fff",
-                        boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
-                        "&:hover": { bgcolor: "#f9f9f9", cursor: "pointer" }
-                      }}
-                      onClick={() => toggleStudent(student.studentId)}
-                      secondaryAction={
-                        <Checkbox
-                          checked={isSelected}
-                          onChange={(e) => {
-                            e.stopPropagation();
-                            const checked = e.target.checked;
-                            if (checked) {
-                              setSelectedStudents((prev) => [...prev, student.studentId]);
-                            } else {
-                              setSelectedStudents((prev) =>
-                                prev.filter((id) => id !== student.studentId)
-                              );
-                            }
-                          }}
-                          sx={{
-                            color: isSelected ? "#4caf50" : undefined,
-                            "&.Mui-checked": {
-                              color: "#4caf50",
-                            },
-                            "& .MuiSvgIcon-root": {
-                              borderRadius: 0, // square instead of circle
-                              fontSize: 28,
-                            },
-                          }}
-                        />
-                      }
-                    >
+                                         <ListItem
+                       key={student.studentId}
+                       sx={{
+                         borderRadius: "12px",
+                         mb: 1,
+                         bgcolor: "#fff",
+                         boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
+                         "&:hover": { bgcolor: "#f9f9f9" }
+                       }}
+                       secondaryAction={
+                         <Checkbox
+                           checked={isSelected}
+                           onChange={(e) => {
+                             const checked = e.target.checked;
+                             if (checked) {
+                               setSelectedStudents((prev) => [...prev, student.studentId]);
+                             } else {
+                               setSelectedStudents((prev) =>
+                                 prev.filter((id) => id !== student.studentId)
+                               );
+                             }
+                           }}
+                           sx={{
+                             color: isSelected ? "#4caf50" : undefined,
+                             "&.Mui-checked": {
+                               color: "#4caf50",
+                             },
+                             "& .MuiSvgIcon-root": {
+                               borderRadius: 0, // square instead of circle
+                               fontSize: 28,
+                             },
+                           }}
+                         />
+                       }
+                     >
                       <ListItemAvatar>
                         <Avatar
                           sx={{
