@@ -633,9 +633,10 @@ const Questions = () => {
         />
       </Paper>
       <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 'bold' }} >Assign Questions to Students</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 'bold' }}>Assign Questions to Students</DialogTitle>
         <DialogContent>
           <Box mb={2}>
+            {/* Select All Row */}
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
               <Box display="flex" alignItems="center" gap={1}>
                 <Checkbox
@@ -655,7 +656,7 @@ const Questions = () => {
               </Typography>
             </Box>
 
-
+            {/* Search */}
             <TextField
               fullWidth
               variant="outlined"
@@ -668,28 +669,16 @@ const Questions = () => {
                 "& .MuiInputBase-root": { height: 40 }
               }}
             />
-
-
-
-
           </Box>
 
-          <Box
-            sx={{
-              maxHeight: 350,
-              overflowY: "auto",
-            }}
-          >
+          {/* Students List */}
+          <Box sx={{ maxHeight: 350, overflowY: "auto" }}>
             {filteredStudents.length === 0 ? (
               <Typography>No students found.</Typography>
             ) : (
               filteredStudents.map((student) => {
                 const isSelected = selectedStudents.includes(student.studentId);
-
-                // Use first letter as avatar or replace with image if available
                 const avatarLetter = student.firstName?.[0] || "?";
-
-                // Different background colors for avatar circles
                 const avatarBgColors = ["#D8D8F9", "#D8EDF9", "#B8D8F9", "#D8F9EB", "#E0D8F9"];
                 const avatarBg = avatarBgColors[student.studentId % avatarBgColors.length];
 
@@ -745,22 +734,10 @@ const Questions = () => {
 
                     <Checkbox
                       checked={isSelected}
-                      onChange={(e) => {
-                        e.stopPropagation();
-                        const checked = e.target.checked;
-                        if (checked) {
-                          setSelectedStudents((prev) => [...prev, student.studentId]);
-                        } else {
-                          setSelectedStudents((prev) =>
-                            prev.filter((id) => id !== student.studentId)
-                          );
-                        }
-                      }}
+                      onClick={(e) => e.stopPropagation()} // prevent row click duplication
                       sx={{
                         color: isSelected ? "#4caf50" : undefined,
-                        "&.Mui-checked": {
-                          color: "#4caf50",
-                        },
+                        "&.Mui-checked": { color: "#4caf50" },
                         "& .MuiSvgIcon-root": {
                           borderRadius: "50%",
                           fontSize: 28,
@@ -774,6 +751,7 @@ const Questions = () => {
           </Box>
         </DialogContent>
 
+        {/* Actions */}
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <DateTimePicker
@@ -785,7 +763,9 @@ const Questions = () => {
               )}
             />
           </LocalizationProvider>
+
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
+
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
           </Button>
@@ -806,11 +786,7 @@ const Questions = () => {
                 await axios.post(
                   `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
                   payload,
-                  {
-                    headers: {
-                      Authorization: `Bearer ${token}`,
-                    },
-                  }
+                  { headers: { Authorization: `Bearer ${token}` } }
                 );
 
                 Swal.fire("Success", "Question assigned successfully!", "success");
@@ -828,6 +804,7 @@ const Questions = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
 
       {/* Dialog to create questions */}
       <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
