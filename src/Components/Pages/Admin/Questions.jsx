@@ -638,7 +638,7 @@ const Questions = () => {
           <Box mb={2}>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
               <Box display="flex" alignItems="center" gap={1}>
-              <Checkbox
+                <Checkbox
                   checked={selectAll}
                   onChange={(e) => {
                     const checked = e.target.checked;
