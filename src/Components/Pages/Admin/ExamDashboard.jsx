@@ -761,24 +761,22 @@ const ExamDashboard = () => {
                       onClick={() => toggleStudent(student.studentId)}
                       secondaryAction={
                         <Checkbox
-                          checked={selectedStudents.includes(student.studentId)}
+                          checked={isSelected}
                           onChange={(e) => {
+                            e.stopPropagation(); // parent onClick ko rokta hai
                             const checked = e.target.checked;
-                            setSelectedStudents((prev) =>
-                              checked
-                                ? [...prev, student.studentId]
-                                : prev.filter((id) => id !== student.studentId)
-                            );
+                            if (checked) {
+                              setSelectedStudents((prev) => [...prev, student.studentId]);
+                            } else {
+                              setSelectedStudents((prev) =>
+                                prev.filter((id) => id !== student.studentId)
+                              );
+                            }
                           }}
                           sx={{
                             color: isSelected ? "#4caf50" : undefined,
-                            "&.Mui-checked": {
-                              color: "#4caf50",
-                            },
-                            "& .MuiSvgIcon-root": {
-                              borderRadius: 0, // square instead of circle
-                              fontSize: 28,
-                            },
+                            "&.Mui-checked": { color: "#4caf50" },
+                            "& .MuiSvgIcon-root": { borderRadius: 0, fontSize: 28 },
                           }}
                         />
                       }
