@@ -98,11 +98,11 @@ const ExamDashboard = () => {
   const token = sessionStorage.getItem("accessToken");
 
 
-  // const toggleStudent = (id) => {
-  //   setSelectedStudents((prev) =>
-  //     prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
-  //   );
-  // };
+  const toggleStudent = (id) => {
+    setSelectedStudents((prev) =>
+      prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
+    );
+  };
 
   const [newExam, setNewExam] = useState({
     examName: "",
@@ -763,15 +763,8 @@ const ExamDashboard = () => {
                         <Checkbox
                           checked={isSelected}
                           onChange={(e) => {
-                            e.stopPropagation(); // parent onClick ko rokta hai
-                            const checked = e.target.checked;
-                            if (checked) {
-                              setSelectedStudents((prev) => [...prev, student.studentId]);
-                            } else {
-                              setSelectedStudents((prev) =>
-                                prev.filter((id) => id !== student.studentId)
-                              );
-                            }
+                            e.stopPropagation(); // parent click ko roke
+                            toggleStudent(student.studentId); // same function call
                           }}
                           sx={{
                             color: isSelected ? "#4caf50" : undefined,
@@ -797,6 +790,7 @@ const ExamDashboard = () => {
                         primaryTypographyProps={{ fontWeight: "bold" }}
                       />
                     </ListItem>
+
                   );
                 })}
               </List>
