@@ -808,52 +808,56 @@ const ExamDashboard = () => {
             </>
           )}
         </DialogContent>
-        <DialogActions>
-
+        <DialogActions sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <LocalizationProvider dateAdapter={AdapterDateFns}>
             <DateTimePicker
               label="Due Date & Time"
               value={dueDate}
               onChange={(newValue) => setDueDate(newValue)}
               renderInput={(params) => (
-                <TextField {...params} size="small" sx={{ flex: 1 }} />
+                <TextField {...params} size="small" sx={{ minWidth: 200 }} />
               )}
             />
           </LocalizationProvider>
-          <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            disabled={selectedStudents.length === 0}
-            onClick={async () => {
-              try {
-                const payload = {
-                  assignmentType: "EXAM",
-                  studentIds: selectedStudents,
-                  examIds: [selectedExamForAssign.examId],
-                  questionIds: [],
-                  dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
-                };
 
-                await axios.post(
-                  `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
-                  payload,
-                  { headers: { Authorization: `Bearer ${token}` } }
-                );
+          {/* Buttons container pushed to the right */}
+          <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}>
+            <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              disabled={selectedStudents.length === 0}
+              onClick={async () => {
+                try {
+                  const payload = {
+                    assignmentType: "EXAM",
+                    studentIds: selectedStudents,
+                    examIds: [selectedExamForAssign.examId],
+                    questionIds: [],
+                    dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
+                  };
 
-                Swal.fire("Success", "Exam assigned successfully!", "success");
-                setAssignDialogOpen(false);
-              } catch (error) {
-                console.error("Error assigning exam:", error);
-                Swal.fire("Error", "Failed to assign exam", "error");
-              }
-            }}
-          >
-            Assign
-          </Button>
+                  await axios.post(
+                    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                    payload,
+                    { headers: { Authorization: `Bearer ${token}` } }
+                  );
+
+                  Swal.fire("Success", "Exam assigned successfully!", "success");
+                  setAssignDialogOpen(false);
+                } catch (error) {
+                  console.error("Error assigning exam:", error);
+                  Swal.fire("Error", "Failed to assign exam", "error");
+                }
+              }}
+            >
+              Assign
+            </Button>
+          </Box>
         </DialogActions>
+
       </Dialog>
 
       {/* Edit Dialog */}
