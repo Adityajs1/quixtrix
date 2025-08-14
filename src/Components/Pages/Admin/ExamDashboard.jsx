@@ -733,7 +733,10 @@ const ExamDashboard = () => {
                   placeholder="Search students..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  sx={{ flex: 1 }}
+                  sx={{
+                    flex: 1,
+                    "& .MuiInputBase-root": { height: 40 }
+                  }}
                 />
 
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
