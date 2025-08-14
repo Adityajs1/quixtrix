@@ -13,10 +13,9 @@ import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { format } from "date-fns";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 
 
@@ -547,7 +546,106 @@ const Questions = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <style>{` .katex-html { display: none; } `}</style>
+      <style>{`
+        .katex-html { display: none; }
+        
+        /* Beautiful DatePicker Styling */
+        .react-datepicker-wrapper {
+          width: 100%;
+        }
+        
+        .react-datepicker {
+          font-family: 'Roboto', sans-serif;
+          border: none;
+          border-radius: 16px;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+          border: 1px solid #e0e0e0;
+        }
+        
+        .react-datepicker__header {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          border-radius: 16px 16px 0 0;
+          border: none;
+          padding: 20px;
+        }
+        
+        .react-datepicker__current-month {
+          color: white;
+          font-size: 18px;
+          font-weight: 600;
+          margin-bottom: 10px;
+        }
+        
+        .react-datepicker__day-name {
+          color: rgba(255,255,255,0.8);
+          font-weight: 500;
+          margin: 8px;
+        }
+        
+        .react-datepicker__day {
+          border-radius: 8px;
+          margin: 2px;
+          width: 32px;
+          height: 32px;
+          line-height: 32px;
+          font-weight: 500;
+          transition: all 0.2s ease;
+        }
+        
+        .react-datepicker__day:hover {
+          background-color: #e3f2fd !important;
+          color: #1976d2 !important;
+          transform: scale(1.1);
+        }
+        
+        .react-datepicker__day--selected {
+          background-color: #1976d2 !important;
+          color: white !important;
+          font-weight: 600;
+        }
+        
+        .react-datepicker__day--today {
+          background-color: #fff3e0 !important;
+          color: #f57c00 !important;
+          font-weight: 600;
+        }
+        
+        .react-datepicker__time-container {
+          border-left: 1px solid #e0e0e0;
+        }
+        
+        .react-datepicker__time-box {
+          border-radius: 0 0 16px 0;
+        }
+        
+        .react-datepicker__time-list-item {
+          padding: 8px 16px;
+          transition: all 0.2s ease;
+        }
+        
+        .react-datepicker__time-list-item:hover {
+          background-color: #e3f2fd;
+          color: #1976d2;
+        }
+        
+        .react-datepicker__time-list-item--selected {
+          background-color: #1976d2 !important;
+          color: white !important;
+        }
+        
+        .react-datepicker__navigation {
+          top: 20px;
+        }
+        
+        .react-datepicker__navigation-icon::before {
+          border-color: white;
+          border-width: 2px 2px 0 0;
+        }
+        
+        .react-datepicker__month-container {
+          border-radius: 16px;
+        }
+      `}</style>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h4" fontWeight="bold">Questions</Typography>
         {role === "ADMIN" && (
@@ -798,17 +896,25 @@ const Questions = () => {
         </DialogContent>
 
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <LocalizationProvider dateAdapter={AdapterDateFns}>
-            <DateTimePicker
-              label="Due Date & Time"
-              value={dueDate}
-              onChange={(newValue) => setDueDate(newValue)}
-              renderInput={(params) => (
-                <TextField 
-                  {...params} 
-                  size="small" 
-                  sx={{ 
-                    minWidth: 250,
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <DatePicker
+              selected={dueDate}
+              onChange={(date) => setDueDate(date)}
+              showTimeSelect
+              timeFormat="HH:mm"
+              timeIntervals={15}
+              timeCaption="Time"
+              dateFormat="MMMM d, yyyy h:mm aa"
+              placeholderText="Select Due Date & Time"
+              className="custom-datepicker"
+              wrapperClassName="datepicker-wrapper"
+              popperClassName="datepicker-popper"
+              customInput={
+                <TextField
+                  label="Due Date & Time"
+                  size="small"
+                  sx={{
+                    minWidth: 280,
                     "& .MuiOutlinedInput-root": {
                       borderRadius: "12px",
                       backgroundColor: "#f8f9fa",
@@ -827,28 +933,13 @@ const Questions = () => {
                     "& .MuiInputBase-input": {
                       color: "#495057",
                       fontWeight: 500,
+                      cursor: "pointer",
                     }
-                  }} 
+                  }}
                 />
-              )}
-              sx={{
-                "& .MuiPickersPopper-paper": {
-                  borderRadius: "16px",
-                  boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
-                },
-                "& .MuiPickersDay-root": {
-                  borderRadius: "8px",
-                  "&.Mui-selected": {
-                    backgroundColor: "#1976d2",
-                    color: "white",
-                  },
-                  "&:hover": {
-                    backgroundColor: "#e3f2fd",
-                  }
-                }
-              }}
+              }
             />
-          </LocalizationProvider>
+          </Box>
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
