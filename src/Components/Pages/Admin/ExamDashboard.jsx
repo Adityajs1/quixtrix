@@ -91,6 +91,15 @@ const ExamDashboard = () => {
       .includes(searchQuery.toLowerCase())
   );
 
+  // Get count of selected students from filtered results
+  const getSelectedCount = () => {
+    const count = selectedStudents.filter(id => 
+      filteredStudents.some(student => student.studentId === id)
+    ).length;
+    console.log('Selected count:', count, 'Total filtered:', filteredStudents.length, 'Total selected:', selectedStudents.length);
+    return count;
+  };
+
   useEffect(() => {
     if (selectedGrade && selectedSubject && selectedState) {
       fetchExams();
@@ -107,13 +116,15 @@ const ExamDashboard = () => {
 
   // Update selectAll when individual selections change
   useEffect(() => {
-    if (studentList.length > 0) {
-      const allSelected = studentList.every(student => 
+    if (filteredStudents.length > 0) {
+      const allFilteredSelected = filteredStudents.every(student => 
         selectedStudents.includes(student.studentId)
       );
-      setSelectAll(allSelected);
+      setSelectAll(allFilteredSelected);
+    } else {
+      setSelectAll(false);
     }
-  }, [selectedStudents, studentList]);
+  }, [selectedStudents, filteredStudents]);
 
   const [newExam, setNewExam] = useState({
     examName: "",
@@ -720,19 +731,37 @@ const ExamDashboard = () => {
               {/* Search + Select All Row */}
               <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                 <Box display="flex" alignItems="center">
-                  <Checkbox
-                    checked={selectAll}
-                    onChange={(e) => {
-                      const checked = e.target.checked;
-                      setSelectAll(checked);
-                      setSelectedStudents(checked ? studentList.map(s => s.studentId) : []);
-                    }}
-                  />
+                                                           <Checkbox
+                        checked={selectAll}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          console.log('Select All changed to:', checked);
+                          setSelectAll(checked);
+                          if (checked) {
+                            // Add all filtered students to selection
+                            const newSelection = [...selectedStudents];
+                            filteredStudents.forEach(student => {
+                              if (!newSelection.includes(student.studentId)) {
+                                newSelection.push(student.studentId);
+                              }
+                            });
+                            console.log('New selection from Select All:', newSelection);
+                            setSelectedStudents(newSelection);
+                          } else {
+                            // Remove only filtered students from selection
+                            const newSelection = selectedStudents.filter(id => 
+                              !filteredStudents.some(student => student.studentId === id)
+                            );
+                            console.log('New selection from Select All:', newSelection);
+                            setSelectedStudents(newSelection);
+                          }
+                        }}
+                      />
                   <Typography>Select All</Typography>
                 </Box>
-                <Typography>
-                  Selected: {selectedStudents.length} / Total: {studentList.length}
-                </Typography>
+                                 <Typography>
+                   Selected: {getSelectedCount()} / Total: {filteredStudents.length}
+                 </Typography>
               </Box>
 
               {/* Search Field */}
@@ -784,12 +813,19 @@ const ExamDashboard = () => {
                            checked={isSelected}
                            onChange={(e) => {
                              const checked = e.target.checked;
+                             console.log(`Student ${student.firstName} ${student.lastName} checkbox changed to:`, checked);
                              if (checked) {
-                               setSelectedStudents((prev) => [...prev, student.studentId]);
+                               setSelectedStudents((prev) => {
+                                 const newSelection = [...prev, student.studentId];
+                                 console.log('New selection:', newSelection);
+                                 return newSelection;
+                               });
                              } else {
-                               setSelectedStudents((prev) =>
-                                 prev.filter((id) => id !== student.studentId)
-                               );
+                               setSelectedStudents((prev) => {
+                                 const newSelection = prev.filter((id) => id !== student.studentId);
+                                 console.log('New selection:', newSelection);
+                                 return newSelection;
+                               });
                              }
                            }}
                            sx={{
@@ -841,7 +877,7 @@ const ExamDashboard = () => {
 
           {/* Buttons container pushed to the right */}
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}>
-            <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
+                         <Button onClick={handleCloseAssignDialog} color="secondary">
               Cancel
             </Button>
                           <Button
@@ -869,10 +905,8 @@ const ExamDashboard = () => {
                       }
                     );
 
-                    Swal.fire("Success", "Exam assigned successfully!", "success");
-                    setAssignDialogOpen(false);
-                    setSelectedStudents([]);
-                    setSelectAll(false);
+                                         Swal.fire("Success", "Exam assigned successfully!", "success");
+                     handleCloseAssignDialog();
                   } catch (error) {
                     console.error("Error assigning exam:", error);
                     Swal.fire("Error", "Failed to assign exam", "error");
