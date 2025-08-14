@@ -13,8 +13,10 @@ import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { format } from "date-fns";
-import CustomDateTimePicker from './CustomDateTimePicker';
 
 
 
@@ -796,13 +798,57 @@ const Questions = () => {
         </DialogContent>
 
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <CustomDateTimePicker
+          <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <DateTimePicker
               label="Due Date & Time"
               value={dueDate}
               onChange={(newValue) => setDueDate(newValue)}
+              renderInput={(params) => (
+                <TextField 
+                  {...params} 
+                  size="small" 
+                  sx={{ 
+                    minWidth: 250,
+                    "& .MuiOutlinedInput-root": {
+                      borderRadius: "12px",
+                      backgroundColor: "#f8f9fa",
+                      "&:hover": {
+                        backgroundColor: "#e9ecef",
+                      },
+                      "&.Mui-focused": {
+                        backgroundColor: "#ffffff",
+                        boxShadow: "0 0 0 2px rgba(25, 118, 210, 0.2)",
+                      }
+                    },
+                    "& .MuiInputLabel-root": {
+                      color: "#6c757d",
+                      fontWeight: 500,
+                    },
+                    "& .MuiInputBase-input": {
+                      color: "#495057",
+                      fontWeight: 500,
+                    }
+                  }} 
+                />
+              )}
+              sx={{
+                "& .MuiPickersPopper-paper": {
+                  borderRadius: "16px",
+                  boxShadow: "0 10px 40px rgba(0,0,0,0.1)",
+                },
+                "& .MuiPickersDay-root": {
+                  borderRadius: "8px",
+                  "&.Mui-selected": {
+                    backgroundColor: "#1976d2",
+                    color: "white",
+                  },
+                  "&:hover": {
+                    backgroundColor: "#e3f2fd",
+                  }
+                }
+              }}
             />
-          </Box>
+          </LocalizationProvider>
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
