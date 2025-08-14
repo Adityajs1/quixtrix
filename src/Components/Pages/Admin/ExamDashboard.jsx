@@ -761,17 +761,14 @@ const ExamDashboard = () => {
                       onClick={() => toggleStudent(student.studentId)}
                       secondaryAction={
                         <Checkbox
-                          checked={isSelected}
+                          checked={selectedStudents.includes(student.studentId)}
                           onChange={(e) => {
-                            e.stopPropagation();
                             const checked = e.target.checked;
-                            if (checked) {
-                              setSelectedStudents((prev) => [...prev, student.studentId]);
-                            } else {
-                              setSelectedStudents((prev) =>
-                                prev.filter((id) => id !== student.studentId)
-                              );
-                            }
+                            setSelectedStudents((prev) =>
+                              checked
+                                ? [...prev, student.studentId]
+                                : prev.filter((id) => id !== student.studentId)
+                            );
                           }}
                           sx={{
                             color: isSelected ? "#4caf50" : undefined,
