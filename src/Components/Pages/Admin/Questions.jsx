@@ -794,7 +794,7 @@ const Questions = () => {
                   studentIds: selectedStudents,
                   examIds: [],
                   questionIds: [selectedQuestionForAssign.questionId],
-                  dueDate: new Date().toISOString(),
+                 dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
                 };
 
                 await axios.post(
