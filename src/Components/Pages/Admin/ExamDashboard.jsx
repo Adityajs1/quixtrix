@@ -814,33 +814,40 @@ const ExamDashboard = () => {
             <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
               Cancel
             </Button>
-            <Button
-              variant="contained"
+             <Button
+              onClick={async () => {
+                  try {
+                    const token = sessionStorage.getItem("accessToken");
+                    const teacherId = sessionStorage.getItem("teacherAccountId"); 
+  
+                    const payload = {
+                      assignmentType: "QUESTION",
+                      studentIds: selectedStudents,
+                      examIds: [],
+                      questionIds: [selectedQuestionForAssign.questionId], // Optional: fill if needed
+                      dueDate: new Date().toISOString(), // Or use a date picker if needed
+                    };
+  
+                    await axios.post(
+                      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                      payload,
+                      {
+                        headers: {
+                          Authorization: `Bearer ${token}`,
+                        },
+                      }
+                    );
+  
+                    Swal.fire("Success", "Question assigned successfully!", "success");
+                    setAssignDialogOpen(false);
+                  } catch (error) {
+                    console.error("Error assigning exam:", error);
+                    Swal.fire("Error", "Failed to assign exam", "error");
+                  }
+                }}
               color="primary"
               disabled={selectedStudents.length === 0}
-              onClick={async () => {
-                try {
-                  const payload = {
-                    assignmentType: "EXAM",
-                    studentIds: selectedStudents,
-                    examIds: [selectedExamForAssign.examId],
-                    questionIds: [],
-                    dueDate: new Date().toISOString(),
-                  };
-
-                  await axios.post(
-                    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
-                    payload,
-                    { headers: { Authorization: `Bearer ${token}` } }
-                  );
-
-                  Swal.fire("Success", "Exam assigned successfully!", "success");
-                  setAssignDialogOpen(false);
-                } catch (error) {
-                  console.error("Error assigning exam:", error);
-                  Swal.fire("Error", "Failed to assign exam", "error");
-                }
-              }}
+              variant="contained"
             >
               Assign
             </Button>
