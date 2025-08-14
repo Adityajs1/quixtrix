@@ -655,26 +655,28 @@ const Questions = () => {
               </Typography>
             </Box>
 
-            <TextField
-              fullWidth
-              variant="outlined"
-              size="small"
-              placeholder="Search students..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-
-            {/* DateTime Picker */}
-            <LocalizationProvider dateAdapter={AdapterDateFns}>
-              <DateTimePicker
-                label="Due Date & Time"
-                value={dueDate}
-                onChange={(newValue) => setDueDate(newValue)}
-                renderInput={(params) => (
-                  <TextField {...params} fullWidth size="small" sx={{ mt: 2 }} />
-                )}
+            <Box display="flex" gap={2} mt={1}>
+              <TextField
+                fullWidth
+                variant="outlined"
+                size="small"
+                placeholder="Search students..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                sx={{ flex: 1 }}
               />
-            </LocalizationProvider>
+
+              <LocalizationProvider dateAdapter={AdapterDateFns}>
+                <DateTimePicker
+                  label="Due Date & Time"
+                  value={dueDate}
+                  onChange={(newValue) => setDueDate(newValue)}
+                  renderInput={(params) => (
+                    <TextField {...params} size="small" sx={{ flex: 1 }} />
+                  )}
+                />
+              </LocalizationProvider>
+            </Box>
 
 
           </Box>
@@ -794,7 +796,7 @@ const Questions = () => {
                   studentIds: selectedStudents,
                   examIds: [],
                   questionIds: [selectedQuestionForAssign.questionId],
-                 dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
+                  dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
                 };
 
                 await axios.post(
