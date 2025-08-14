@@ -714,18 +714,7 @@ const ExamDashboard = () => {
                 </Typography>
               </Box>
 
-              {/* Search Field */}
-              {/* <TextField
-                variant="outlined"
-                size="small"
-                placeholder="Search students..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                fullWidth
-                sx={{ mb: 2 }}
-              /> */}
-
-
+              {/* Search + DateTimePicker in One Row */}
               <Box display="flex" gap={2} mb={2}>
                 <TextField
                   variant="outlined"
@@ -784,13 +773,8 @@ const ExamDashboard = () => {
                           }}
                           sx={{
                             color: isSelected ? "#4caf50" : undefined,
-                            "&.Mui-checked": {
-                              color: "#4caf50",
-                            },
-                            "& .MuiSvgIcon-root": {
-                              borderRadius: 0, // square instead of circle
-                              fontSize: 28,
-                            },
+                            "&.Mui-checked": { color: "#4caf50" },
+                            "& .MuiSvgIcon-root": { borderRadius: 0, fontSize: 28 },
                           }}
                         />
                       }
@@ -817,6 +801,7 @@ const ExamDashboard = () => {
             </>
           )}
         </DialogContent>
+
         <DialogActions>
           <Button onClick={() => setAssignDialogOpen(false)} color="secondary">
             Cancel
