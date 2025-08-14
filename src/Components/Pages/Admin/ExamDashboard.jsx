@@ -43,6 +43,11 @@ import Swal from "sweetalert2";
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { format } from "date-fns";
+
 
 
 const ExamDashboard = () => {
@@ -65,6 +70,9 @@ const ExamDashboard = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const location = useLocation();
+  const [dueDate, setDueDate] = useState(new Date());
+
+
   const role = sessionStorage.getItem("userRole");
   useEffect(() => {
     if (location.state) {
@@ -682,7 +690,7 @@ const ExamDashboard = () => {
       )}
 
       <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle  sx={{ fontWeight: 'bold' }} >Assign Exam to Students</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 'bold' }} >Assign Exam to Students</DialogTitle>
         <DialogContent>
           {studentList.length === 0 ? (
             <Typography>No students found.</Typography>
@@ -707,7 +715,7 @@ const ExamDashboard = () => {
               </Box>
 
               {/* Search Field */}
-              <TextField
+              {/* <TextField
                 variant="outlined"
                 size="small"
                 placeholder="Search students..."
@@ -715,7 +723,33 @@ const ExamDashboard = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 fullWidth
                 sx={{ mb: 2 }}
-              />
+              /> */}
+
+              <Box display="flex" gap={2} mt={1}>
+                <TextField
+                  fullWidth
+                  variant="outlined"
+                  size="small"
+                  placeholder="Search students..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  sx={{ flex: 1 }}
+                />
+
+                <LocalizationProvider dateAdapter={AdapterDateFns}>
+                  <DateTimePicker
+                    label="Due Date & Time"
+                    value={dueDate}
+                    onChange={(newValue) => setDueDate(newValue)}
+                    renderInput={(params) => (
+                      <TextField {...params} size="small" sx={{ flex: 1 }} />
+                    )}
+                  />
+                </LocalizationProvider>
+              </Box>
+
+
+
 
               {/* Students List */}
               <List>
@@ -796,7 +830,7 @@ const ExamDashboard = () => {
                   studentIds: selectedStudents,
                   examIds: [selectedExamForAssign.examId],
                   questionIds: [],
-                  dueDate: new Date().toISOString()
+                  dueDate: dueDate ? format(new Date(dueDate), "yyyy-MM-dd HH:mm") : null,
                 };
 
                 await axios.post(
