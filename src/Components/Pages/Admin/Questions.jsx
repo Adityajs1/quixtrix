@@ -842,39 +842,7 @@ const Questions = () => {
                   altFormat: 'M j, Y h:i K',
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
-                  closeOnSelect: false,
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
-                  onReady: function(selectedDates, dateStr, instance) {
-                    // Add Done button inside flatpickr
-                    const doneButton = document.createElement('button');
-                    doneButton.textContent = 'Done';
-                    doneButton.className = 'flatpickr-done-btn';
-                    doneButton.style.cssText = `
-                      position: absolute;
-                      bottom: 10px;
-                      right: 10px;
-                      background: #1976d2;
-                      color: white;
-                      border: none;
-                      padding: 8px 16px;
-                      border-radius: 4px;
-                      cursor: pointer;
-                      font-size: 14px;
-                      z-index: 1000;
-                    `;
-                    doneButton.onclick = function() {
-                      instance.close();
-                    };
-                    
-                    // Find the flatpickr calendar and add the button
-                    setTimeout(() => {
-                      const calendar = document.querySelector('.flatpickr-calendar');
-                      if (calendar && !calendar.querySelector('.flatpickr-done-btn')) {
-                        calendar.style.position = 'relative';
-                        calendar.appendChild(doneButton);
-                      }
-                    }, 100);
-                  }
                 }}
                 className="custom-flatpickr-input"
               />
