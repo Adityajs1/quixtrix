@@ -137,7 +137,7 @@ const Questions = () => {
   const handleOpen = () => setOpen(true);
   // const [dueDate, setDueDate] = useState(new Date());
 
-const [dueDate, setDueDate] = useState(null);
+  const [dueDate, setDueDate] = useState(null);
   const role = sessionStorage.getItem("userRole");
   const handleClose = () => {
     setOpen(false);
@@ -833,7 +833,7 @@ const [dueDate, setDueDate] = useState(null);
                 Due Date & Time
               </Typography>
               <Flatpickr
-                value={dueDate} // initial me null
+                value={dueDate}
                 onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
@@ -843,7 +843,9 @@ const [dueDate, setDueDate] = useState(null);
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
-                  defaultDate: null, // koi default date nahi
+                  closeOnSelect: false, // date select ke baad close na ho
+                  defaultHour: null,    // auto time na set ho
+                  defaultMinute: null,  // auto minute na set ho
                 }}
                 className="custom-flatpickr-input"
               />
