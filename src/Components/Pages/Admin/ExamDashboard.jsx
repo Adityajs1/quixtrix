@@ -76,7 +76,7 @@ const ExamDashboard = () => {
 
 
   const role = sessionStorage.getItem("userRole");
-  useEffect(() => {
+  useEffect(() => { 
     if (location.state) {
       setSelectedGrade(location.state.selectedGrade || "");
       setSelectedSubject(location.state.selectedSubject || "");
@@ -908,28 +908,40 @@ const ExamDashboard = () => {
                   closeOnSelect: false,
                   placeholder: "Select date and time",
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
-                  onClose: function(selectedDates, dateStr, instance) {
-                    // Don't close automatically, let user click Done button
-                  },
-                  onDayCreate: function(dObj, dStr, fp, dayElem) {
-                    // Add custom styling if needed
+                  onReady: function(selectedDates, dateStr, instance) {
+                    // Add Done button inside flatpickr
+                    const doneButton = document.createElement('button');
+                    doneButton.textContent = 'Done';
+                    doneButton.className = 'flatpickr-done-btn';
+                    doneButton.style.cssText = `
+                      position: absolute;
+                      bottom: 10px;
+                      right: 10px;
+                      background: #1976d2;
+                      color: white;
+                      border: none;
+                      padding: 8px 16px;
+                      border-radius: 4px;
+                      cursor: pointer;
+                      font-size: 14px;
+                      z-index: 1000;
+                    `;
+                    doneButton.onclick = function() {
+                      instance.close();
+                    };
+                    
+                    // Find the flatpickr calendar and add the button
+                    setTimeout(() => {
+                      const calendar = document.querySelector('.flatpickr-calendar');
+                      if (calendar && !calendar.querySelector('.flatpickr-done-btn')) {
+                        calendar.style.position = 'relative';
+                        calendar.appendChild(doneButton);
+                      }
+                    }, 100);
                   }
                 }}
                 className="date-picker-input"
               />
-              <Button
-                variant="outlined"
-                size="small"
-                onClick={() => {
-                  const flatpickrInstance = document.querySelector('.flatpickr-calendar');
-                  if (flatpickrInstance) {
-                    flatpickrInstance.style.display = 'none';
-                  }
-                }}
-                sx={{ mt: 1, ml: 1 }}
-              >
-                Done
-              </Button>
           </Box>
 
           {/* Buttons container pushed to the right */}
