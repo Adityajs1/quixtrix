@@ -13,8 +13,9 @@ import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import DatePicker from 'react-datepicker';
-import "react-datepicker/dist/react-datepicker.css";
+import Flatpickr from 'react-flatpickr';
+import 'flatpickr/dist/flatpickr.min.css';
+import 'flatpickr/dist/themes/material_blue.css';
 import { format } from "date-fns";
 
 
@@ -549,11 +550,9 @@ const Questions = () => {
     <Box sx={{ p: 3 }}>
       <style>{`
         .katex-html { display: none; }
-        
-        /* Beautiful and Compact DatePicker Styling */
-        .custom-datepicker {
-          width: 200px !important;
-          padding: 12px 16px !important;
+        .custom-flatpickr-input {
+          width: 220px !important;
+          padding: 10px 14px !important;
           border: 2px solid #e2e8f0 !important;
           border-radius: 12px !important;
           font-size: 14px !important;
@@ -564,142 +563,18 @@ const Questions = () => {
           cursor: pointer !important;
           box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
         }
-        
-        .custom-datepicker:focus {
+        .custom-flatpickr-input:focus {
           outline: none !important;
           border-color: #6366f1 !important;
-          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
-          transform: translateY(-1px) !important;
+          box-shadow: 0 0 0 3px rgba(99,102,241,0.12) !important;
         }
-        
-        .custom-datepicker:hover {
-          border-color: #a5b4fc !important;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+        .flatpickr-calendar {
+          z-index: 1500 !important;
+          border-radius: 14px !important;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.18) !important;
         }
-        
-        .custom-datepicker::placeholder {
-          color: #94a3b8 !important;
-          font-weight: 400 !important;
-        }
-        
-        /* DatePicker Popup Styling */
-        .react-datepicker {
-          font-family: 'Inter', 'Roboto', sans-serif !important;
-          border: none !important;
-          border-radius: 16px !important;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.15) !important;
-          border: 1px solid #f0f0f0 !important;
-          overflow: hidden !important;
-        }
-        
-        .react-datepicker__header {
-          background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
-          border: none !important;
-          padding: 20px 16px 16px !important;
-          position: relative !important;
-        }
-        
-        .react-datepicker__current-month {
-          color: white !important;
-          font-size: 18px !important;
-          font-weight: 700 !important;
-          margin-bottom: 10px !important;
-          position: relative !important;
-          z-index: 1 !important;
-          text-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
-        }
-        
-        .react-datepicker__day-names {
-          margin: 12px 0 8px !important;
-          position: relative !important;
-          z-index: 1 !important;
-        }
-        
-        .react-datepicker__day-name {
-          color: rgba(255,255,255,0.9) !important;
+        .flatpickr-time .numInputWrapper input, .flatpickr-day {
           font-weight: 600 !important;
-          width: 32px !important;
-          height: 32px !important;
-          line-height: 32px !important;
-          margin: 0 !important;
-          border-radius: 50% !important;
-          font-size: 12px !important;
-          text-transform: uppercase !important;
-          letter-spacing: 0.5px !important;
-        }
-        
-        .react-datepicker__day {
-          width: 32px !important;
-          height: 32px !important;
-          line-height: 32px !important;
-          margin: 2px !important;
-          border-radius: 50% !important;
-          border: 2px solid transparent !important;
-          transition: all 0.3s ease !important;
-          font-weight: 500 !important;
-          font-size: 13px !important;
-          cursor: pointer !important;
-        }
-        
-        .react-datepicker__day:hover {
-          background-color: rgba(255,255,255,0.1) !important;
-          transform: scale(1.1) !important;
-          box-shadow: 0 3px 10px rgba(0,0,0,0.15) !important;
-        }
-        
-        .react-datepicker__day--selected {
-          background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-          color: white !important;
-          font-weight: 700 !important;
-          box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4) !important;
-          transform: scale(1.05) !important;
-        }
-        
-        .react-datepicker__day--today {
-          background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-          color: white !important;
-          font-weight: 700 !important;
-          box-shadow: 0 3px 12px rgba(245, 158, 11, 0.4) !important;
-        }
-        
-        .react-datepicker__time-container {
-          border-left: 1px solid #f0f0f0 !important;
-          background: #fafafa !important;
-        }
-        
-        .react-datepicker__time-header {
-          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
-          color: white !important;
-          padding: 16px 12px !important;
-          font-weight: 700 !important;
-          font-size: 14px !important;
-          text-align: center !important;
-          text-transform: uppercase !important;
-          letter-spacing: 1px !important;
-        }
-        
-        .react-datepicker__time-list {
-          max-height: 180px !important;
-          overflow-y: auto !important;
-        }
-        
-        .react-datepicker__time-list-item {
-          padding: 10px 16px !important;
-          transition: all 0.2s ease !important;
-          border-bottom: 1px solid #f1f5f9 !important;
-          font-weight: 500 !important;
-        }
-        
-        .react-datepicker__time-list-item:hover {
-          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
-          color: #1e293b !important;
-        }
-        
-        .react-datepicker__time-list-item--selected {
-          background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
-          color: #1d4ed8 !important;
-          font-weight: 700 !important;
-          border-left: 4px solid #3b82f6 !important;
         }
       `}</style>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
@@ -957,15 +832,19 @@ const Questions = () => {
               <Typography variant="body2" color="text.secondary" fontWeight={500}>
                 Due Date & Time
               </Typography>
-              <DatePicker
-                selected={dueDate}
-                onChange={(date) => setDueDate(date)}
-                showTimeSelect
-                timeFormat="HH:mm"
-                timeIntervals={15}
-                dateFormat="MMMM d, yyyy h:mm aa"
-                className="custom-datepicker"
-                placeholderText="Select date and time"
+              <Flatpickr
+                value={dueDate}
+                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
+                options={{
+                  enableTime: true,
+                  minuteIncrement: 15,
+                  altInput: true,
+                  altFormat: 'M j, Y h:i K',
+                  dateFormat: 'Y-m-d H:i',
+                  allowInput: true,
+                  appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                }}
+                className="custom-flatpickr-input"
               />
             </Box>
           </Box>

@@ -43,8 +43,9 @@ import Swal from "sweetalert2";
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import DatePicker from 'react-datepicker';
-import "react-datepicker/dist/react-datepicker.css";
+import Flatpickr from 'react-flatpickr';
+import 'flatpickr/dist/flatpickr.min.css';
+import 'flatpickr/dist/themes/material_blue.css';
 import { format } from "date-fns";
 
 
@@ -864,16 +865,19 @@ const ExamDashboard = () => {
             <Typography variant="body2" color="text.secondary" fontWeight={500}>
               Due Date & Time
             </Typography>
-            <DatePicker
-              selected={dueDate}
-              onChange={(date) => setDueDate(date)}
-              showTimeSelect
-              timeFormat="HH:mm"
-              timeIntervals={15}
-              dateFormat="MMMM d, yyyy h:mm aa"
+            <Flatpickr
+              value={dueDate}
+              onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
+              options={{
+                enableTime: true,
+                minuteIncrement: 15,
+                altInput: true,
+                altFormat: 'M j, Y h:i K',
+                dateFormat: 'Y-m-d H:i',
+                allowInput: true,
+                appendTo: typeof document !== 'undefined' ? document.body : undefined,
+              }}
               className="date-picker-input"
-              placeholderText="Select date and time"
-              minDate={new Date()}
             />
           </Box>
 
