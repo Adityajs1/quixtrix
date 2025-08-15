@@ -119,6 +119,7 @@ const Questions = () => {
     gradeLevel: "3",
     subject: "Mathematics"
   });
+  const [isAssigning, setIsAssigning] = useState(false);
   useEffect(() => {
     if (location.state) {
       setFilters({
@@ -1064,6 +1065,7 @@ const Questions = () => {
           </Button>
           <Button
             onClick={async () => {
+              setIsAssigning(true);
               try {
                 const token = sessionStorage.getItem("accessToken");
                 const teacherId = sessionStorage.getItem("teacherAccountId");
@@ -1091,11 +1093,16 @@ const Questions = () => {
               } catch (error) {
                 console.error("Error assigning exam:", error);
                 Swal.fire("Error", "Failed to assign exam", "error");
+              } finally {
+                setIsAssigning(false);
               }
             }}
             color="primary"
-            disabled={selectedStudents.length === 0}
+            disabled={selectedStudents.length === 0 || isAssigning}
             variant="contained"
+            startIcon={
+              isAssigning ? <CircularProgress size={20} color="inherit" /> : null
+            }
             sx={{
               borderRadius: "12px",
               textTransform: "none",
@@ -1108,7 +1115,7 @@ const Questions = () => {
               }
             }}
           >
-            Assign
+            {isAssigning ? "Assigning..." : "Assign"}
           </Button>
         </DialogActions>
       </Dialog>
