@@ -487,7 +487,37 @@ const ExamDashboard = () => {
   };
 
   return (
+
     <Box p={2}>
+         <style>{`
+        .katex-html { display: none; }
+        .custom-flatpickr-input {
+          width: 220px !important;
+          padding: 10px 14px !important;
+          border: 2px solid #e2e8f0 !important;
+          border-radius: 12px !important;
+          font-size: 14px !important;
+          font-weight: 500 !important;
+          background: #ffffff !important;
+          color: #1e293b !important;
+          transition: all 0.3s ease !important;
+          cursor: pointer !important;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+        }
+        .custom-flatpickr-input:focus {
+          outline: none !important;
+          border-color: #6366f1 !important;
+          box-shadow: 0 0 0 3px rgba(99,102,241,0.12) !important;
+        }
+        .flatpickr-calendar {
+          z-index: 1500 !important;
+          border-radius: 14px !important;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.18) !important;
+        }
+        .flatpickr-time .numInputWrapper input, .flatpickr-day {
+          font-weight: 600 !important;
+        }
+      `}</style>
       <Box
         display="flex"
         justifyContent="space-between"
