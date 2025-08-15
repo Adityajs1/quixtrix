@@ -25,7 +25,7 @@ import { format } from "date-fns";
 const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
-
+ 
 
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -85,7 +85,7 @@ const Questions = () => {
   useEffect(() => {
     if (searchTerm) {
       // Remove any selected students that are no longer in the filtered list
-      const validSelectedStudents = selectedStudents.filter(studentId =>
+      const validSelectedStudents = selectedStudents.filter(studentId => 
         filteredStudents.some(student => student.studentId === studentId)
       );
       if (validSelectedStudents.length !== selectedStudents.length) {
@@ -135,7 +135,7 @@ const Questions = () => {
   const [firstLoad, setFirstLoad] = useState(true);
   const [gradeLevels, setGradeLevels] = useState(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
   const handleOpen = () => setOpen(true);
-  const [dueDate, setDueDate] = useState(null);
+  const [dueDate, setDueDate] = useState(new Date());
 
 
   const role = sessionStorage.getItem("userRole");
@@ -832,9 +832,9 @@ const Questions = () => {
               <Typography variant="body2" color="text.secondary" fontWeight={500}>
                 Due Date & Time
               </Typography>
-              {/* <Flatpickr
+              <Flatpickr
                 value={dueDate}
-                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
+                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
@@ -842,48 +842,10 @@ const Questions = () => {
                   altFormat: 'M j, Y h:i K',
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
-                  closeOnSelect: false,
-                  placeholder: "Select date and time",
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
                 }}
                 className="custom-flatpickr-input"
-              /> */}
-              <div style={{ position: "relative" }}>
-                <Flatpickr
-                  value={dueDate}
-                  onChange={(dates) => {
-                    setDueDate(dates && dates.length ? dates[0] : null);
-                  }}
-                  options={{
-                    enableTime: true,
-                    minuteIncrement: 15,
-                    altInput: true,
-                    altFormat: "M j, Y h:i K",
-                    dateFormat: "Y-m-d H:i",
-                    allowInput: true,
-                    closeOnSelect: true, // select ke baad close ho
-                    defaultDate: null,   // initial me koi date selected na ho
-                    appendTo:
-                      typeof document !== "undefined" ? document.body : undefined,
-                  }}
-                  className="custom-flatpickr-input"
-                  placeholder="Select date and time"
-                />
-
-                {dueDate && (
-                  <span
-                    style={{
-                      position: "absolute",
-                      right: "10px",
-                      top: "8px",
-                      color: "green",
-                      fontSize: "18px",
-                    }}
-                  >
-                    ✅
-                  </span>
-                )}
-              </div>
+              />
             </Box>
           </Box>
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
