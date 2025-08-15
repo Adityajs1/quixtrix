@@ -25,7 +25,7 @@ import { format } from "date-fns";
 const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
- 
+  
 
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -842,6 +842,7 @@ const Questions = () => {
                   altFormat: 'M j, Y h:i K',
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
+                  closeOnSelect: false,
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
                 }}
                 className="custom-flatpickr-input"

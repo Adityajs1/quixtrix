@@ -895,20 +895,21 @@ const ExamDashboard = () => {
             <Typography variant="body2" color="text.secondary" fontWeight={500}>
               Due Date & Time
             </Typography>
-            <Flatpickr
-              value={dueDate}
-              onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
-              options={{
-                enableTime: true,
-                minuteIncrement: 15,
-                altInput: true,
-                altFormat: 'M j, Y h:i K',
-                dateFormat: 'Y-m-d H:i',
-                allowInput: true,
-                appendTo: typeof document !== 'undefined' ? document.body : undefined,
-              }}
-              className="date-picker-input"
-            />
+                          <Flatpickr
+                value={dueDate}
+                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
+                options={{
+                  enableTime: true,
+                  minuteIncrement: 15,
+                  altInput: true,
+                  altFormat: 'M j, Y h:i K',
+                  dateFormat: 'Y-m-d H:i',
+                  allowInput: true,
+                  closeOnSelect: false,
+                  appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                }}
+                className="date-picker-input"
+              />
           </Box>
 
           {/* Buttons container pushed to the right */}
