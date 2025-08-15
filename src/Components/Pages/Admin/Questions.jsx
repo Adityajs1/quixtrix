@@ -841,8 +841,7 @@ const Questions = () => {
                   altInput: true,
                   altFormat: 'M j, Y h:i K',
                   dateFormat: 'Y-m-d H:i',
-                  allowInput: true,
-                  appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                  allowInput: false,
                   closeOnSelect: false, // date select ke baad close na ho
                   defaultHour: null,    // auto time na set ho
                   defaultMinute: null,  // auto minute na set ho
