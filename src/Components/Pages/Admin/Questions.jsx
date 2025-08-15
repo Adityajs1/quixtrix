@@ -546,6 +546,14 @@ const Questions = () => {
     }
   };
 
+  
+  const handleChanges = (dates) => {
+    if (dates && dates.length) {
+      setDueDate(dates[0]);
+    } else {
+      setDueDate(null);
+    }
+  };
   return (
     <Box sx={{ p: 3 }}>
       <style>{`
@@ -832,39 +840,34 @@ const Questions = () => {
               <Typography variant="body2" color="text.secondary" fontWeight={500}>
                 Due Date & Time
               </Typography>
-              <Flatpickr
-                value={dueDate}
-                onChange={(dates) => {
-                  if (dates && dates.length) {
-                    setDueDate(dates[0]);
-                  } else {
-                    setDueDate(null);
-                  }
-                }}
-                options={{
-                  enableTime: true,
-                  minuteIncrement: 15,
-                  altInput: true,
-                  altFormat: "M j, Y h:i K",
-                  dateFormat: "Y-m-d H:i",
-                  allowInput: true,
-                  closeOnSelect: false, // important: prevent closing on date select
-                  onReady: (selectedDates, dateStr, instance) => {
-                    // Intercept date clicks
-                    instance.days.childNodes.forEach((dayElem) => {
-                      dayElem.addEventListener("click", (e) => {
-                        // Prevent closing
-                        e.stopPropagation();
-                        // Keep picker open
-                        setTimeout(() => {
-                          instance.open();
-                        }, 0);
-                      });
-                    });
-                  },
-                }}
-                className="custom-flatpickr-input"
-              />
+              <div>
+                <Flatpickr
+                  value={dueDate}
+                  onChange={handleChanges}
+                  options={{
+                    enableTime: true, // date + time both
+                    minuteIncrement: 15,
+                    altInput: true,
+                    altFormat: "M j, Y h:i K",
+                    dateFormat: "Y-m-d H:i",
+                    allowInput: true,
+                    appendTo:
+                      typeof document !== "undefined" ? document.body : undefined,
+                    closeOnSelect: false, // keep open after date select
+                    defaultHour: 0, // midnight as placeholder
+                    defaultMinute: 0, // midnight as placeholder
+                  }}
+                  className="custom-flatpickr-input"
+                  placeholder="Select date & time"
+                />
+
+                <div style={{ marginTop: "10px" }}>
+                  <strong>Selected Value:</strong>{" "}
+                  {dueDate
+                    ? dueDate.toLocaleString()
+                    : "No date/time selected"}
+                </div>
+              </div>
             </Box>
           </Box>
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>
