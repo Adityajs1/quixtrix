@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
   Paper, Tooltip, Radio, Table, TableContainer, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
-  CircularProgress, TablePagination, Checkbox
+  CircularProgress, TablePagination, Checkbox, Divider 
 } from '@mui/material';
 import { Avatar } from "@mui/material";
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -847,9 +847,9 @@ const Questions = () => {
             )}
           </Box>
         </DialogContent>
-
+            <Divider sx={{ my: 2, bgcolor: 'grey.300' }} />
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Typography variant="body2" color="text.secondary" fontWeight={500}>
                 Due Date & Time
@@ -857,9 +857,7 @@ const Questions = () => {
               <Flatpickr
                 ref={pickerRef}
                 value={dueDate}
-                onChange={(dates) => setDueDate(dates?.length ? dates[0] : null)}
-                onOpen={handleCalendarOpen}
-                onClose={handleCalendarClose}
+                onClose={(dates) => setDueDate(dates?.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
@@ -919,17 +917,7 @@ const Questions = () => {
             startIcon={
               isAssigning ? <CircularProgress size={20} color="inherit" /> : null
             }
-            sx={{
-              borderRadius: "12px",
-              textTransform: "none",
-              fontWeight: 600,
-              px: 3,
-              py: 1.2,
-              boxShadow: "0 4px 12px rgba(25, 118, 210, 0.3)",
-              "&:hover": {
-                boxShadow: "0 6px 20px rgba(25, 118, 210, 0.4)",
-              }
-            }}
+            
           >
             {isAssigning ? "Assigning..." : "Assign"}
           </Button>
@@ -1305,7 +1293,174 @@ const Questions = () => {
           <Button variant="contained" onClick={handleEditSave}>Save Changes</Button>
         </DialogActions>
       </Dialog>
-
+      <style>
+        {`
+      .custom-padding-right {
+        padding-right: 100px;
+      }
+      .select-grid {
+        width: 226px;
+      }
+        .create_exam_box
+      {
+        margin-left:45px;
+        }
+            .edit_exam_box
+      {
+        margin-left:45px;
+        }
+        .form_DialogTitle {
+        text-align: center;
+        }
+        
+        /* Beautiful and Compact DatePicker Styling */
+        .date-picker-input {
+          width: 200px !important;
+          padding: 12px 16px !important;
+          border: 2px solid #e2e8f0 !important;
+          border-radius: 12px !important;
+          font-size: 14px !important;
+          font-weight: 500 !important;
+          background: #ffffff !important;
+          color: #1e293b !important;
+          transition: all 0.3s ease !important;
+          cursor: pointer !important;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+        }
+        
+        .date-picker-input:focus {
+          outline: none !important;
+          border-color: #6366f1 !important;
+          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+          transform: translateY(-1px) !important;
+        }
+        
+        .date-picker-input:hover {
+          border-color: #a5b4fc !important;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+        }
+        
+        /* DatePicker Popup Styling */
+        .react-datepicker {
+          font-family: 'Inter', 'Roboto', sans-serif !important;
+          border: none !important;
+          border-radius: 16px !important;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.15) !important;
+          border: 1px solid #f0f0f0 !important;
+          overflow: hidden !important;
+        }
+        
+        .react-datepicker__header {
+          background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+          border: none !important;
+          padding: 20px 16px 16px !important;
+          position: relative !important;
+        }
+        
+        .react-datepicker__current-month {
+          color: white !important;
+          font-size: 18px !important;
+          font-weight: 700 !important;
+          margin-bottom: 10px !important;
+          position: relative !important;
+          z-index: 1 !important;
+          text-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+        }
+        
+        .react-datepicker__day-names {
+          margin: 12px 0 8px !important;
+          position: relative !important;
+          z-index: 1 !important;
+        }
+        
+        .react-datepicker__day-name {
+          color: rgba(255,255,255,0.9) !important;
+          font-weight: 600 !important;
+          width: 32px !important;
+          height: 32px !important;
+          line-height: 32px !important;
+          margin: 0 !important;
+          border-radius: 50% !important;
+          font-size: 12px !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.5px !important;
+        }
+        
+        .react-datepicker__day {
+          width: 32px !important;
+          height: 32px !important;
+          line-height: 32px !important;
+          margin: 2px !important;
+          border-radius: 50% !important;
+          border: 2px solid transparent !important;
+          transition: all 0.3s ease !important;
+          font-weight: 500 !important;
+          font-size: 13px !important;
+          cursor: pointer !important;
+        }
+        
+        .react-datepicker__day:hover {
+          background-color: rgba(255,255,255,0.1) !important;
+          transform: scale(1.1) !important;
+          box-shadow: 0 3px 10px rgba(0,0,0,0.15) !important;
+        }
+        
+        .react-datepicker__day--selected {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+          color: white !important;
+          font-weight: 700 !important;
+          box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4) !important;
+          transform: scale(1.05) !important;
+        }
+        
+        .react-datepicker__day--today {
+          background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+          color: white !important;
+          font-weight: 700 !important;
+          box-shadow: 0 3px 12px rgba(245, 158, 11, 0.4) !important;
+        }
+        
+        .react-datepicker__time-container {
+          border-left: 1px solid #f0f0f0 !important;
+          background: #fafafa !important;
+        }
+        
+        .react-datepicker__time-header {
+          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+          color: white !important;
+          padding: 16px 12px !important;
+          font-weight: 700 !important;
+          font-size: 14px !important;
+          text-align: center !important;
+          text-transform: uppercase !important;
+          letter-spacing: 1px !important;
+        }
+        
+        .react-datepicker__time-list {
+          max-height: 180px !important;
+          overflow-y: auto !important;
+        }
+        
+        .react-datepicker__time-list-item {
+          padding: 10px 16px !important;
+          transition: all 0.2s ease !important;
+          border-bottom: 1px solid #f1f5f9 !important;
+          font-weight: 500 !important;
+        }
+        
+        .react-datepicker__time-list-item:hover {
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+          color: #1e293b !important;
+        }
+        
+        .react-datepicker__time-list-item--selected {
+          background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+          color: #1d4ed8 !important;
+          font-weight: 700 !important;
+          border-left: 4px solid #3b82f6 !important;
+        }
+    `}
+      </style>
     </Box>
   );
 };

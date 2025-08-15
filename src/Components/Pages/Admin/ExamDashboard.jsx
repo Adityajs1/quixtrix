@@ -21,6 +21,7 @@ import {
   DialogContent,
   DialogActions,
   Grid,
+  Divider,
   TextField,
 } from "@mui/material";
 import List from '@mui/material/List';
@@ -890,6 +891,7 @@ const ExamDashboard = () => {
             </>
           )}
         </DialogContent>
+        <Divider sx={{ my: 2, bgcolor: 'grey.300' }} />
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             <Typography variant="body2" color="text.secondary" fontWeight={500}>
@@ -897,7 +899,7 @@ const ExamDashboard = () => {
             </Typography>
                           <Flatpickr
                 value={dueDate}
-                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
+                onClose={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
