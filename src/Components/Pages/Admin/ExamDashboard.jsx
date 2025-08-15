@@ -70,7 +70,7 @@ const ExamDashboard = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const location = useLocation();
-  const [dueDate, setDueDate] = useState(new Date());
+  const [dueDate, setDueDate] = useState(null);
   const [isAssigning, setIsAssigning] = useState(false);
   const [selectedCount, setSelectedCount] = useState(0);
 
@@ -897,7 +897,7 @@ const ExamDashboard = () => {
             </Typography>
                           <Flatpickr
                 value={dueDate}
-                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
+                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
@@ -906,6 +906,7 @@ const ExamDashboard = () => {
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
                   closeOnSelect: false,
+                  placeholder: "Select date and time",
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
                 }}
                 className="date-picker-input"

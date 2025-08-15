@@ -27,7 +27,7 @@ const config = {
 };
   
 
-
+ 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
 const getFreshForm = () => ({
@@ -135,7 +135,7 @@ const Questions = () => {
   const [firstLoad, setFirstLoad] = useState(true);
   const [gradeLevels, setGradeLevels] = useState(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
   const handleOpen = () => setOpen(true);
-  const [dueDate, setDueDate] = useState(new Date());
+  const [dueDate, setDueDate] = useState(null);
 
 
   const role = sessionStorage.getItem("userRole");
@@ -834,7 +834,7 @@ const Questions = () => {
               </Typography>
               <Flatpickr
                 value={dueDate}
-                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
+                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
@@ -843,6 +843,7 @@ const Questions = () => {
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
                   closeOnSelect: false,
+                  placeholder: "Select date and time",
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
                 }}
                 className="custom-flatpickr-input"
