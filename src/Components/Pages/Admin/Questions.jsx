@@ -25,7 +25,7 @@ import { format } from "date-fns";
 const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
- 
+
 
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -85,7 +85,7 @@ const Questions = () => {
   useEffect(() => {
     if (searchTerm) {
       // Remove any selected students that are no longer in the filtered list
-      const validSelectedStudents = selectedStudents.filter(studentId => 
+      const validSelectedStudents = selectedStudents.filter(studentId =>
         filteredStudents.some(student => student.studentId === studentId)
       );
       if (validSelectedStudents.length !== selectedStudents.length) {
@@ -135,9 +135,9 @@ const Questions = () => {
   const [firstLoad, setFirstLoad] = useState(true);
   const [gradeLevels, setGradeLevels] = useState(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
   const handleOpen = () => setOpen(true);
-  const [dueDate, setDueDate] = useState(new Date());
+  // const [dueDate, setDueDate] = useState(new Date());
 
-
+const [dueDate, setDueDate] = useState(null);
   const role = sessionStorage.getItem("userRole");
   const handleClose = () => {
     setOpen(false);
@@ -833,8 +833,8 @@ const Questions = () => {
                 Due Date & Time
               </Typography>
               <Flatpickr
-                value={dueDate}
-                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
+                value={dueDate} // initial me null
+                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
@@ -843,6 +843,7 @@ const Questions = () => {
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                  defaultDate: null, // koi default date nahi
                 }}
                 className="custom-flatpickr-input"
               />
