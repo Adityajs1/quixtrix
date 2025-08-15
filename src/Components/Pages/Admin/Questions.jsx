@@ -25,7 +25,7 @@ import { format } from "date-fns";
 const config = {
   loader: { load: ["input/tex", "output/chtml"] },
 };
- 
+
 
 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -85,7 +85,7 @@ const Questions = () => {
   useEffect(() => {
     if (searchTerm) {
       // Remove any selected students that are no longer in the filtered list
-      const validSelectedStudents = selectedStudents.filter(studentId => 
+      const validSelectedStudents = selectedStudents.filter(studentId =>
         filteredStudents.some(student => student.studentId === studentId)
       );
       if (validSelectedStudents.length !== selectedStudents.length) {
@@ -543,6 +543,26 @@ const Questions = () => {
       setError(`Error fetching students: ${error.message}`);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const pickerRef = useRef();
+
+  const stopInsideClick = (e) => {
+    e.stopPropagation();
+  };
+
+  const handleCalendarOpen = () => {
+    const calendar = document.querySelector(".flatpickr-calendar");
+    if (calendar) {
+      calendar.addEventListener("mousedown", stopInsideClick, true);
+    }
+  };
+
+  const handleCalendarClose = () => {
+    const calendar = document.querySelector(".flatpickr-calendar");
+    if (calendar) {
+      calendar.removeEventListener("mousedown", stopInsideClick, true);
     }
   };
 
