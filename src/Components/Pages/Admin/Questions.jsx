@@ -842,10 +842,30 @@ const Questions = () => {
                   altFormat: 'M j, Y h:i K',
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
+                  closeOnSelect: false,
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                  onClose: function(selectedDates, dateStr, instance) {
+                    // Don't close automatically, let user click Done button
+                  },
+                  onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    // Add custom styling if needed
+                  }
                 }}
                 className="custom-flatpickr-input"
               />
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={() => {
+                  const flatpickrInstance = document.querySelector('.flatpickr-calendar');
+                  if (flatpickrInstance) {
+                    flatpickrInstance.style.display = 'none';
+                  }
+                }}
+                sx={{ mt: 1, ml: 1 }}
+              >
+                Done
+              </Button>
             </Box>
           </Box>
           <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}></Box>

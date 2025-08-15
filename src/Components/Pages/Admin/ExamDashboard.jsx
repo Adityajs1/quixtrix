@@ -908,9 +908,28 @@ const ExamDashboard = () => {
                   closeOnSelect: false,
                   placeholder: "Select date and time",
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                  onClose: function(selectedDates, dateStr, instance) {
+                    // Don't close automatically, let user click Done button
+                  },
+                  onDayCreate: function(dObj, dStr, fp, dayElem) {
+                    // Add custom styling if needed
+                  }
                 }}
                 className="date-picker-input"
               />
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={() => {
+                  const flatpickrInstance = document.querySelector('.flatpickr-calendar');
+                  if (flatpickrInstance) {
+                    flatpickrInstance.style.display = 'none';
+                  }
+                }}
+                sx={{ mt: 1, ml: 1 }}
+              >
+                Done
+              </Button>
           </Box>
 
           {/* Buttons container pushed to the right */}
