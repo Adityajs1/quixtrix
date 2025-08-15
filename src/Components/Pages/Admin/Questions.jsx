@@ -834,17 +834,28 @@ const Questions = () => {
               </Typography>
               <Flatpickr
                 value={dueDate}
-                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
+                onChange={(dates, dateStr, instance) => {
+                  if (dates && dates.length) {
+                    // Remove auto-set time
+                    const pickedDate = dates[0];
+                    pickedDate.setHours(0, 0, 0, 0); // reset time to midnight
+                    setDueDate(pickedDate);
+                    // Keep the picker open for time selection
+                    instance.open();
+                  } else {
+                    setDueDate(null);
+                  }
+                }}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
                   altInput: true,
-                  altFormat: 'M j, Y h:i K',
-                  dateFormat: 'Y-m-d H:i',
-                  allowInput: false,
-                  closeOnSelect: false, // date select ke baad close na ho
-                  defaultHour: null,    // auto time na set ho
-                  defaultMinute: null,  // auto minute na set ho
+                  altFormat: "M j, Y h:i K",
+                  dateFormat: "Y-m-d H:i",
+                  allowInput: true,
+                  appendTo:
+                    typeof document !== "undefined" ? document.body : undefined,
+                  closeOnSelect: false,
                 }}
                 className="custom-flatpickr-input"
               />
