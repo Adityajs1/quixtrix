@@ -853,18 +853,23 @@ const Questions = () => {
                 Due Date & Time
               </Typography>
               <Flatpickr
+                ref={pickerRef}
                 value={dueDate}
-                onChange={(dates) => setDueDate(dates && dates.length ? dates[0] : new Date())}
+                onChange={(dates) => setDueDate(dates?.length ? dates[0] : null)}
+                onOpen={handleCalendarOpen}
+                onClose={handleCalendarClose}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
                   altInput: true,
-                  altFormat: 'M j, Y h:i K',
-                  dateFormat: 'Y-m-d H:i',
+                  altFormat: "M j, Y h:i K",
+                  dateFormat: "Y-m-d H:i",
                   allowInput: true,
-                  appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                  closeOnSelect: false,
+                  placeholder: "Select date and time",
+                  appendTo: typeof document !== "undefined" ? document.body : undefined
                 }}
-                className="custom-flatpickr-input"
+                className="date-picker-input"
               />
             </Box>
           </Box>
