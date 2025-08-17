@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
   Paper, Tooltip, Radio, Table, TableContainer, TableBody, TableCell, TableHead, TableRow, FormControl, FormLabel, RadioGroup, FormControlLabel,
-  CircularProgress, TablePagination, Checkbox, Divider 
+  CircularProgress, TablePagination, Checkbox, Divider
 } from '@mui/material';
 import { Avatar } from "@mui/material";
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -106,12 +106,21 @@ const Questions = () => {
   };
 
   // Handle select all functionality
+  // const handleSelectAll = (checked) => {
+  //   if (checked) {
+  //         setSelectedStudents(studentList.map(s => s.studentId));
+  //   } else {
+  //         setSelectedStudents([]);
+  //   }
+  // };
+
   const handleSelectAll = (checked) => {
     if (checked) {
-      // Select all students
-      setSelectedStudents(studentList.map(s => s.studentId));
+      setSelectedStudents(prev => {
+        const all = studentList.map(s => s.studentId);
+        return [...new Set([...prev, ...all])]; // merge smoothly
+      });
     } else {
-      // Deselect all students
       setSelectedStudents([]);
     }
   };
@@ -847,7 +856,7 @@ const Questions = () => {
             )}
           </Box>
         </DialogContent>
-            <Divider sx={{ my: 2, bgcolor: 'grey.300' }} />
+        <Divider sx={{ my: 2, bgcolor: 'grey.300' }} />
         <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -917,7 +926,7 @@ const Questions = () => {
             startIcon={
               isAssigning ? <CircularProgress size={20} color="inherit" /> : null
             }
-            
+
           >
             {isAssigning ? "Assigning..." : "Assign"}
           </Button>
