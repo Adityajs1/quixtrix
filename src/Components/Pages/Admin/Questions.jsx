@@ -1,5 +1,5 @@
 // import React, { useState, useEffect } from 'react';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 
 import {
   Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
@@ -68,20 +68,27 @@ const Questions = () => {
 
 
   // Filtered list based on search term
-  const filteredStudents = studentList.filter((student) => {
+  const filteredStudents = useMemo(() => studentList.filter((student) => {
     const fullName = `${student.firstName} ${student.lastName}`.toLowerCase();
     return fullName.includes(searchTerm.toLowerCase());
-  });
+  }), [studentList, searchTerm]);
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const teacherId = sessionStorage.getItem('teacherAccountId');
 
   // Keep selectAll checkbox in sync with selectedStudents
   useEffect(() => {
-    if (studentList.length > 0) {
-      setSelectAll(selectedStudents.length === studentList.length);
+    if (filteredStudents.length > 0) {
+      const allFilteredSelected = filteredStudents.every(student =>
+        selectedStudents.includes(student.studentId)
+      );
+      if (selectAll !== allFilteredSelected) {
+        setSelectAll(allFilteredSelected);
+      }
+    } else {
+      if (selectAll !== false) setSelectAll(false);
     }
-  }, [selectedStudents, studentList]);
+  }, [selectedStudents, filteredStudents]);
 
   // Clean up selected students when search term changes
   useEffect(() => {
@@ -99,9 +106,13 @@ const Questions = () => {
   // Handle individual student selection
   const handleStudentSelection = (studentId, checked) => {
     if (checked) {
-      setSelectedStudents(prev => [...prev, studentId]);
+      if (!selectedStudents.includes(studentId)) {
+        setSelectedStudents(prev => [...prev, studentId]);
+      }
     } else {
-      setSelectedStudents(prev => prev.filter(id => id !== studentId));
+      if (selectedStudents.includes(studentId)) {
+        setSelectedStudents(prev => prev.filter(id => id !== studentId));
+      }
     }
   };
 
@@ -741,7 +752,7 @@ const Questions = () => {
                 </Typography>
               </Box>
               <Typography fontSize={14} color="text.secondary" fontWeight="bold">
-                Selected: {selectedStudents.length} / Total: {studentList.length}
+                Selected: {selectedStudents.length} / Total: {filteredStudents.length}
               </Typography>
             </Box>
 
