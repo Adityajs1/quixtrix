@@ -101,50 +101,15 @@ const ExamDashboard = () => {
     ).length;
   };
 
-  // Select All handler (optimized)
-  const handleSelectAll = (checked) => {
-    if (checked) {
-      // Add all filtered students to selection (without duplicates)
-      const filteredIds = filteredStudents.map(s => s.studentId);
-      const newSelection = Array.from(new Set([...selectedStudents, ...filteredIds]));
-      if (newSelection.length !== selectedStudents.length) {
-        setSelectedStudents(newSelection);
-      }
-    } else {
-      // Remove only filtered students from selection
-      const filteredIds = filteredStudents.map(s => s.studentId);
-      const newSelection = selectedStudents.filter(id => !filteredIds.includes(id));
-      if (newSelection.length !== selectedStudents.length) {
-        setSelectedStudents(newSelection);
-      }
-    }
-    setSelectAll(checked);
-  };
-
-  // Individual student select handler (optimized)
-  const handleStudentSelect = (studentId, checked) => {
-    if (checked) {
-      if (!selectedStudents.includes(studentId)) {
-        setSelectedStudents(prev => [...prev, studentId]);
-      }
-    } else {
-      if (selectedStudents.includes(studentId)) {
-        setSelectedStudents(prev => prev.filter(id => id !== studentId));
-      }
-    }
-  };
-
-  // Update selectAll when individual selections change (optimized)
+  // Update selectAll when individual selections change
   useEffect(() => {
     if (filteredStudents.length > 0) {
       const allFilteredSelected = filteredStudents.every(student =>
         selectedStudents.includes(student.studentId)
       );
-      if (selectAll !== allFilteredSelected) {
-        setSelectAll(allFilteredSelected);
-      }
+      setSelectAll(allFilteredSelected);
     } else {
-      if (selectAll !== false) setSelectAll(false);
+      setSelectAll(false);
     }
   }, [selectedStudents, filteredStudents]);
 
@@ -795,7 +760,26 @@ const ExamDashboard = () => {
                 <Box display="flex" alignItems="center">
                   <Checkbox
                     checked={selectAll}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setSelectAll(checked);
+                      if (checked) {
+                        // Add all filtered students to selection
+                        const newSelection = [...selectedStudents];
+                        filteredStudents.forEach(student => {
+                          if (!newSelection.includes(student.studentId)) {
+                            newSelection.push(student.studentId);
+                          }
+                        });
+                        setSelectedStudents(newSelection);
+                      } else {
+                        // Remove only filtered students from selection
+                        const newSelection = selectedStudents.filter(id =>
+                          !filteredStudents.some(student => student.studentId === id)
+                        );
+                        setSelectedStudents(newSelection);
+                      }
+                    }}
                   />
                   <Typography>Select All</Typography>
                 </Box>
@@ -851,7 +835,14 @@ const ExamDashboard = () => {
                       secondaryAction={
                         <Checkbox
                           checked={isSelected}
-                          onChange={(e) => handleStudentSelect(student.studentId, e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            if (checked) {
+                              setSelectedStudents(prev => [...prev, student.studentId]);
+                            } else {
+                              setSelectedStudents(prev => prev.filter(id => id !== student.studentId));
+                            }
+                          }}
                           sx={{
                             color: isSelected ? "#4caf50" : undefined,
                             "&.Mui-checked": {
@@ -1569,4 +1560,4 @@ const ExamDashboard = () => {
 
 };
 
-export default ExamDashboard; 
+export default ExamDashboard;  

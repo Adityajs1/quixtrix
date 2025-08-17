@@ -78,17 +78,10 @@ const Questions = () => {
 
   // Keep selectAll checkbox in sync with selectedStudents
   useEffect(() => {
-    if (filteredStudents.length > 0) {
-      const allFilteredSelected = filteredStudents.every(student =>
-        selectedStudents.includes(student.studentId)
-      );
-      if (selectAll !== allFilteredSelected) {
-        setSelectAll(allFilteredSelected);
-      }
-    } else {
-      if (selectAll !== false) setSelectAll(false);
+    if (studentList.length > 0) {
+      setSelectAll(selectedStudents.length === studentList.length);
     }
-  }, [selectedStudents, filteredStudents]);
+  }, [selectedStudents, studentList]);
 
   // Clean up selected students when search term changes
   useEffect(() => {
@@ -106,13 +99,9 @@ const Questions = () => {
   // Handle individual student selection
   const handleStudentSelection = (studentId, checked) => {
     if (checked) {
-      if (!selectedStudents.includes(studentId)) {
-        setSelectedStudents(prev => [...prev, studentId]);
-      }
+      setSelectedStudents(prev => [...prev, studentId]);
     } else {
-      if (selectedStudents.includes(studentId)) {
-        setSelectedStudents(prev => prev.filter(id => id !== studentId));
-      }
+      setSelectedStudents(prev => prev.filter(id => id !== studentId));
     }
   };
 
@@ -752,7 +741,7 @@ const Questions = () => {
                 </Typography>
               </Box>
               <Typography fontSize={14} color="text.secondary" fontWeight="bold">
-                Selected: {selectedStudents.length} / Total: {filteredStudents.length}
+                Selected: {selectedStudents.length} / Total: {studentList.length}
               </Typography>
             </Box>
 
