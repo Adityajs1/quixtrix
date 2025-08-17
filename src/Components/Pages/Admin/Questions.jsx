@@ -106,21 +106,12 @@ const Questions = () => {
   };
 
   // Handle select all functionality
-  // const handleSelectAll = (checked) => {
-  //   if (checked) {
-  //         setSelectedStudents(studentList.map(s => s.studentId));
-  //   } else {
-  //         setSelectedStudents([]);
-  //   }
-  // };
-
   const handleSelectAll = (checked) => {
     if (checked) {
-      setSelectedStudents(prev => {
-        const all = studentList.map(s => s.studentId);
-        return [...new Set([...prev, ...all])]; // merge smoothly
-      });
+      // Select all students
+      setSelectedStudents(studentList.map(s => s.studentId));
     } else {
+      // Deselect all students
       setSelectedStudents([]);
     }
   };
@@ -741,10 +732,19 @@ const Questions = () => {
           <Box mb={2}>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
               <Box display="flex" alignItems="center" gap={1}>
-                <Checkbox
-                  checked={selectAll}
+                <input
+                  type="checkbox"
+                  ref={el => {
+                    if (el) {
+                      el.indeterminate =
+                        selectedStudents.length > 0 &&
+                        selectedStudents.length < studentList.length;
+                    }
+                  }}
+                  checked={selectedStudents.length === studentList.length}
                   onChange={(e) => handleSelectAll(e.target.checked)}
                 />
+
                 <Typography fontWeight="bold" fontSize={16}>
                   Select All
                 </Typography>
