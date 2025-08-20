@@ -29,6 +29,7 @@ import AssignedQuestionsPage from "./Components/Pages/Admin/AssignedQuestionsPag
 import ViewQuestions from "./Components/Pages/Admin/ViewQuestions";
 import ViewQuestion from "./Components/Pages/Admin/ViewQuestion";
 import ExamDashboard from "./Components/Pages/Admin/ExamDashboard";
+import Assignments from "./Components/Pages/Admin/Assignments";
 
 const isAuthenticated = () => {
   const token = sessionStorage.getItem("accessToken");
@@ -128,6 +129,8 @@ function App() {
               />
               <Route path="exams" element={<ExamDashboard />} />
               <Route path="questions" element={<Questions />} />
+              <Route path="assignments" element={<Assignments />} />
+
               <Route path="/dashboard/assign-questions/:examId" element={<AssignQuestions />} />
               <Route
                 path="/dashboard/assigned-questions/:examId"

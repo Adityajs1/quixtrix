@@ -37,6 +37,7 @@ import Profile from "./Profile";
 import Questions from "../Admin/Questions";
 import ExamDashboard from "../Admin/ExamDashboard";
 import Swal from "sweetalert2";
+import AssignmentIcon from "@mui/icons-material/Assignment";
 
 
 
@@ -157,6 +158,9 @@ function Dashboard({ children }) {
       case "questions":
         navigate("/dashboard/questions");
         break;
+      case "assignments":
+        navigate("/dashboard/assignments");
+        break;
       default:
         break;
     }
@@ -171,12 +175,14 @@ function Dashboard({ children }) {
     { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
     { text: "Exams", icon: <ExamsIcon />, key: "exams" },
     { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
+    { text: "Assignments", icon: <AssignmentIcon />, key: "assignments" },
   ];
   const teacherItems = [
     // { text: "Create Student", icon: <PersonAddIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
     { text: "Exams", icon: <ExamsIcon />, key: "exams" },
     { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
+    { text: "Assignments", icon: <AssignmentIcon />, key: "assignments" },
   ];
 
   const roleItems = role === "ADMIN" ? adminItems : teacherItems;

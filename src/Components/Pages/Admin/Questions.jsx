@@ -77,11 +77,11 @@ const Questions = () => {
   const teacherId = sessionStorage.getItem('teacherAccountId');
 
   // Keep selectAll checkbox in sync with selectedStudents
-  useEffect(() => {
-    if (studentList.length > 0) {
-      setSelectAll(selectedStudents.length === studentList.length);
-    }
-  }, [selectedStudents, studentList]);
+  // useEffect(() => {
+  //   if (studentList.length > 0) {
+      // setSelectAll(selectedStudents.length === studentList.length);
+  //   }
+  // }, [selectedStudents, studentList]);
 
   // Clean up selected students when search term changes
   useEffect(() => {
@@ -514,7 +514,7 @@ const Questions = () => {
     setSelectedQuestionForAssign(question);
     // Reset selections when opening dialog
     setSelectedStudents([]);
-    setSelectAll(false);
+    // setSelectAll(false);
     await fetchStudentsByTeacher();
     setAssignDialogOpen(true);
   };
@@ -857,7 +857,7 @@ const Questions = () => {
           </Box>
         </DialogContent>
         <Divider sx={{ my: 2, bgcolor: 'grey.300' }} />
-        <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <DialogActions sx={{ display: 'flex',px:4, alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Typography variant="body2" color="text.secondary" fontWeight={500}>
@@ -876,7 +876,8 @@ const Questions = () => {
                   allowInput: true,
                   closeOnSelect: false,
                   placeholder: "Select date and time",
-                  appendTo: typeof document !== "undefined" ? document.body : undefined
+                  appendTo: typeof document !== "undefined" ? document.body : undefined,
+                  // mindate: new Date(),
                 }}
                 className="date-picker-input"
               />
