@@ -9,7 +9,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Swal from 'sweetalert2';
 import axios from 'axios';
-import { getAccessToken } from '../../../API/Auth';
+import { getAccessToken, handleSessionExpired } from '../../../API/Auth';
 import { useNavigate } from 'react-router-dom';
 
 function TeacherStudentTable() {
@@ -64,6 +64,10 @@ function TeacherStudentTable() {
           },
         }
       );
+              if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (response.ok) {
         const data = await response.json();
         setStudents(data);
@@ -111,6 +115,10 @@ function TeacherStudentTable() {
           body: JSON.stringify(formData),
         }
       );
+              if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (response.ok) {
         await fetchStudents();
         setEditModalOpen(false);

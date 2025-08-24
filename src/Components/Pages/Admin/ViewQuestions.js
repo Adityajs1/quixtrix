@@ -14,6 +14,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { InlineMath, BlockMath } from 'react-katex';
+import { handleSessionExpired } from "../../../API/Auth";
 
 const ViewQuestions = () => {
   const { examId } = useParams();
@@ -41,6 +42,10 @@ const ViewQuestions = () => {
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
+                if (examRes.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
         const exam = await examRes.json();
         const { subject, gradeLevelId, examName, year } = exam;
         setExamName(examName);
@@ -52,6 +57,10 @@ const ViewQuestions = () => {
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
+          if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
         const data = await response.json();
         setQuestions(data.examQuestions);
       } catch (error) {

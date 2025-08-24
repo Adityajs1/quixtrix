@@ -14,6 +14,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import Swal from "sweetalert2";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { InlineMath, BlockMath } from 'react-katex';
+import { handleSessionExpired } from "../../../API/Auth";
 
 const AssignedQuestionsPage = () => {
   const { examId } = useParams();
@@ -42,6 +43,10 @@ const AssignedQuestionsPage = () => {
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
           { headers }
         );
+                if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
         const data = await response.json();
         const apiQuestions = Array.isArray(data.examQuestions)
           ? data.examQuestions
@@ -84,7 +89,10 @@ const AssignedQuestionsPage = () => {
           method: "DELETE",
           headers,
         });
-
+        if (res.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
         if (res.ok) {
           const updated = assignedQuestions
             .filter((q) => q.questionId !== questionId)
@@ -116,7 +124,10 @@ const AssignedQuestionsPage = () => {
           body: JSON.stringify(payload),
         }
       );
-
+        if (res.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (res.ok) {
         Swal.fire({
           icon: "success",

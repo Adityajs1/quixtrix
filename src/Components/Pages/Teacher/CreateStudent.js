@@ -9,6 +9,7 @@ import {
   isTokenExpired,
   refreshAccessToken,
   logout,
+  handleSessionExpired,
 } from '../../../API/Auth'; // Import the utilities from the auth file
 import { useNavigate } from 'react-router-dom';
 
@@ -104,7 +105,10 @@ const navigate = useNavigate();
 
       //   console.log('Response :', response);
       console.log('Response Headers:', response.headers);
-
+        if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Error Response Body:', errorData);

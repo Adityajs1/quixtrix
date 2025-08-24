@@ -14,6 +14,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { InlineMath, BlockMath } from 'react-katex';
+import { handleSessionExpired } from "../../../API/Auth";
 
 const ViewQuestion = () => {
   const { questionId } = useParams();
@@ -42,6 +43,10 @@ const ViewQuestion = () => {
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
+                if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
         const data = await response.json();
         console.log('question data ',data);
         setQuestion(data);

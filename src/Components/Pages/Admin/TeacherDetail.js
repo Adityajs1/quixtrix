@@ -18,6 +18,7 @@ import DataTable from 'react-data-table-component';
 import axios from 'axios';
 import { Edit as EditIcon } from '@mui/icons-material';
 import Swal from 'sweetalert2';
+import { handleSessionExpired } from '../../../API/Auth';
 
 function TeacherDetails() {
   const { teacherId } = useParams();
@@ -61,11 +62,11 @@ function TeacherDetails() {
   const fetchTeacherDetails = async () => {
     const accessToken = sessionStorage.getItem('accessToken') ||
       sessionStorage.getItem("accessToken");
-    if (!accessToken) {
-      setError('Access token not found. Please log in again.');
-      setLoading(false);
-      return;
-    }
+    // if (!accessToken) {
+    //   setError('Access token not found. Please log in again.');
+    //   setLoading(false);
+    //   return;
+    // }
 
     try {
        const token = sessionStorage.getItem("accessToken");
@@ -79,7 +80,10 @@ function TeacherDetails() {
           },
         }
       );
-
+        if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (response.ok) {
         const data = await response.json();
         setTeacher(data);
@@ -97,11 +101,11 @@ function TeacherDetails() {
   const fetchStudents = async () => {
     const accessToken = sessionStorage.getItem('accessToken') ||
       sessionStorage.getItem("accessToken");
-    if (!accessToken) {
-      setError('Access token not found. Please log in again.');
-      setLoading(false);
-      return;
-    }
+    // if (!accessToken) {
+    //   setError('Access token not found. Please log in again.');
+    //   setLoading(false);
+    //   return;
+    // }
 
     try {
       const response = await fetch(
@@ -114,6 +118,10 @@ function TeacherDetails() {
           },
         }
       );
+              if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
 
       if (response.ok) {
         const data = await response.json();

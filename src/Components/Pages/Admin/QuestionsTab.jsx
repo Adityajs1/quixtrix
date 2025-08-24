@@ -23,6 +23,7 @@ import InfoIcon from "@mui/icons-material/Info";
 import Swal from "sweetalert2";
 import { format, set } from "date-fns";
 import axios from "axios";
+import { handleSessionExpired } from "../../../API/Auth";
 
 const styles = {
   tableContainer: {
@@ -37,8 +38,8 @@ const styles = {
     fontWeight: "bold",
     color: "#616161",
     py: 1.5,
-    px: 2,
-    textAlign: "start",
+    // px: 2,
+    // textAlign: "start",
     background: "#f0f7fd",
     borderBottom: "none",
   },
@@ -53,7 +54,7 @@ const styles = {
   },
   statusBox: {
     bgcolor: "#e6edff",
-    borderRadius: "12px",
+    borderRadius: "6px",
     px: 1.5,
     py: 0.5,
     width: "fit-content",
@@ -93,7 +94,12 @@ const styles = {
     },
   },
 };
-
+const statusColors = {
+  ASSIGNED: { bg: "#fe5d61", color: "#fff" },  
+  PENDING: { bg: "#ffc90e", color: "#fff" },    
+  COMPLETED: { bg: "#4fd356ff", color: "#fff" },  
+  Default: { bg: "#E0E0E0", color: "#fff" },
+};
 const QuestionTable = ({selectedSubject}) => {
   const [questionData, setQuestionData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -159,6 +165,10 @@ const fetchQuestions = async (pageNumber = 0, pageSize = 25) => {
         headers: { Authorization: `Bearer ${token}` },
       }
     );
+            if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
     if (!response.ok) throw new Error("Failed to delete question");
     Swal.fire("Deleted!", `Question ${id} deleted successfully.`, "success");
     fetchQuestions(page, rowsPerPage);
@@ -173,10 +183,19 @@ return (
     <>
       <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
-          <TableHead>
+        <TableHead>
             <TableRow>
-              {["People", "Cadence Name", "Steps", "Created By", "Group", "Status", "Action"].map((header) => (
-                <TableCell key={header} sx={styles.headerCell}>
+              {["Student Name", "Exam", "Grade Level", "Subject", "State", "Status", "Action"].map((header) => (
+                <TableCell
+                  key={header}
+                  sx={{
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    textAlign: header === "Status" || header === "Action" ? "center" : "start",
+                    ...styles.headerCell,
+                  }}
+                >
                   {header}
                 </TableCell>
               ))}
@@ -202,9 +221,13 @@ return (
                 <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>{row.questions?.[0]?.gradeLevelId || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.questions?.[0]?.subject || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.questions?.[0]?.difficulty || "N/A"}</TableCell>
-                <TableCell sx={styles.tableCell}><Box sx={styles.statusBox}>{row.status}</Box></TableCell>
+                <TableCell sx={{ ...styles.tableCell, display:"flex",justifyContent:"center" }}><Box     sx={{
+                                  ...styles.statusBox,
+                                  bgcolor: statusColors[row.status]?.bg || statusColors.Default.bg,
+                                  color: statusColors[row.status]?.color || statusColors.Default.color,
+                                  }}>{row.status}</Box></TableCell>
                 <TableCell sx={styles.tableCell}>
-                    <Box sx={{ display: "flex", gap: 1 }}>
+                    <Box sx={{ display: "flex", gap: 1,display:"flex",justifyContent:"center" }}>
                     <IconButton sx={styles.deleteButton} onClick={() => handleDelete(row.questions?.[0]?.questionId)}>
                     <DeleteIcon fontSize="small" />
                     </IconButton>

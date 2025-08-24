@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import { Avatar } from "@mui/material";
 import { useNavigate, useLocation } from 'react-router-dom';
-import { getAccessToken } from '../../../API/Auth';
+import { getAccessToken, handleSessionExpired } from '../../../API/Auth';
 import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
 import axios from "axios";
 import Swal from 'sweetalert2';
@@ -227,7 +227,10 @@ const Questions = () => {
           Authorization: `Bearer ${token}`,
         },
       });
-
+        if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (!response.ok) throw new Error("Failed to fetch question details");
 
       const data = await response.json();
@@ -324,7 +327,10 @@ const Questions = () => {
         },
         body: formData
       });
-
+        if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (!response.ok) {
         const errorData = await response.json();
         console.error("Update failed:", errorData);
@@ -385,6 +391,10 @@ const Questions = () => {
         },
         body: formData
       });
+              if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
       const result = await response.json();
       //setQuestions(prev => [...prev, ...formList]);
@@ -412,7 +422,11 @@ const Questions = () => {
           Authorization: `Bearer ${token}`,
         },
       });
-
+        if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
+        
       if (!response.ok) throw new Error("Failed to fetch questions");
 
       const data = await response.json();
@@ -420,7 +434,7 @@ const Questions = () => {
       setQuestions(data.questionResponse || []);
     } catch (error) {
       console.error("Fetch Error:", error);
-      Swal.fire("Error", "Could not fetch questions", "error");
+      // Swal.fire("Error", "Could not fetch questions", "error");
     } finally {
       setLoading(false);
     }
@@ -483,6 +497,10 @@ const Questions = () => {
           Authorization: `Bearer ${token}`,
         },
       });
+              if (res.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (!res.ok) throw new Error("Failed to delete");
       Swal.fire("Deleted!", "The question has been deleted.", "success");
       setQuestions((prev) => prev.filter((q) => q.questionId !== questionId));
@@ -537,6 +555,10 @@ const Questions = () => {
           },
         }
       );
+          if (response.status === 401) {
+      handleSessionExpired();
+        return; 
+    }
       if (response.ok) {
         const data = await response.json();
         setStudentList(data);

@@ -31,7 +31,7 @@ import Avatar from '@mui/material/Avatar';
 import ListItemText from '@mui/material/ListItemText';
 import CheckCircle from '@mui/icons-material/CheckCircle';
 import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
-import { getAccessToken } from '../../../API/Auth';
+import { getAccessToken, handleSessionExpired } from '../../../API/Auth';
 import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -187,10 +187,10 @@ const ExamDashboard = () => {
     }).then((result) => {
       if (result.isConfirmed) {
         const token = sessionStorage.getItem("accessToken");
-        if (!token) {
-          console.error("No token found in sessionStorage");
-          return;
-        }
+        // if (!token) {
+        //   console.error("No token found in sessionStorage");
+        //   return;
+        // }
 
         fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`,
@@ -202,6 +202,10 @@ const ExamDashboard = () => {
           }
         )
           .then((response) => {
+                    if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
             if (!response.ok) {
               throw new Error("Failed to delete exam");
             }
@@ -445,6 +449,10 @@ const ExamDashboard = () => {
         }
       );
       if (response.ok) {
+                if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
         const data = await response.json();
         setStudentList(data);
       } else {

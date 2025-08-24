@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, TextField, Button } from '@mui/material';
 import { getAccessToken } from './api'; // Adjust the path to your API utility file
+import { handleSessionExpired } from '../../../API/Auth';
 
 function AdminStudentTable() {
   const [students, setStudents] = useState([]);
@@ -20,7 +21,10 @@ function AdminStudentTable() {
           Authorization: `Bearer ${accessToken}`, // Include the access token in the header
         },
       });
-
+        if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (response.ok) {
         const data = await response.json();
         setStudents(data);

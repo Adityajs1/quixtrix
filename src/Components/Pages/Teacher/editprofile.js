@@ -4,7 +4,7 @@ import {
   InputLabel, Select, MenuItem, Grid
 } from "@mui/material";
 import Swal from "sweetalert2";
-import { getAccessToken } from "../../../API/Auth";
+import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
 
 
 const EditProfileTeacher = ({ onClose, onProfileUpdate }) => {
@@ -54,6 +54,10 @@ useEffect(() => {
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
           { headers: { Authorization: `Bearer ${accessToken}` } }
         );
+                if (res.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
         const data = await res.json();
         setFormData({
           firstName: data.firstName || "",
@@ -119,6 +123,10 @@ const handleSave = async () => {
           })
         }
       );
+              if (res.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       
 
       if (res.status === 200 || res.status === 204) {

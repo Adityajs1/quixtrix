@@ -20,6 +20,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import Swal from "sweetalert2";
 import DataTable from "react-data-table-component";
 import "../../../Assets/Style/Custom.css";
+import { handleSessionExpired } from "../../../API/Auth";
 
 function AdminDashboard({ selectedMenu }) {
   const [teachers, setTeachers] = useState([]);
@@ -61,10 +62,10 @@ function AdminDashboard({ selectedMenu }) {
   const fetchTeachers = async () => {
     const accessToken = sessionStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
-    if (!accessToken) {
-      alert("Access token not found. Please log in again.");
-      return;
-    }
+    // if (!accessToken) {
+    //   alert("Access token not found. Please log in again.");
+    //   return;
+    // }
 
     try {
       const response = await fetch(
@@ -77,7 +78,10 @@ function AdminDashboard({ selectedMenu }) {
           },
         }
       );
-
+      if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (response.ok) {
         const data = await response.json(); // <-- Fix here
         const accounts = Array.isArray(data.accounts) ? data.accounts : [];
@@ -96,10 +100,10 @@ function AdminDashboard({ selectedMenu }) {
   const fetchStudents = async () => {
     const accessToken = sessionStorage.getItem("accessToken") ||
       sessionStorage.getItem("accessToken");
-    if (!accessToken) {
-      alert("Access token not found. Please log in again.");
-      return;
-    }
+    // if (!accessToken) {
+    //   alert("Access token not found. Please log in again.");
+    //   return;
+    // }
 
     try {
       const response = await fetch(
@@ -112,7 +116,10 @@ function AdminDashboard({ selectedMenu }) {
           },
         }
       );
-
+        if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (response.ok) {
         const data = await response.json();
         setStudents(data);
@@ -205,7 +212,14 @@ navigate(`/dashboard/teacher-details/${teacher.accountId}`);
           },
         }
       );
-
+        if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
+                if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (response.ok) {
         Swal.fire("Deleted!", "The teacher has been deleted.", "success");
         setOpenDeleteModal(false);
@@ -274,7 +288,10 @@ navigate(`/dashboard/teacher-details/${teacher.accountId}`);
           body: JSON.stringify(updateTeacherData),
         }
       );
-
+        if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (response.ok) {
         Swal.fire("Updated!", "The teacher's information has been updated.", "success");
         setOpenUpdateModal(false);
@@ -386,7 +403,10 @@ navigate(`/dashboard/teacher-details/${teacher.accountId}`);
           }),
         }
       );
-
+        if (response.status === 401) {
+          handleSessionExpired();
+            return; 
+        }
       if (response.ok) {
         alert("Teacher created successfully!");
         handleCloseModal();

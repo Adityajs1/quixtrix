@@ -10,6 +10,7 @@ import InfoIcon from "@mui/icons-material/Info";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import axios from "axios";
+import { handleSessionExpired } from "../../../API/Auth";
 
 const styles = {
   tableContainer: {
@@ -25,7 +26,7 @@ const styles = {
     color: "#616161",
     py: 1.5,
     px: 2,
-    textAlign: "start",
+    // textAlign: "start",
     background: "#f0f7fd",
     borderBottom: "none",
   },
@@ -40,7 +41,7 @@ const styles = {
   },
   statusBox: {
     bgcolor: "#e6edff",
-    borderRadius: "12px",
+    borderRadius: "6px",
     px: 1.5,
     py: 0.5,
     width: "fit-content",
@@ -80,7 +81,12 @@ const styles = {
     },
   },
 };
-
+const statusColors = {
+  ASSIGNED: { bg: "#fe5d61", color: "#fff" },  
+  PENDING: { bg: "#ffc90e", color: "#fff" },    
+  COMPLETED: { bg: "#4fd356ff", color: "#fff" },  
+  Default: { bg: "#E0E0E0", color: "#fff" },
+};
 const ExamTable = ({ selectedSubject }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -108,6 +114,7 @@ const ExamTable = ({ selectedSubject }) => {
       setExamData(data?.content || []);
       setTotalRecords(data?.totalElements || 0);
     } catch (error) {
+      // console.log(error,"errorerrorerror")
       if (error.response?.status !== 401) {
         Swal.fire("Error", "Could not load exams", "error");
       }
@@ -138,6 +145,10 @@ const ExamTable = ({ selectedSubject }) => {
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?ids=${id}`,
         { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
       );
+        if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (!response.ok) throw new Error("Failed to delete Exam");
 
       Swal.fire("Deleted!", `Exam ${id} deleted successfully.`, "success");
@@ -157,14 +168,24 @@ const ExamTable = ({ selectedSubject }) => {
     <>
       <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
-          <TableHead>
+        <TableHead>
             <TableRow>
-              {["People", "Cadence Name", "Steps", "Created By", "Group", "Status", "Action"].map((header) => (
-                <TableCell key={header} sx={styles.headerCell}>{header}</TableCell>
+              {["Student Name", "Exam", "Grade Level", "Subject", "State", "Status", "Action"].map((header) => (
+                <TableCell
+                  key={header}
+                  sx={{
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    textAlign: header === "Status" || header === "Action" ? "center" : "start",
+                    ...styles.headerCell,
+                  }}
+                >
+                  {header}
+                </TableCell>
               ))}
             </TableRow>
           </TableHead>
-
           <TableBody>
           {loading ? (
             <TableRow>
@@ -185,9 +206,13 @@ const ExamTable = ({ selectedSubject }) => {
                 <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>{row.exam?.gradeLevelId || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.exam?.subject || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.exam?.state || "N/A"}</TableCell>
-                <TableCell sx={styles.tableCell}><Box sx={styles.statusBox}>{row.status}</Box></TableCell>
-                <TableCell sx={styles.tableCell}>
-                  <Box sx={{ display: "flex", gap: 1 }}>
+                <TableCell sx={{ ...styles.tableCell, display:"flex",justifyContent:"center" }}><Box     sx={{
+                  ...styles.statusBox,
+                  bgcolor: statusColors[row.status]?.bg || statusColors.Default.bg,
+                  color: statusColors[row.status]?.color || statusColors.Default.color,
+                  }}>{row.status}</Box></TableCell>
+                <TableCell sx={{ ...styles.tableCell,justifyContent:"center",ml:"10px"}}>
+                  <Box sx={{ display: "flex", gap: 1 ,display:"flex",justifyContent:"center"}}>
                     <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
                       <DeleteIcon fontSize="small" />
                     </IconButton>

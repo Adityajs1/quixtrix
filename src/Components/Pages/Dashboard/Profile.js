@@ -8,7 +8,7 @@ import {
   Modal,
   Avatar,
 } from "@mui/material";
-import { getAccessToken } from "../../../API/Auth";
+import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
 
 // Dynamic imports for edit profile components
 const EditProfileTeacher = lazy(() => import("../Teacher/editprofile"));
@@ -59,6 +59,10 @@ function Profile() {
               },
             }
           );
+                  if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
           data = await response.json();
           setUserData(data);
           sessionStorage.setItem("userData", JSON.stringify({ principal: { claims: data } }));
@@ -75,6 +79,10 @@ function Profile() {
               body: JSON.stringify({ token: accessToken }),
             }
           );
+                  if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
           data = await response.json();
           if (data?.principal?.claims) {
             setUserData(data.principal.claims);
@@ -111,10 +119,10 @@ function Profile() {
 
     try {
       const accessToken = getAccessToken();
-      if (!accessToken) {
-        alert("User not authenticated!");
-        return;
-      }
+      // if (!accessToken) {
+      //   alert("User not authenticated!");
+      //   return;
+      // }
 
       const response = await fetch(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/update-password",
@@ -127,7 +135,10 @@ function Profile() {
           body: JSON.stringify({ password: newPassword }),
         }
       );
-
+        if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
       if (response.ok) {
         alert("Password updated successfully!");
         setOpenPasswordModal(false);

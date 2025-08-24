@@ -44,16 +44,7 @@ export const logout = (redirectToLogin = true) => {
   keys.forEach((key) => sessionStorage.removeItem(key));
 
 if (redirectToLogin) {
-  Swal.fire({
-    title: "Session Expired",
-    text: "You will be redirected to the login page.",
-    icon: "warning",
-    confirmButtonText: "OK",
-    confirmButtonColor: "#3085d6",
-    allowOutsideClick: false,
-  }).then(() => {
-    window.location.href = "/teacher-login";
-  });
+    handleSessionExpired()
 }
 
 };
@@ -160,3 +151,17 @@ axios.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+export const handleSessionExpired = (redirectUrl = "/") => {
+  Swal.fire({
+    title: "Session Expired",
+    text: "You will be redirected to the login page.",
+    icon: "warning",
+    confirmButtonText: "OK",
+    confirmButtonColor: "#3085d6",
+    allowOutsideClick: false,
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.location.href = redirectUrl;
+    }
+  });
+};
