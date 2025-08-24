@@ -78,9 +78,10 @@ const Questions = () => {
 
   // Keep selectAll checkbox in sync with selectedStudents
   // useEffect(() => {
-  //   if (studentList.length > 0) {
+    // if (studentList.length > 0) {
+      // console.log("Selected Students:",studentList, selectedStudents);
       // setSelectAll(selectedStudents.length === studentList.length);
-  //   }
+    // }
   // }, [selectedStudents, studentList]);
 
   // Clean up selected students when search term changes
@@ -137,8 +138,9 @@ const Questions = () => {
   const [firstLoad, setFirstLoad] = useState(true);
   const [gradeLevels, setGradeLevels] = useState(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
   const handleOpen = () => setOpen(true);
-  const [dueDate, setDueDate] = useState(new Date());
-
+  const [dueDate, setDueDate] = useState(null);
+  const now = new Date();
+  const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
 
   const role = sessionStorage.getItem("userRole");
   const handleClose = () => {
@@ -570,7 +572,7 @@ const Questions = () => {
 
   return (
     <Box sx={{ p: 3 }}>
-      <style>{`
+         <style>{`
         .katex-html { display: none; }
         .custom-flatpickr-input {
           width: 220px !important;
@@ -865,19 +867,23 @@ const Questions = () => {
               </Typography>
               <Flatpickr
                 ref={pickerRef}
-                value={dueDate}
+                value={dueDate ? dueDate : oneHourLater}
                 onClose={(dates) => setDueDate(dates?.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
                   altInput: true,
+                  defaultDate: oneHourLater,
+                  defaultHour: new Date().getHours() + 1,
                   altFormat: "M j, Y h:i K",
                   dateFormat: "Y-m-d H:i",
                   allowInput: true,
                   closeOnSelect: false,
                   placeholder: "Select date and time",
                   appendTo: typeof document !== "undefined" ? document.body : undefined,
-                  // mindate: new Date(),
+                  minDate: new Date(),
+                  minTime: new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5),
+
                 }}
                 className="date-picker-input"
               />
@@ -899,7 +905,7 @@ const Questions = () => {
                   studentIds: selectedStudents,
                   examIds: [],
                   questionIds: [selectedQuestionForAssign.questionId],
-                  dueDate: dueDate.toISOString(),
+                  dueDate: dueDate? dueDate.toISOString() : oneHourLater.toISOString(),
                 };
 
                 await axios.post(

@@ -73,8 +73,9 @@ const ExamDashboard = () => {
   const location = useLocation();
   const [dueDate, setDueDate] = useState(null);
   const [isAssigning, setIsAssigning] = useState(false);
-  const [selectedCount, setSelectedCount] = useState(0);
-
+  // const [selectedCount, setSelectedCount] = useState(0);
+  const now = new Date();
+  const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
 
   const role = sessionStorage.getItem("userRole");
   useEffect(() => { 
@@ -114,12 +115,12 @@ const ExamDashboard = () => {
   }, [selectedStudents, filteredStudents]);
 
   // Update selected count whenever selections or filtered students change
-  useEffect(() => {
-    const count = selectedStudents.filter(id => 
-      filteredStudents.some(student => student.studentId === id)
-    ).length;
-    setSelectedCount(count);
-  }, [selectedStudents, filteredStudents]);
+  // useEffect(() => {
+  //   const count = selectedStudents.filter(id => 
+  //     filteredStudents.some(student => student.studentId === id)
+  //   ).length;
+  //   // setSelectedCount(count);
+  // }, [selectedStudents, filteredStudents]);
 
   const [newExam, setNewExam] = useState({
     examName: "",
@@ -461,7 +462,7 @@ const ExamDashboard = () => {
     setSelectedStudents([]);
     setSelectAll(false);
     setSearchQuery("");
-    setSelectedCount(0);
+    // setSelectedCount(0);
     await fetchStudentsByTeacher();
     setAssignDialogOpen(true);
   };
@@ -471,8 +472,8 @@ const ExamDashboard = () => {
     setSelectedStudents([]);
     setSelectAll(false);
     setSearchQuery("");
-    setSelectedCount(0);
-  };
+    // setSelectedCount(0);
+};
 
   return (
 
@@ -784,7 +785,7 @@ const ExamDashboard = () => {
                   <Typography>Select All</Typography>
                 </Box>
                 <Typography>
-                  Selected: {selectedCount} / Total: {filteredStudents.length}
+                  Selected: {selectedStudents?.length || 0} / Total: {filteredStudents.length}
                 </Typography>
               </Box>
 
@@ -879,24 +880,28 @@ const ExamDashboard = () => {
           )}
         </DialogContent>
         <Divider sx={{ my: 2, bgcolor: 'grey.300' }} />
-        <DialogActions sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <DialogActions sx={{ display: 'flex',px:4, alignItems: 'center', justifyContent: 'space-between' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             <Typography variant="body2" color="text.secondary" fontWeight={500}>
-              Due Date & Time
-            </Typography>
+              Due Date & Time 
+            </Typography> 
                           <Flatpickr
-                value={dueDate}
+                value={dueDate ? dueDate : oneHourLater}
                 onClose={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
                   altInput: true,
+                  defaultDate: oneHourLater,
+                  defaultHour: new Date().getHours() + 1,
                   altFormat: 'M j, Y h:i K',
                   dateFormat: 'Y-m-d H:i',
                   allowInput: true,
                   closeOnSelect: false,
                   placeholder: "Select date and time",
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
+                  minTime: new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5),
+                  minDate: new Date()
                 }}
                 className="date-picker-input"
               />
@@ -919,7 +924,7 @@ const ExamDashboard = () => {
                       studentIds: selectedStudents,
                       examIds: [selectedExamForAssign.examId],
                       questionIds: [],
-                      dueDate: dueDate.toISOString(),
+                      dueDate: dueDate? dueDate.toISOString() : oneHourLater.toISOString(),
                     };
 
                     await axios.post(
