@@ -1,4 +1,5 @@
 import axios from 'axios';
+import Swal from 'sweetalert2';
 
 // API endpoint base URL (centralized for easy updates)
 const API_BASE_URL = 'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts';
@@ -42,10 +43,19 @@ export const logout = (redirectToLogin = true) => {
   ];
   keys.forEach((key) => sessionStorage.removeItem(key));
 
-  if (redirectToLogin) {
-    alert('Session expired. Redirecting to login.');
-    window.location.href = '/teacher-login';
-  }
+if (redirectToLogin) {
+  Swal.fire({
+    title: "Session Expired",
+    text: "You will be redirected to the login page.",
+    icon: "warning",
+    confirmButtonText: "OK",
+    confirmButtonColor: "#3085d6",
+    allowOutsideClick: false,
+  }).then(() => {
+    window.location.href = "/teacher-login";
+  });
+}
+
 };
 
 export const adminlogout = (redirectToLogin = true) => {

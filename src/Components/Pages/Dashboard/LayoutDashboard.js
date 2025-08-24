@@ -138,7 +138,7 @@ function Dashboard({ children }) {
       case "home":
         if (role === "ADMIN") navigate("/admin-dashboard");
         else if (role === "TEACHER") navigate("/teacher-dashboard");
-        else navigate("/student-dashboard");
+        else if (role === "STUDENT") navigate("/student-dashboard");
         break;
       case "profile":
         navigate("/dashboard/profile");
@@ -178,6 +178,10 @@ function Dashboard({ children }) {
     { text: "Assignments", icon: <AssignmentIcon />, key: "assignments" },
 
   ];
+    const studentItems = [
+    { text: "Assignments", icon: <AssignmentIcon />, key: "assignments" },
+
+  ];
   const teacherItems = [
     // { text: "Create Student", icon: <PersonAddIcon />, key: "createStudent" },
     { text: "Students", icon: <StudentsIcon />, key: "students" },
@@ -187,7 +191,7 @@ function Dashboard({ children }) {
 
   ];
 
-  const roleItems = role === "ADMIN" ? adminItems : teacherItems;
+  const roleItems = role === "ADMIN" ? adminItems : role === "STUDENT" ? studentItems : teacherItems;
 
   return (
     <>

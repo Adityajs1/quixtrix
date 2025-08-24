@@ -129,7 +129,7 @@ function App() {
               />
               <Route path="exams" element={<ExamDashboard />} />
               <Route path="questions" element={<Questions />} />
-                            <Route path="/dashboard/assign-questions/:examId" element={<AssignQuestions />} />
+              <Route path="/dashboard/assign-questions/:examId" element={<AssignQuestions />} />
               <Route
                 path="/dashboard/assigned-questions/:examId"
                 element={<AssignedQuestionsPage />}
