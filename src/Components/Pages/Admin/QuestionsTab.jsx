@@ -106,7 +106,7 @@ const QuestionTable = ({selectedSubject}) => {
   const [selectedRow, setSelectedRow] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const teacherId = sessionStorage.getItem('teacherAccountId');
+  const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
   const token = sessionStorage.getItem("accessToken");
   const [loading, setLoading] = useState(true);
 
@@ -185,7 +185,7 @@ return (
         <Table stickyHeader size="small">
         <TableHead>
             <TableRow>
-              {["Student Name", "Exam", "Grade Level", "Subject", "State", "Status", "Action"].map((header) => (
+              {["Student Name", "Question", "Grade Level", "Subject", "Difficulty", "Status", "Action"].map((header) => (
                 <TableCell
                   key={header}
                   sx={{
@@ -221,7 +221,7 @@ return (
                 <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>{row.questions?.[0]?.gradeLevelId || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.questions?.[0]?.subject || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.questions?.[0]?.difficulty || "N/A"}</TableCell>
-                <TableCell sx={{ ...styles.tableCell, display:"flex",justifyContent:"center" }}><Box     sx={{
+                <TableCell sx={{ ...styles.tableCell, display:"flex",justifyContent:"center",alignItems:"center",marginTop:"4px" }}><Box     sx={{
                                   ...styles.statusBox,
                                   bgcolor: statusColors[row.status]?.bg || statusColors.Default.bg,
                                   color: statusColors[row.status]?.color || statusColors.Default.color,

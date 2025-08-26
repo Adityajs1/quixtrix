@@ -118,13 +118,14 @@ const CustomTabs = () => {
   const [selectedSubject, setSelectedSubject] = useState(null);
   const scrollRef = useRef(null);
   const teacherId = sessionStorage.getItem('teacherAccountId');
+  const [showExam, setShowExam] = useState(false);
 
   useEffect(() => {
     const fetchSubjects = async () => {
       try {
         let url = value === 0
-          ? `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams`
-          : `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/questions`;
+          ? `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/1000033/assignments/exams`
+          : `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/1000033/assignments/questions`;
 
         const response = await axios.get(url);
         const data = response.data;
@@ -153,9 +154,12 @@ const CustomTabs = () => {
     setSelectedSubject(selectedSubject === name ? null : name);
   };
 
+  const handleToggle = (isOpen) => {
+    setShowExam(isOpen);
+  };
   return (
     <>
-      <Box sx={styles.container}>
+      {!showExam &&<Box sx={styles.container}>
         {subjects.length >= 3 && (
           <IconButton onClick={() => scroll("left")} sx={{ ...styles.navButton, left: 0 }}>
             <ChevronLeft />
@@ -190,10 +194,10 @@ const CustomTabs = () => {
             <ChevronRight />
           </IconButton>
         )}
-      </Box>
+      </Box>}
 
       <Box sx={styles.tabsWrapper}>
-        <Box sx={styles.tabHeader}>
+{      !showExam &&  <Box sx={styles.tabHeader}>
           <Tabs
             value={value}
             onChange={(e, newValue) => { setValue(newValue); setSelectedSubject(null); }}
@@ -204,10 +208,10 @@ const CustomTabs = () => {
             <Tab label="Exam" />
             <Tab label="Questions" />
           </Tabs>
-        </Box>
+        </Box>}
 
         <Box sx={styles.contentBox}>
-          {value === 0 && <ExamTab selectedSubject={selectedSubject} />}
+          {value === 0 && <ExamTab showExam={showExam} onToggle={handleToggle} selectedSubject={selectedSubject} />}
           {value === 1 && <QuestionsTab selectedSubject={selectedSubject} />}
         </Box>
       </Box>

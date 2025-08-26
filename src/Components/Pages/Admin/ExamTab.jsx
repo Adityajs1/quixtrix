@@ -3,14 +3,20 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Paper, IconButton, TablePagination, Dialog, DialogTitle,
   DialogContent, DialogActions, Button, Box, Collapse,
-  CircularProgress
+  CircularProgress,
+  Typography,
+  List,
+  ListItem,
+  ListItemText,
 } from "@mui/material";
-import DeleteIcon from "@mui/icons-material/Delete";
+// import DeleteIcon from "@mui/icons-material/Delete";
 import InfoIcon from "@mui/icons-material/Info";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import axios from "axios";
-import { handleSessionExpired } from "../../../API/Auth";
+// import { getUserRole, handleSessionExpired } from "../../../API/Auth";
+import { PlayArrow } from "@mui/icons-material";
+import ExamAttempt from "../ExamAttempt/ExamAttempt";
 
 const styles = {
   tableContainer: {
@@ -26,7 +32,6 @@ const styles = {
     color: "#616161",
     py: 1.5,
     px: 2,
-    // textAlign: "start",
     background: "#f0f7fd",
     borderBottom: "none",
   },
@@ -87,14 +92,20 @@ const statusColors = {
   COMPLETED: { bg: "#4fd356ff", color: "#fff" },  
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
-const ExamTable = ({ selectedSubject }) => {
+
+const ExamTable = ({ selectedSubject, onToggle,showExam }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [selectedRowData, setSelectedRowData] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const teacherId = sessionStorage.getItem('teacherAccountId');
+  const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
   const [loading, setLoading] = useState(true); 
+  // const role = getUserRole();
+  const [examStartPopup, setExamStartPopup] = useState(false);
+  const [startExmaOpen, setStartExamOpen] = useState(false);
+  // tea id 1000033 and student id 1000332
 
   useEffect(() => {
     fetchExams(page, rowsPerPage);
@@ -114,7 +125,6 @@ const ExamTable = ({ selectedSubject }) => {
       setExamData(data?.content || []);
       setTotalRecords(data?.totalElements || 0);
     } catch (error) {
-      // console.log(error,"errorerrorerror")
       if (error.response?.status !== 401) {
         Swal.fire("Error", "Could not load exams", "error");
       }
@@ -123,50 +133,60 @@ const ExamTable = ({ selectedSubject }) => {
     }
   };
 
-  const handleDelete = async (id) => {
-    const token = sessionStorage.getItem("accessToken");
+  // const handleDelete = async (id) => {
+  //   const token = sessionStorage.getItem("accessToken");
 
-    const result = await Swal.fire({
-      title: "Are you sure?",
-      text: "This will permanently delete the Exam!",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: "Yes, delete it!",
-      cancelButtonText: "Cancel",
-    });
+  //   const result = await Swal.fire({
+  //     title: "Are you sure?",
+  //     text: "This will permanently delete the Exam!",
+  //     icon: "warning",
+  //     showCancelButton: true,
+  //     confirmButtonColor: '#d33',
+  //     cancelButtonColor: '#3085d6',
+  //     confirmButtonText: "Yes, delete it!",
+  //     cancelButtonText: "Cancel",
+  //   });
 
-    if (!result.isConfirmed) return;
+  //   if (!result.isConfirmed) return;
 
-    try {
-      setLoading(true);
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?ids=${id}`,
-        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
-      );
-        if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
-      if (!response.ok) throw new Error("Failed to delete Exam");
+  //   try {
+  //     setLoading(true);
+  //     const response = await fetch(
+  //       `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?ids=${id}`,
+  //       { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+  //     );
+  //       if (response.status === 401) {
+  //         handleSessionExpired();
+  //         return; 
+  //       }
+  //     if (!response.ok) throw new Error("Failed to delete Exam");
 
-      Swal.fire("Deleted!", `Exam ${id} deleted successfully.`, "success");
-      fetchExams(page, rowsPerPage);
-    } catch (error) {
-      Swal.fire("Error", "Could not delete the Exam", "error");
-    } finally{
-      setLoading(false);
-    }
-  };
+  //     Swal.fire("Deleted!", `Exam ${id} deleted successfully.`, "success");
+  //     fetchExams(page, rowsPerPage);
+  //   } catch (error) {
+  //     Swal.fire("Error", "Could not delete the Exam", "error");
+  //   } finally{
+  //     setLoading(false);
+  //   }
+  // };
 
   const handleDetails = (row) => setSelectedRow(row);
   const handleClose = () => setSelectedRow(null);
+  const handleCloseExamPopup = () => {
+    setExamStartPopup(false);
+    onToggle(true)
+    setStartExamOpen(true);
+  };
   const formatDate = (date) => (date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-");
+  const handleExamStudent = ((row) => {
+    setSelectedRowData(row);
+    setExamStartPopup(true);
+  });
+
 
   return (
     <>
-      <TableContainer component={Paper} sx={styles.tableContainer}>
+      {!showExam && <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
         <TableHead>
             <TableRow>
@@ -206,15 +226,18 @@ const ExamTable = ({ selectedSubject }) => {
                 <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>{row.exam?.gradeLevelId || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.exam?.subject || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.exam?.state || "N/A"}</TableCell>
-                <TableCell sx={{ ...styles.tableCell, display:"flex",justifyContent:"center" }}><Box     sx={{
+                <TableCell sx={{ ...styles.tableCell, display:"flex",justifyContent:"center",alignItems:"center",marginTop:"4px" }}><Box     sx={{
                   ...styles.statusBox,
                   bgcolor: statusColors[row.status]?.bg || statusColors.Default.bg,
                   color: statusColors[row.status]?.color || statusColors.Default.color,
                   }}>{row.status}</Box></TableCell>
                 <TableCell sx={{ ...styles.tableCell,justifyContent:"center",ml:"10px"}}>
                   <Box sx={{ display: "flex", gap: 1 ,display:"flex",justifyContent:"center"}}>
-                    <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
+                    {/* <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
                       <DeleteIcon fontSize="small" />
+                    </IconButton> */}
+                    <IconButton onClick={() => handleExamStudent(row)} sx={styles.iconButton}>
+                      <PlayArrow fontSize="small" />
                     </IconButton>
                     <IconButton onClick={() => handleDetails(row)} sx={styles.iconButton}>
                       <InfoIcon fontSize="small" />
@@ -238,7 +261,7 @@ const ExamTable = ({ selectedSubject }) => {
           }}
           rowsPerPageOptions={[25, 50]}
         />
-      </TableContainer>
+      </TableContainer>}
 
       <Dialog open={!!selectedRow} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>Exam Details</DialogTitle>
@@ -268,6 +291,72 @@ const ExamTable = ({ selectedSubject }) => {
           <Button onClick={handleClose}>Close</Button>
         </DialogActions>
       </Dialog>
+      <Dialog open={examStartPopup} onClose={handleClose} maxWidth="sm" fullWidth>
+        <Box sx={{ bgcolor: "#1976d2", p: 1 }}>
+          <Typography
+            variant="h6"
+            sx={{ color: "#fff", textAlign: "center", fontWeight: "bold" }}
+          >
+            Instructions
+          </Typography>
+        </Box>
+
+        <DialogContent dividers>
+          <List>
+            <ListItem>
+            <ListItemText
+              primary={
+                <Typography >
+                  <strong>Welcome to Online Exam for : </strong> General Aptitude Exam
+                </Typography>
+              }
+            />
+            </ListItem>
+            <ListItem>
+              <ListItemText
+                primary={
+                  <Typography>
+                    <strong>Exam has Total : </strong> <strong>{15}</strong> Questions
+                  </Typography>
+                }
+              />
+            </ListItem>
+                  <ListItem>
+          <ListItemText
+            primary={
+              <Typography>
+                <strong>Total Time for Exam is : </strong><strong>{30}</strong> Minutes
+              </Typography>
+            }
+          />
+        </ListItem>
+            <ListItem>
+              <strong>Negative Marking Exam :  </strong><strong  style={{marginLeft:"4px"}}> No</strong>
+            </ListItem>
+          </List>
+
+          <Typography
+            variant="subtitle1"
+            sx={{ fontStyle: "italic", fontWeight: "bold", mt: 2, textAlign: "center" }}
+          >
+            Best of Luck for your Exam
+          </Typography>
+        </DialogContent>
+
+        <DialogActions sx={{ justifyContent: "center" }}>
+          <Button
+            variant="contained"
+            color="success"
+            onClick={handleCloseExamPopup}
+            sx={{ px: 4 }}
+          >
+            Start
+          </Button>
+        </DialogActions>
+      </Dialog>
+      {(startExmaOpen && showExam) && <div style={{width:"100%"}}>
+          <ExamAttempt handToggle={ onToggle } setExamStartPopup={setExamStartPopup}/>
+    </div>}
     </>
   );
 };
