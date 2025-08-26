@@ -17,6 +17,10 @@ import {
   Box,
   Collapse,
   CircularProgress,
+  Typography,
+  List,
+  ListItem,
+  ListItemText,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import InfoIcon from "@mui/icons-material/Info";
@@ -24,6 +28,8 @@ import Swal from "sweetalert2";
 import { format, set } from "date-fns";
 import axios from "axios";
 import { handleSessionExpired } from "../../../API/Auth";
+import { PlayArrow } from "@mui/icons-material";
+import ExamAttempt from "../ExamAttempt/ExamAttempt";
 
 const styles = {
   tableContainer: {
@@ -100,7 +106,7 @@ const statusColors = {
   COMPLETED: { bg: "#4fd356ff", color: "#fff" },  
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
-const QuestionTable = ({selectedSubject}) => {
+const QuestionTable = ({selectedSubject,onToggle,showExam,tabValue}) => {
   const [questionData, setQuestionData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -109,6 +115,9 @@ const QuestionTable = ({selectedSubject}) => {
   const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
   const token = sessionStorage.getItem("accessToken");
   const [loading, setLoading] = useState(true);
+  const [selectedRowData, setSelectedRowData] = useState(null);
+  const [examStartPopup, setExamStartPopup] = useState(false);
+  const [startExmaOpen, setStartExamOpen] = useState(false);
 
   useEffect(() => {
     fetchQuestions(page, rowsPerPage);
@@ -178,10 +187,18 @@ const fetchQuestions = async (pageNumber = 0, pageSize = 25) => {
     setLoading(false);
   }
 };
-
+const handleExamStudent = ((row) => {
+  setSelectedRowData(row);
+  setExamStartPopup(true);
+});
+  const handleCloseExamPopup = () => {
+    setExamStartPopup(false);
+    onToggle(true)
+    setStartExamOpen(true);
+  };
 return (
     <>
-      <TableContainer component={Paper} sx={styles.tableContainer}>
+      {!showExam && <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
         <TableHead>
             <TableRow>
@@ -228,8 +245,11 @@ return (
                                   }}>{row.status}</Box></TableCell>
                 <TableCell sx={styles.tableCell}>
                     <Box sx={{ display: "flex", gap: 1,display:"flex",justifyContent:"center" }}>
-                    <IconButton sx={styles.deleteButton} onClick={() => handleDelete(row.questions?.[0]?.questionId)}>
+                    {/* <IconButton sx={styles.deleteButton} onClick={() => handleDelete(row.questions?.[0]?.questionId)}>
                     <DeleteIcon fontSize="small" />
+                    </IconButton> */}
+                    <IconButton onClick={() => handleExamStudent(row)} sx={styles.iconButton}>
+                      <PlayArrow fontSize="small" />
                     </IconButton>
                     <IconButton sx={styles.iconButton} onClick={() => handleDetails(row)}>
                     <InfoIcon fontSize="small" />
@@ -252,7 +272,7 @@ return (
           }}
           rowsPerPageOptions={[25, 50]}
         />
-      </TableContainer>
+      </TableContainer>}
 
       <Dialog open={!!selectedRow} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>Question Details</DialogTitle>
@@ -306,12 +326,78 @@ return (
 
         <DialogActions>
           <Button onClick={handleClose}>Close</Button>
+
+        </DialogActions>
+
+      </Dialog>
+            <Dialog open={examStartPopup} onClose={handleClose} maxWidth="sm" fullWidth>
+        <Box sx={{ bgcolor: "#1976d2", p: 1 }}>
+          <Typography
+            variant="h6"
+            sx={{ color: "#fff", textAlign: "center", fontWeight: "bold" }}
+          >
+            Instructions
+          </Typography>
+        </Box>
+
+        <DialogContent dividers>
+          <List>
+            <ListItem>
+            <ListItemText
+              primary={
+                <Typography >
+                  <strong>Welcome to Online Exam for : </strong> General Aptitude Exam
+                </Typography>
+              }
+            />
+            </ListItem>
+            <ListItem>
+              <ListItemText
+                primary={
+                  <Typography>
+                    <strong>Exam has Total : </strong> <strong>{15}</strong> Questions
+                  </Typography>
+                }
+              />
+            </ListItem>
+                  <ListItem>
+          <ListItemText
+            primary={
+              <Typography>
+                <strong>Total Time for Exam is : </strong><strong>{30}</strong> Minutes
+              </Typography>
+            }
+          />
+        </ListItem>
+            <ListItem>
+              <strong>Negative Marking Exam :  </strong><strong  style={{marginLeft:"4px"}}> No</strong>
+            </ListItem>
+          </List>
+
+          <Typography
+            variant="subtitle1"
+            sx={{ fontStyle: "italic", fontWeight: "bold", mt: 2, textAlign: "center" }}
+          >
+            Best of Luck for your Exam
+          </Typography>
+        </DialogContent>
+
+        <DialogActions sx={{ justifyContent: "center" }}>
+          <Button
+            variant="contained"
+            color="success"
+            onClick={handleCloseExamPopup}
+            sx={{ px: 4 }}
+          >
+            Start
+          </Button>
         </DialogActions>
       </Dialog>
+      {(startExmaOpen && showExam) && <div style={{width:"100%"}}>
+            <ExamAttempt tabValue={tabValue} handToggle={ onToggle } setExamStartPopup={setExamStartPopup}/>
+      </div>}
     </>
   );
 };
 
 export default QuestionTable;
-
-

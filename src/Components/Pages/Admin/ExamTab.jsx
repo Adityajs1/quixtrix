@@ -93,7 +93,7 @@ const statusColors = {
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
 
-const ExamTable = ({ selectedSubject, onToggle,showExam }) => {
+const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -355,7 +355,7 @@ const ExamTable = ({ selectedSubject, onToggle,showExam }) => {
         </DialogActions>
       </Dialog>
       {(startExmaOpen && showExam) && <div style={{width:"100%"}}>
-          <ExamAttempt handToggle={ onToggle } setExamStartPopup={setExamStartPopup}/>
+          <ExamAttempt tabValue={tabValue} handToggle={ onToggle } setExamStartPopup={setExamStartPopup}/>
     </div>}
     </>
   );

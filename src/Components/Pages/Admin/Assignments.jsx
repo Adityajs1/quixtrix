@@ -211,8 +211,8 @@ const CustomTabs = () => {
         </Box>}
 
         <Box sx={styles.contentBox}>
-          {value === 0 && <ExamTab showExam={showExam} onToggle={handleToggle} selectedSubject={selectedSubject} />}
-          {value === 1 && <QuestionsTab selectedSubject={selectedSubject} />}
+          {value === 0 && <ExamTab tabValue={value} showExam={showExam} onToggle={handleToggle} selectedSubject={selectedSubject} />}
+          {value === 1 && <QuestionsTab tabValue={value}  selectedSubject={selectedSubject} onToggle={handleToggle}  showExam={showExam} />}
         </Box>
       </Box>
     </>
