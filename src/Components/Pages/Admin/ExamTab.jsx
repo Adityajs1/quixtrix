@@ -186,7 +186,7 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
 
   return (
     <>
-      {!showExam && <TableContainer component={Paper} sx={styles.tableContainer}>
+       <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
         <TableHead>
             <TableRow>
@@ -261,7 +261,7 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
           }}
           rowsPerPageOptions={[25, 50]}
         />
-      </TableContainer>}
+      </TableContainer>
 
       <Dialog open={!!selectedRow} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>Exam Details</DialogTitle>

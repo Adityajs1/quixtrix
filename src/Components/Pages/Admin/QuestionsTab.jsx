@@ -198,7 +198,7 @@ const handleExamStudent = ((row) => {
   };
 return (
     <>
-      {!showExam && <TableContainer component={Paper} sx={styles.tableContainer}>
+      <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
         <TableHead>
             <TableRow>
@@ -272,7 +272,7 @@ return (
           }}
           rowsPerPageOptions={[25, 50]}
         />
-      </TableContainer>}
+      </TableContainer>
 
       <Dialog open={!!selectedRow} onClose={handleClose} maxWidth="sm" fullWidth>
         <DialogTitle>Question Details</DialogTitle>

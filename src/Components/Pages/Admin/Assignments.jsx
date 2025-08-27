@@ -159,7 +159,7 @@ const CustomTabs = () => {
   };
   return (
     <>
-      {!showExam &&<Box sx={styles.container}>
+      <Box sx={styles.container}>
         {subjects.length >= 3 && (
           <IconButton onClick={() => scroll("left")} sx={{ ...styles.navButton, left: 0 }}>
             <ChevronLeft />
@@ -194,10 +194,10 @@ const CustomTabs = () => {
             <ChevronRight />
           </IconButton>
         )}
-      </Box>}
+      </Box>
 
       <Box sx={styles.tabsWrapper}>
-{      !showExam &&  <Box sx={styles.tabHeader}>
+       <Box sx={styles.tabHeader}>
           <Tabs
             value={value}
             onChange={(e, newValue) => { setValue(newValue); setSelectedSubject(null); }}
@@ -208,7 +208,7 @@ const CustomTabs = () => {
             <Tab label="Exam" />
             <Tab label="Questions" />
           </Tabs>
-        </Box>}
+        </Box>
 
         <Box sx={styles.contentBox}>
           {value === 0 && <ExamTab tabValue={value} showExam={showExam} onToggle={handleToggle} selectedSubject={selectedSubject} />}
