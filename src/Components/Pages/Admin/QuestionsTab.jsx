@@ -121,6 +121,7 @@ const QuestionTable = ({selectedSubject,tabValue}) => {
   const [startExmaOpen, setStartExamOpen] = useState(false);
   const manualExit = useRef(false); 
   const role = getUserRole();
+  const studentId = sessionStorage.getItem('studentAccountId');
 
   useEffect(() => {
     fetchQuestions(page, rowsPerPage);
@@ -129,8 +130,14 @@ const QuestionTable = ({selectedSubject,tabValue}) => {
 const fetchQuestions = async (pageNumber = 0, pageSize = 25) => {
   try {
     setLoading(true);
-    let url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/questions?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
-    if (selectedSubject) {
+      let baseUrl = "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1";
+      let url = "";
+
+      if (role === "TEACHER") {
+        url = `${baseUrl}/teachers/${teacherId}/assignments/questions?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
+      } else if (role === "STUDENT") {
+        url = `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/questions?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
+      }    if (selectedSubject) {
       url += `&subject=${encodeURIComponent(selectedSubject)}`;
     }
     const response = await axios.get(url);

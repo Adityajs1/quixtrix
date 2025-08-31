@@ -104,6 +104,7 @@ function StudentLogin() {
         const authority = result.authorities?.[0]?.authority;
         const claims = result.principal?.claims || {};
         const accountId = claims?.accountId || "";
+        const studentID = claims?.studentId || "";
         const username = result.username || email;
 
         sessionStorage.setItem("userRole", authority);
@@ -112,9 +113,13 @@ function StudentLogin() {
         sessionStorage.setItem("firstName", claims?.firstName || "");
         sessionStorage.setItem("lastName", claims?.lastName || "");
         sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
-        if (authority === "TEACHER") {
+        if (authority === "TEACHER" || authority === "STUDENT") {
           sessionStorage.setItem("teacherAccountId", accountId || null);
         }
+        if (authority === "STUDENT") {
+        sessionStorage.setItem("studentAccountId", studentID || null);
+        }
+        sessionStorage.setItem("accountId", accountId || null);
 
         setInputStatus("success");
 

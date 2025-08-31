@@ -4,6 +4,7 @@ import ExamTab from "./ExamTab";
 import QuestionsTab from "./QuestionsTab";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import axios from "axios";
+import { getUserRole } from "../../../API/Auth";
 
 const colors = [
   "linear-gradient(135deg, #0f9d58, #34a853)",
@@ -117,15 +118,25 @@ const CustomTabs = () => {
   const [subjects, setSubjects] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(null);
   const scrollRef = useRef(null);
-  const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
+  const teacherId = sessionStorage.getItem('teacherAccountId');
+  const studentId = sessionStorage.getItem('studentAccountId');
+  const role = getUserRole();
 
   useEffect(() => {
     const fetchSubjects = async () => {
       try {
-        let url = value === 0
-          ? `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams`
-          : `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/questions`;
+        const baseUrl = "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1";
+        let url = "";
 
+        if (role === "TEACHER") {
+          url = value === 0
+            ? `${baseUrl}/teachers/${teacherId}/assignments/exams`
+            : `${baseUrl}/teachers/${teacherId}/assignments/questions`;
+        } else if (role === "STUDENT") {
+          url = value === 0
+            ? `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/exams`
+            : `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/questions`;
+        }
         const response = await axios.get(url);
         const data = response.data;
         const subjectArray = value === 0

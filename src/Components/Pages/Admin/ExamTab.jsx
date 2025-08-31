@@ -100,15 +100,14 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
+  const teacherId = sessionStorage.getItem('teacherAccountId');
+  const studentId = sessionStorage.getItem('studentAccountId');
   const [loading, setLoading] = useState(true); 
   const role = getUserRole();
   const [examStartPopup, setExamStartPopup] = useState(false);
   const [startExmaOpen, setStartExamOpen] = useState(false);
   const formatDate = (date) => (date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-");
   const manualExit = useRef(false);
-
-  // tea id 1000033 and student id 1000332
 
   useEffect(() => {
     fetchExams(page, rowsPerPage);
@@ -118,8 +117,15 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
     try {
       setLoading(true);
 
-      let url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
-      // let url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/1001815/assignments/exams`;
+      let baseUrl = "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1";
+      let url = "";
+
+      if (role === "TEACHER") {
+        url = `${baseUrl}/teachers/${teacherId}/assignments/exams?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
+      } else if (role === "STUDENT") {
+        url = `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/exams?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
+      }
+
       if (selectedSubject) {
         url += `&subject=${encodeURIComponent(selectedSubject)}`;
       }
@@ -177,10 +183,6 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
 
   const handleDetails = (row) => setSelectedRow(row);
   const handleClose = () => setSelectedRow(null);
-  // const handleCloseExamPopup = () => {
-  //   setExamStartPopup(false);
-  //   setStartExamOpen(true);
-  // };
   const handleExamStudent = ((row) => {
     setSelectedRowData(row);
     setExamStartPopup(true);
@@ -297,7 +299,7 @@ const handleCloseExamPopup = () => {
                   }}>{row.status}</Box></TableCell>
                 <TableCell sx={{ ...styles.tableCell,justifyContent:"center",ml:"10px"}}>
                   <Box sx={{ display: "flex", gap: 1 ,display:"flex",justifyContent:"center"}}>
-{   role  ==="TEACHER"   ?                 <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
+                {role  ==="TEACHER" ? <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
                       <DeleteIcon fontSize="small" />
                     </IconButton> :
                     <IconButton onClick={() => handleExamStudent(row)} sx={styles.iconButton}>
