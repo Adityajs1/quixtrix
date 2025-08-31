@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Paper, IconButton, TablePagination, Dialog, DialogTitle,
@@ -9,12 +9,12 @@ import {
   ListItem,
   ListItemText,
 } from "@mui/material";
-// import DeleteIcon from "@mui/icons-material/Delete";
+import DeleteIcon from "@mui/icons-material/Delete";
 import InfoIcon from "@mui/icons-material/Info";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import axios from "axios";
-// import { getUserRole, handleSessionExpired } from "../../../API/Auth";
+import { getUserRole, handleSessionExpired } from "../../../API/Auth";
 import { PlayArrow } from "@mui/icons-material";
 import ExamAttempt from "../ExamAttempt/ExamAttempt";
 
@@ -93,7 +93,7 @@ const statusColors = {
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
 
-const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
+const ExamTable = ({ selectedSubject, tabValue }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -102,9 +102,12 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
   const [loading, setLoading] = useState(true); 
-  // const role = getUserRole();
+  const role = getUserRole();
   const [examStartPopup, setExamStartPopup] = useState(false);
   const [startExmaOpen, setStartExamOpen] = useState(false);
+  const formatDate = (date) => (date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-");
+  const manualExit = useRef(false);
+
   // tea id 1000033 and student id 1000332
 
   useEffect(() => {
@@ -116,6 +119,7 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
       setLoading(true);
 
       let url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
+      // let url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/1001815/assignments/exams`;
       if (selectedSubject) {
         url += `&subject=${encodeURIComponent(selectedSubject)}`;
       }
@@ -133,56 +137,109 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
     }
   };
 
-  // const handleDelete = async (id) => {
-  //   const token = sessionStorage.getItem("accessToken");
+  const handleDelete = async (id) => {
+    const token = sessionStorage.getItem("accessToken");
 
-  //   const result = await Swal.fire({
-  //     title: "Are you sure?",
-  //     text: "This will permanently delete the Exam!",
-  //     icon: "warning",
-  //     showCancelButton: true,
-  //     confirmButtonColor: '#d33',
-  //     cancelButtonColor: '#3085d6',
-  //     confirmButtonText: "Yes, delete it!",
-  //     cancelButtonText: "Cancel",
-  //   });
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "This will permanently delete the Exam!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: "Yes, delete it!",
+      cancelButtonText: "Cancel",
+    });
+    
 
-  //   if (!result.isConfirmed) return;
+    if (!result.isConfirmed) return;
 
-  //   try {
-  //     setLoading(true);
-  //     const response = await fetch(
-  //       `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?ids=${id}`,
-  //       { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
-  //     );
-  //       if (response.status === 401) {
-  //         handleSessionExpired();
-  //         return; 
-  //       }
-  //     if (!response.ok) throw new Error("Failed to delete Exam");
+    try {
+      setLoading(true);
+      const response = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?ids=${id}`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+      );
+        if (response.status === 401) {
+          handleSessionExpired();
+          return; 
+        }
+      if (!response.ok) throw new Error("Failed to delete Exam");
 
-  //     Swal.fire("Deleted!", `Exam ${id} deleted successfully.`, "success");
-  //     fetchExams(page, rowsPerPage);
-  //   } catch (error) {
-  //     Swal.fire("Error", "Could not delete the Exam", "error");
-  //   } finally{
-  //     setLoading(false);
-  //   }
-  // };
+      Swal.fire("Deleted!", `Exam ${id} deleted successfully.`, "success");
+      fetchExams(page, rowsPerPage);
+    } catch (error) {
+      Swal.fire("Error", "Could not delete the Exam", "error");
+    } finally{
+      setLoading(false);
+    }
+  };
 
   const handleDetails = (row) => setSelectedRow(row);
   const handleClose = () => setSelectedRow(null);
-  const handleCloseExamPopup = () => {
-    setExamStartPopup(false);
-    onToggle(true)
-    setStartExamOpen(true);
-  };
-  const formatDate = (date) => (date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-");
+  // const handleCloseExamPopup = () => {
+  //   setExamStartPopup(false);
+  //   setStartExamOpen(true);
+  // };
   const handleExamStudent = ((row) => {
     setSelectedRowData(row);
     setExamStartPopup(true);
   });
 
+  const handleToggle = (isOpen) => {
+    setStartExamOpen(isOpen);
+    exitFullscreen();
+  }
+const startFullscreen = () => {
+  const elem = document.documentElement;
+
+  if (elem.requestFullscreen) return elem.requestFullscreen().catch(console.log(""));
+  if (elem.mozRequestFullScreen) return elem.mozRequestFullScreen().catch(console.log(""));
+  if (elem.webkitRequestFullscreen) return elem.webkitRequestFullscreen().catch(console.log(""));
+  if (elem.msRequestFullscreen) return elem.msRequestFullscreen().catch(console.log(""));
+
+  return Promise.reject("Fullscreen not supported");
+};
+const exitFullscreen = () => {
+  manualExit.current = true;
+  if (document.exitFullscreen) return document.exitFullscreen().catch(console.log(""));
+  if (document.webkitExitFullscreen) return document.webkitExitFullscreen().catch(console.log(""));
+  if (document.mozCancelFullScreen) return document.mozCancelFullScreen().catch(console.log(""));
+  if (document.msExitFullscreen) return document.msExitFullscreen().catch(console.log(""));
+};
+
+const handleCloseExamPopup = () => {
+  setExamStartPopup(false);
+  setStartExamOpen(true);
+  setTimeout(() => {
+      startFullscreen();
+  }, 500);
+};
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+          if (manualExit.current) {
+          manualExit.current = false;
+          return;
+        }
+        Swal.fire({
+          title: "Fullscreen Exit",
+          text: "You need to be in fullscreen to continue the exam.",
+          icon: "warning",
+          confirmButtonText: "Re-enter Fullscreen",
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+        }).then((result) => {
+          if (result.isConfirmed) {
+            startFullscreen();
+          }
+        });
+      }
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
 
   return (
     <>
@@ -190,14 +247,21 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
         <Table stickyHeader size="small">
         <TableHead>
             <TableRow>
-              {["Student Name", "Exam", "Grade Level", "Subject", "State", "Status", "Action"].map((header) => (
+                    {[...(role !== "STUDENT" ? ["Student Name"] : []),
+                  "Exam",
+                  "Grade Level",
+                  "Subject",
+                  "State",
+                  "Status",
+                  "Action",
+              ].map((header) => (
                 <TableCell
                   key={header}
                   sx={{
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
-                    textAlign: header === "Status" || header === "Action" ? "center" : "start",
+                    textAlign: header === "Status" || header === "Action" || header === "Grade Level" ? "center" : "start",
                     ...styles.headerCell,
                   }}
                 >
@@ -221,7 +285,7 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
                 </TableRow>
               )  : examData?.map((row) => (
               <TableRow sx={styles.tableRow} key={row.assignmentId}>
-                <TableCell sx={styles.tableCell}><Box sx={styles.statusBox}>{`${row.firstName} ${row.lastName}`}</Box></TableCell>
+                { role !== "STUDENT" && <TableCell sx={styles.tableCell}><Box sx={styles.statusBox}>{`${row.firstName} ${row.lastName}`}</Box></TableCell>}
                 <TableCell sx={styles.tableCell}>{row.exam?.examName || "N/A"}</TableCell>
                 <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>{row.exam?.gradeLevelId || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.exam?.subject || "N/A"}</TableCell>
@@ -233,12 +297,12 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
                   }}>{row.status}</Box></TableCell>
                 <TableCell sx={{ ...styles.tableCell,justifyContent:"center",ml:"10px"}}>
                   <Box sx={{ display: "flex", gap: 1 ,display:"flex",justifyContent:"center"}}>
-                    {/* <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
+{   role  ==="TEACHER"   ?                 <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
                       <DeleteIcon fontSize="small" />
-                    </IconButton> */}
+                    </IconButton> :
                     <IconButton onClick={() => handleExamStudent(row)} sx={styles.iconButton}>
                       <PlayArrow fontSize="small" />
-                    </IconButton>
+                    </IconButton>}
                     <IconButton onClick={() => handleDetails(row)} sx={styles.iconButton}>
                       <InfoIcon fontSize="small" />
                     </IconButton>
@@ -354,8 +418,8 @@ const ExamTable = ({ selectedSubject, onToggle,showExam, tabValue }) => {
           </Button>
         </DialogActions>
       </Dialog>
-      {(startExmaOpen && showExam) && <div style={{width:"100%"}}>
-          <ExamAttempt tabValue={tabValue} handToggle={ onToggle } setExamStartPopup={setExamStartPopup}/>
+      {(startExmaOpen) && <div style={{width:"100%"}}>
+          <ExamAttempt tabValue={tabValue} handToggle={ handleToggle }/>
     </div>}
     </>
   );

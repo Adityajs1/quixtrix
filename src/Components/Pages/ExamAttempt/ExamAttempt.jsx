@@ -71,7 +71,7 @@ const styles = {
   navButton: { minWidth: 120 },
 };
 
-const ExamAttempt = ({ handToggle, setExamStartPopup, tabValue }) => {
+const ExamAttempt = ({ handToggle, tabValue }) => {
   const [current, setCurrent] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState(tabValue === 0 ? 300 : 60);
@@ -98,7 +98,6 @@ const ExamAttempt = ({ handToggle, setExamStartPopup, tabValue }) => {
       target: document.body
       }).then((result) => {
       if (result.isConfirmed) { 
-        setExamStartPopup(false);
         handToggle(false);
       }
     })};
@@ -106,8 +105,7 @@ const ExamAttempt = ({ handToggle, setExamStartPopup, tabValue }) => {
     submitPopup();
   };
 
-  const formatTime = (seconds) =>
-    `${Math.floor(seconds / 60)}:${seconds % 60 < 10 ? "0" : ""}${seconds % 60}`;
+  const formatTime = (seconds) =>`${Math.floor(seconds / 60)}:${seconds % 60 < 10 ? "0" : ""}${seconds % 60}`;
 
   const activeQuiz = useMemo(() => {
     return tabValue === 0 ? quizData : questionTabQuiz;
@@ -123,15 +121,26 @@ const ExamAttempt = ({ handToggle, setExamStartPopup, tabValue }) => {
         allowOutsideClick: false,
         target: document.body
       }).then(() => {
-        setExamStartPopup(false);
         handToggle(false);
       });
     }
-  }, [timeLeft, handToggle, setExamStartPopup]);
+  }, [timeLeft, handToggle]);
+
+  //   useEffect(() => {
+  //   if (document.documentElement.requestFullscreen) {
+  //     document.documentElement.requestFullscreen();
+  //   }
+
+  //   return () => {
+  //     if (document.fullscreenElement) {
+  //       document.exitFullscreen();
+  //     }
+  //   };
+  // }, []);
 
   return (
     <Dialog fullScreen open TransitionComponent={Transition}>
-      <AppBar sx={{ position: "relative", background: "linear-gradient(135deg, #2196f3, #21cbf3)" }}>
+      <AppBar sx={{ position: "relative", background: "#1976d2" }}>
         <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <svg

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Table,
   TableBody,
@@ -27,9 +27,10 @@ import InfoIcon from "@mui/icons-material/Info";
 import Swal from "sweetalert2";
 import { format, set } from "date-fns";
 import axios from "axios";
-import { handleSessionExpired } from "../../../API/Auth";
+// import { handleSessionExpired } from "../../../API/Auth";
 import { PlayArrow } from "@mui/icons-material";
 import ExamAttempt from "../ExamAttempt/ExamAttempt";
+import { getUserRole, handleSessionExpired } from "../../../API/Auth";
 
 const styles = {
   tableContainer: {
@@ -106,18 +107,20 @@ const statusColors = {
   COMPLETED: { bg: "#4fd356ff", color: "#fff" },  
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
-const QuestionTable = ({selectedSubject,onToggle,showExam,tabValue}) => {
+const QuestionTable = ({selectedSubject,tabValue}) => {
   const [questionData, setQuestionData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
-  const token = sessionStorage.getItem("accessToken");
+  // const token = sessionStorage.getItem("accessToken");
   const [loading, setLoading] = useState(true);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [examStartPopup, setExamStartPopup] = useState(false);
   const [startExmaOpen, setStartExamOpen] = useState(false);
+  const manualExit = useRef(false); 
+  const role = getUserRole();
 
   useEffect(() => {
     fetchQuestions(page, rowsPerPage);
@@ -151,7 +154,7 @@ const fetchQuestions = async (pageNumber = 0, pageSize = 25) => {
   const formatDate = (date) => (date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-");
   const handleDelete = async (id) => {
   const token = sessionStorage.getItem("accessToken");
-
+console.log(role,"role")
   const result = await Swal.fire({
     title: "Are you sure?",
     text: "This will permanently delete the question!",
@@ -186,23 +189,80 @@ const fetchQuestions = async (pageNumber = 0, pageSize = 25) => {
   } finally{
     setLoading(false);
   }
-};
+   };
 const handleExamStudent = ((row) => {
   setSelectedRowData(row);
   setExamStartPopup(true);
 });
-  const handleCloseExamPopup = () => {
-    setExamStartPopup(false);
-    onToggle(true)
-    setStartExamOpen(true);
-  };
+const startFullscreen = () => {
+  const elem = document.documentElement;
+
+  if (elem.requestFullscreen) return elem.requestFullscreen().catch(console.log);
+  if (elem.mozRequestFullScreen) return elem.mozRequestFullScreen().catch(console.log);
+  if (elem.webkitRequestFullscreen) return elem.webkitRequestFullscreen().catch(console.log);
+  if (elem.msRequestFullscreen) return elem.msRequestFullscreen().catch(console.log);
+
+  return Promise.reject("Fullscreen not supported");
+};
+const exitFullscreen = () => {
+  manualExit.current = true;
+  if (document.exitFullscreen) return document.exitFullscreen().catch(console.log);
+  if (document.webkitExitFullscreen) return document.webkitExitFullscreen().catch(console.log);
+  if (document.mozCancelFullScreen) return document.mozCancelFullScreen().catch(console.log);
+  if (document.msExitFullscreen) return document.msExitFullscreen().catch(console.log);
+};
+
+const handleCloseExamPopup = () => {
+  setExamStartPopup(false);
+  setStartExamOpen(true);
+  setTimeout(() => {
+      startFullscreen();
+  }, 500);
+};
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+          if (manualExit.current) {
+          manualExit.current = false;
+          return;
+        }
+        Swal.fire({
+          title: "Fullscreen Exit",
+          text: "You need to be in fullscreen to continue the exam.",
+          icon: "warning",
+          confirmButtonText: "Re-enter Fullscreen",
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+        }).then((result) => {
+          if (result.isConfirmed) {
+            startFullscreen();
+          }
+        });
+      }
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+const handleToggle = (isOpen) => {
+  setStartExamOpen(isOpen);
+  exitFullscreen();
+}
+
 return (
     <>
       <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
         <TableHead>
             <TableRow>
-              {["Student Name", "Question", "Grade Level", "Subject", "Difficulty", "Status", "Action"].map((header) => (
+              {[...(role !== "STUDENT" ? ["Student Name"] : []),
+                  "Exam",
+                  "Grade Level",
+                  "Subject",
+                  "State",
+                  "Status",
+                  "Action",
+              ].map((header) => (
                 <TableCell
                   key={header}
                   sx={{
@@ -233,7 +293,7 @@ return (
                 </TableRow>
               )  : questionData?.map((row) => (
               <TableRow sx={styles.tableRow} key={row.assignmentId}>
-                <TableCell sx={styles.tableCell}><Box sx={styles.statusBox}>{`${row.firstName} ${row.lastName}`}</Box></TableCell>
+                {role !== "STUDENT" && <TableCell sx={styles.tableCell}><Box sx={styles.statusBox}>{`${row.firstName} ${row.lastName}`}</Box></TableCell>}
                 <TableCell sx={styles.tableCell}>{row.questions?.[0]?.questionText || "N/A"}</TableCell>
                 <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>{row.questions?.[0]?.gradeLevelId || "N/A"}</TableCell>
                 <TableCell sx={styles.tableCell}>{row.questions?.[0]?.subject || "N/A"}</TableCell>
@@ -245,12 +305,12 @@ return (
                                   }}>{row.status}</Box></TableCell>
                 <TableCell sx={styles.tableCell}>
                     <Box sx={{ display: "flex", gap: 1,display:"flex",justifyContent:"center" }}>
-                    {/* <IconButton sx={styles.deleteButton} onClick={() => handleDelete(row.questions?.[0]?.questionId)}>
+{   role  ==="TEACHER"   ? <IconButton sx={styles.deleteButton} onClick={() => handleDelete(row.questions?.[0]?.questionId)}>
                     <DeleteIcon fontSize="small" />
-                    </IconButton> */}
+                    </IconButton> :
                     <IconButton onClick={() => handleExamStudent(row)} sx={styles.iconButton}>
                       <PlayArrow fontSize="small" />
-                    </IconButton>
+                    </IconButton>}
                     <IconButton sx={styles.iconButton} onClick={() => handleDetails(row)}>
                     <InfoIcon fontSize="small" />
                     </IconButton>
@@ -330,7 +390,7 @@ return (
         </DialogActions>
 
       </Dialog>
-            <Dialog open={examStartPopup} onClose={handleClose} maxWidth="sm" fullWidth>
+      <Dialog open={examStartPopup} onClose={handleClose} maxWidth="sm" fullWidth>
         <Box sx={{ bgcolor: "#1976d2", p: 1 }}>
           <Typography
             variant="h6"
@@ -393,8 +453,8 @@ return (
           </Button>
         </DialogActions>
       </Dialog>
-      {(startExmaOpen && showExam) && <div style={{width:"100%"}}>
-            <ExamAttempt tabValue={tabValue} handToggle={ onToggle } setExamStartPopup={setExamStartPopup}/>
+      {(startExmaOpen) && <div style={{width:"100%"}}>
+            <ExamAttempt tabValue={tabValue} handToggle={ handleToggle }/>
       </div>}
     </>
   );

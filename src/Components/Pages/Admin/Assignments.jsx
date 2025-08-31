@@ -117,15 +117,14 @@ const CustomTabs = () => {
   const [subjects, setSubjects] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(null);
   const scrollRef = useRef(null);
-  const teacherId = sessionStorage.getItem('teacherAccountId');
-  const [showExam, setShowExam] = useState(false);
+  const teacherId = sessionStorage.getItem('teacherAccountId') || 1000033;
 
   useEffect(() => {
     const fetchSubjects = async () => {
       try {
         let url = value === 0
-          ? `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/1000033/assignments/exams`
-          : `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/1000033/assignments/questions`;
+          ? `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams`
+          : `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/questions`;
 
         const response = await axios.get(url);
         const data = response.data;
@@ -154,9 +153,6 @@ const CustomTabs = () => {
     setSelectedSubject(selectedSubject === name ? null : name);
   };
 
-  const handleToggle = (isOpen) => {
-    setShowExam(isOpen);
-  };
   return (
     <>
       <Box sx={styles.container}>
@@ -211,8 +207,8 @@ const CustomTabs = () => {
         </Box>
 
         <Box sx={styles.contentBox}>
-          {value === 0 && <ExamTab tabValue={value} showExam={showExam} onToggle={handleToggle} selectedSubject={selectedSubject} />}
-          {value === 1 && <QuestionsTab tabValue={value}  selectedSubject={selectedSubject} onToggle={handleToggle}  showExam={showExam} />}
+          {value === 0 && <ExamTab tabValue={value} selectedSubject={selectedSubject} />}
+          {value === 1 && <QuestionsTab tabValue={value}  selectedSubject={selectedSubject} />}
         </Box>
       </Box>
     </>
