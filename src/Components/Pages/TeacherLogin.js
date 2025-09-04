@@ -9,6 +9,7 @@ import {
   Link,
   FormControlLabel,
   Checkbox,
+  CircularProgress,
 } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -21,7 +22,7 @@ function TeacherLogin() {
   const [loginError, setLoginError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [loginStatus, setLoginStatus] = useState("idle"); // idle | success | error
-
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -57,6 +58,7 @@ function TeacherLogin() {
       setLoginStatus("error");
       return;
     }
+    setLoading(true);
 
     try {
       const res = await fetch(
@@ -126,17 +128,17 @@ function TeacherLogin() {
 
         setLoginStatus("success");
 
-        setTimeout(() => {
-          Swal.fire({
-            title: "Login Successful!",
-            text: "You have successfully logged in.",
-            icon: "success",
-            confirmButtonText: "OK",
-          }).then(() => {
+        // setTimeout(() => {
+        //   Swal.fire({
+        //     title: "Login Successful!",
+        //     text: "You have successfully logged in.",
+        //     icon: "success",
+        //     confirmButtonText: "OK",
+        //   }).then(() => {
             navigate("/teacher-dashboard");
             window.location.reload();
-          });
-        }, 500);
+        //   });
+        // }, 500);
       } else {
         setLoginStatus("error");
         Swal.fire({
@@ -156,6 +158,8 @@ function TeacherLogin() {
         icon: "error",
         confirmButtonText: "Close",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -267,7 +271,7 @@ function TeacherLogin() {
           sx={{ mt: 3 }}
           onClick={handleLogin}
         >
-          Login
+          {loading ? <CircularProgress size={24} color="inherit" /> : "Login"}
         </Button>
 
         <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>

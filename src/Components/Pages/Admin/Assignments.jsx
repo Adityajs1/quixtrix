@@ -1,5 +1,14 @@
 import { useRef, useState, useEffect } from "react";
-import { Tabs, Tab, Box, IconButton, Card, CardContent, Typography, Button } from "@mui/material";
+import {
+  Tabs,
+  Tab,
+  Box,
+  IconButton,
+  Card,
+  CardContent,
+  Typography,
+  Button,
+} from "@mui/material";
 import ExamTab from "./ExamTab";
 import QuestionsTab from "./QuestionsTab";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
@@ -12,6 +21,13 @@ const colors = [
   "linear-gradient(135deg, #2196f3, #21cbf3)",
   "linear-gradient(135deg, #ff6a00, #ee0979)",
   "linear-gradient(135deg, #717ecaff, #97a7f1ff)",
+];
+const solidColors = [
+  "#0f9d58",
+  "#8e2de2",
+  "#2196f3",
+  "#ff6a00",
+  "#717ecaff",
 ];
 const styles = {
   container: {
@@ -106,7 +122,7 @@ const styles = {
   },
   contentBox: {
     pl: 2,
-    pr: 1,
+    pr: 2,
     pb: 2,
     overflowY: "hidden",
     background: "#f0f7fd",
@@ -118,30 +134,46 @@ const CustomTabs = () => {
   const [subjects, setSubjects] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(null);
   const scrollRef = useRef(null);
-  const teacherId = sessionStorage.getItem('teacherAccountId');
-  const studentId = sessionStorage.getItem('studentAccountId');
+  const teacherId = sessionStorage.getItem("teacherAccountId");
+  const studentId = sessionStorage.getItem("studentAccountId");
   const role = getUserRole();
 
   useEffect(() => {
     const fetchSubjects = async () => {
       try {
-        const baseUrl = "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1";
+        const baseUrl =
+          "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1";
         let url = "";
 
         if (role === "TEACHER") {
-          url = value === 0
-            ? `${baseUrl}/teachers/${teacherId}/assignments/exams`
-            : `${baseUrl}/teachers/${teacherId}/assignments/questions`;
+          url =
+            value === 0
+              ? `${baseUrl}/teachers/${teacherId}/assignments/exams`
+              : `${baseUrl}/teachers/${teacherId}/assignments/questions`;
         } else if (role === "STUDENT") {
-          url = value === 0
-            ? `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/exams`
-            : `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/questions`;
+          url =
+            value === 0
+              ? `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/exams`
+              : `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/questions`;
         }
         const response = await axios.get(url);
         const data = response.data;
-        const subjectArray = value === 0
-          ? [...new Set(data?.content?.map(item => item.exam?.subject).filter(Boolean))]
-          : [...new Set(data?.content?.map(item => item.questions?.[0]?.subject).filter(Boolean))];
+        const subjectArray =
+          value === 0
+            ? [
+                ...new Set(
+                  data?.content
+                    ?.map((item) => item.exam?.subject)
+                    .filter(Boolean)
+                ),
+              ]
+            : [
+                ...new Set(
+                  data?.content
+                    ?.map((item) => item.questions?.[0]?.subject)
+                    .filter(Boolean)
+                ),
+              ];
 
         setSubjects(subjectArray || []);
       } catch (error) {
@@ -156,7 +188,10 @@ const CustomTabs = () => {
 
   const scroll = (direction) => {
     if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: direction === "left" ? -300 : 300, behavior: "smooth" });
+      scrollRef.current.scrollBy({
+        left: direction === "left" ? -300 : 300,
+        behavior: "smooth",
+      });
     }
   };
 
@@ -168,24 +203,39 @@ const CustomTabs = () => {
     <>
       <Box sx={styles.container}>
         {subjects.length >= 3 && (
-          <IconButton onClick={() => scroll("left")} sx={{ ...styles.navButton, left: 0 }}>
+          <IconButton
+            onClick={() => scroll("left")}
+            sx={{ ...styles.navButton, left: 0 }}
+          >
             <ChevronLeft />
           </IconButton>
         )}
 
-        <Box component="div" ref={scrollRef} sx={styles.scrollBox(subjects.length >= 3)}>
+        <Box
+          component="div"
+          ref={scrollRef}
+          sx={styles.scrollBox(subjects.length >= 3)}
+        >
           {subjects.map((subject, index) => (
             <Card key={index} sx={styles.card(colors[index % colors.length])}>
               <CardContent sx={styles.cardContent}>
                 <Box sx={styles.cardHeader}>
-                  <Typography variant="caption" fontWeight={500} sx={styles.subjectTitle}>Subject</Typography>
-                  <Typography variant="subtitle2" fontWeight={600}>{subject}</Typography>
+                  <Typography
+                    variant="caption"
+                    fontWeight={500}
+                    sx={styles.subjectTitle}
+                  >
+                    Subject
+                  </Typography>
+                  <Typography variant="subtitle2" fontWeight={600}>
+                    {subject}
+                  </Typography>
                 </Box>
 
                 <Button
                   variant="contained"
                   size="small"
-                  sx={styles.selectButton}
+                  sx={{...styles.selectButton,color: solidColors[index % solidColors.length]}}
                   onClick={() => handleSelect(subject)}
                   disabled={selectedSubject && selectedSubject !== subject}
                 >
@@ -197,17 +247,23 @@ const CustomTabs = () => {
         </Box>
 
         {subjects.length >= 3 && (
-          <IconButton onClick={() => scroll("right")} sx={{ ...styles.navButton, right: 0 }}>
+          <IconButton
+            onClick={() => scroll("right")}
+            sx={{ ...styles.navButton, right: 0 }}
+          >
             <ChevronRight />
           </IconButton>
         )}
       </Box>
 
       <Box sx={styles.tabsWrapper}>
-       <Box sx={styles.tabHeader}>
+        <Box sx={styles.tabHeader}>
           <Tabs
             value={value}
-            onChange={(e, newValue) => { setValue(newValue); setSelectedSubject(null); }}
+            onChange={(e, newValue) => {
+              setValue(newValue);
+              setSelectedSubject(null);
+            }}
             centered
             TabIndicatorProps={{ style: { display: "none" } }}
             sx={styles.tabs}
@@ -218,8 +274,12 @@ const CustomTabs = () => {
         </Box>
 
         <Box sx={styles.contentBox}>
-          {value === 0 && <ExamTab tabValue={value} selectedSubject={selectedSubject} />}
-          {value === 1 && <QuestionsTab tabValue={value}  selectedSubject={selectedSubject} />}
+          {value === 0 && (
+            <ExamTab tabValue={value} selectedSubject={selectedSubject} />
+          )}
+          {value === 1 && (
+            <QuestionsTab tabValue={value} selectedSubject={selectedSubject} />
+          )}
         </Box>
       </Box>
     </>

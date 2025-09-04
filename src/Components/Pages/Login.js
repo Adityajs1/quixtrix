@@ -131,17 +131,17 @@ function Login() {
         sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
 
         setLoginState("success");
-        setTimeout(() => {
-          Swal.fire({
-            title: "Login Successful!",
-            text: "You have successfully logged in.",
-            icon: "success",
-            confirmButtonText: "OK",
-          }).then(() => {
+        // setTimeout(() => {
+        //   Swal.fire({
+        //     title: "Login Successful!",
+        //     text: "You have successfully logged in.",
+        //     icon: "success",
+        //     confirmButtonText: "OK",
+        //   }).then(() => {
             navigate("/admin-dashboard");
             window.location.reload();
-          });
-        }, 500);
+        //   });
+        // }, 500);
       } else {
 
         setLoginState("error");

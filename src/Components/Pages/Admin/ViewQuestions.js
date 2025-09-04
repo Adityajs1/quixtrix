@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { InlineMath, BlockMath } from 'react-katex';
 import { handleSessionExpired } from "../../../API/Auth";
+import SearchIcon from "@mui/icons-material/Search";
 
 const ViewQuestions = () => {
   const { examId } = useParams();
@@ -22,7 +23,7 @@ const ViewQuestions = () => {
   const location = useLocation();
 
   const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [examName, setExamName] = useState("");
   const [subject, setSubject] = useState("");
   const [gradeLevelId, setGradeLevelId] = useState("");
@@ -35,6 +36,7 @@ const ViewQuestions = () => {
 
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
+      setLoading(true);
       try {
         const token = sessionStorage.getItem("accessToken");
 
@@ -176,7 +178,18 @@ const ViewQuestions = () => {
             </RadioGroup>
           </Paper>
         ))}
-
+      {loading ? (
+        <Box display="flex" justifyContent="center" mt={4}>
+          <CircularProgress />
+        </Box>
+      ) : questions.length === 0 ? (
+        <Box textAlign="center" mt={8}>
+          <SearchIcon style={{ fontSize: 80, color: "#ccc" }} />
+          <Typography variant="h6" mt={2} fontWeight="bold">
+            No exams found
+          </Typography>
+        </Box>
+      ) : null}
       {questions.length > rowsPerPage && (
         <Box display="flex" justifyContent="center" mt={4}>
           <Pagination

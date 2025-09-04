@@ -76,7 +76,7 @@ const ExamDashboard = () => {
   // const [selectedCount, setSelectedCount] = useState(0);
   const now = new Date();
   const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
-
+  const [applyClicked, setApplyClicked] = useState(false);
   const role = sessionStorage.getItem("userRole");
   useEffect(() => { 
     if (location.state) {
@@ -222,6 +222,9 @@ const ExamDashboard = () => {
       }
     });
   };
+  useEffect(() => {
+    fetchExams();
+  },[selectedState, selectedSubject, selectedGrade]);
 
   const handleEditClick = (exam) => {
     setEditExam({ ...exam });
@@ -425,9 +428,9 @@ const ExamDashboard = () => {
     }).toString();
     navigate(`/dashboard/view-questions/${exam.examId}`, {
       state: {
-        selectedGrade: exam.gradeLevelId,
-        selectedSubject: exam.subject,
-        selectedState: exam.state,
+        selectedGrade: selectedGrade,
+        selectedSubject: selectedSubject,
+        selectedState: selectedState,
       }
     });
   };
@@ -644,7 +647,7 @@ const ExamDashboard = () => {
         <Button
           variant="contained"
           color="primary"
-          onClick={fetchExams}
+          onClick={()=>{fetchExams();setApplyClicked(true);}}
           disabled={!selectedState && !selectedSubject && !selectedGrade}
           sx={{
             minWidth: 120,

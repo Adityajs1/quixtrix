@@ -1,8 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Paper, IconButton, TablePagination, Dialog, DialogTitle,
-  DialogContent, DialogActions, Button, Box, Collapse,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  IconButton,
+  TablePagination,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Box,
+  Collapse,
   CircularProgress,
   Typography,
   List,
@@ -17,14 +30,17 @@ import axios from "axios";
 import { getUserRole, handleSessionExpired } from "../../../API/Auth";
 import { PlayArrow } from "@mui/icons-material";
 import ExamAttempt from "../ExamAttempt/ExamAttempt";
-
+import CloseIcon from "@mui/icons-material/Close";
 const styles = {
   tableContainer: {
     maxHeight: "calc(100vh - 230px)",
     overflowY: "auto",
     boxShadow: "none",
     "&::-webkit-scrollbar": { width: "8px" },
-    "&::-webkit-scrollbar-thumb": { backgroundColor: "#f0f7fd", borderRadius: "8px" },
+    "&::-webkit-scrollbar-thumb": {
+      backgroundColor: "#f0f7fd",
+      borderRadius: "8px",
+    },
     "&::-webkit-scrollbar-track": { backgroundColor: "#f0f7fd" },
   },
   headerCell: {
@@ -38,7 +54,7 @@ const styles = {
   tableRow: {
     "&:hover": {
       backgroundColor: "#f0f7fd",
-    }
+    },
   },
   tableCell: {
     borderBottom: "none",
@@ -87,9 +103,9 @@ const styles = {
   },
 };
 const statusColors = {
-  ASSIGNED: { bg: "#fe5d61", color: "#fff" },  
-  PENDING: { bg: "#ffc90e", color: "#fff" },    
-  COMPLETED: { bg: "#4fd356ff", color: "#fff" },  
+  ASSIGNED: { bg: "#fe5d61", color: "#fff" },
+  PENDING: { bg: "#ffc90e", color: "#fff" },
+  COMPLETED: { bg: "#4fd356ff", color: "#fff" },
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
 
@@ -97,16 +113,18 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
-  const [selectedRowData, setSelectedRowData] = useState(null);
+  // const [selectedRowData, setSelectedRowData] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const teacherId = sessionStorage.getItem('teacherAccountId');
-  const studentId = sessionStorage.getItem('studentAccountId');
-  const [loading, setLoading] = useState(true); 
+  const teacherId = sessionStorage.getItem("teacherAccountId");
+  const studentId = sessionStorage.getItem("studentAccountId");
+  const [loading, setLoading] = useState(true);
   const role = getUserRole();
   const [examStartPopup, setExamStartPopup] = useState(false);
   const [startExmaOpen, setStartExamOpen] = useState(false);
-  const formatDate = (date) => (date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-");
+  const [loadingQuestion, setLoadingQuestion] = useState(false);
+  const formatDate = (date) =>
+    date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-";
   const manualExit = useRef(false);
 
   useEffect(() => {
@@ -121,9 +139,13 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       let url = "";
 
       if (role === "TEACHER") {
-        url = `${baseUrl}/teachers/${teacherId}/assignments/exams?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
+        url = `${baseUrl}/teachers/${teacherId}/assignments/exams?pageNumber=${
+          pageNumber + 1
+        }&pageSize=${pageSize}`;
       } else if (role === "STUDENT") {
-        url = `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/exams?pageNumber=${pageNumber + 1}&pageSize=${pageSize}`;
+        url = `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/exams?pageNumber=${
+          pageNumber + 1
+        }&pageSize=${pageSize}`;
       }
 
       if (selectedSubject) {
@@ -143,7 +165,44 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
     }
   };
 
-  const handleDelete = async (id) => {
+  const [examDataQuestion, setExamDataQuestion] = useState([]);
+  const [examName, setExamName] = useState("");
+
+  const fetchExamsQuestion = async (id) => {
+    try {
+        setLoadingQuestion(true);
+        const baseUrl =`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${id}/questions`;
+        const { data } = await axios.get(baseUrl);
+
+        console.log("Fetched Exam Data:", data); 
+
+        if (data?.examQuestions?.length > 0) {
+        const transformedData = data.examQuestions.map((q) => ({
+          question: q.questionText,
+          options: q.answers.map((a) => ({
+            answerId: a.answerId,
+            answerText: a.answerText,
+            isCorrect: a.isCorrect,
+          })),
+          correctAnswerId: q.answers.find((a) => a.isCorrect)?.answerId || null,
+        }));
+
+        setExamName(data.examName || "Exam");
+        setExamDataQuestion(transformedData || []);
+      } else {
+        setExamDataQuestion([]);
+      }
+    } catch (error) {
+      if (error.response?.status !== 401) {
+        Swal.fire("Error", "Could not load exams", "error");
+      }
+    } finally {
+      setLoadingQuestion(false);
+    }
+  };
+console.log("Exam Data Question:", examName);
+  const handleDelete = async (row) => {
+    // console.log("Delete Exam ID:", id);
     const token = sessionStorage.getItem("accessToken");
 
     const result = await Swal.fire({
@@ -151,76 +210,85 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       text: "This will permanently delete the Exam!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
       confirmButtonText: "Yes, delete it!",
       cancelButtonText: "Cancel",
     });
-    
 
     if (!result.isConfirmed) return;
 
     try {
       setLoading(true);
       const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments/exams?ids=${id}`,
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/exam-assignments/${row?.assignmentId}`,
         { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
       );
-        if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
+      if (response.status === 401) {
+        handleSessionExpired();
+        return;
+      }
       if (!response.ok) throw new Error("Failed to delete Exam");
 
-      Swal.fire("Deleted!", `Exam ${id} deleted successfully.`, "success");
+      Swal.fire("Deleted!", `Exam ${row?.exam?.examName} deleted successfully.`, "success");
       fetchExams(page, rowsPerPage);
     } catch (error) {
       Swal.fire("Error", "Could not delete the Exam", "error");
-    } finally{
+    } finally {
       setLoading(false);
     }
   };
 
   const handleDetails = (row) => setSelectedRow(row);
   const handleClose = () => setSelectedRow(null);
-  const handleExamStudent = ((row) => {
-    setSelectedRowData(row);
+  const handleExamStudent = (row) => {
+    // setSelectedRowData(row);
+    fetchExamsQuestion(row?.exam?.examId);
     setExamStartPopup(true);
-  });
+  };
 
   const handleToggle = (isOpen) => {
     setStartExamOpen(isOpen);
     exitFullscreen();
-  }
-const startFullscreen = () => {
-  const elem = document.documentElement;
+  };
+  const startFullscreen = () => {
+    const elem = document.documentElement;
 
-  if (elem.requestFullscreen) return elem.requestFullscreen().catch(console.log(""));
-  if (elem.mozRequestFullScreen) return elem.mozRequestFullScreen().catch(console.log(""));
-  if (elem.webkitRequestFullscreen) return elem.webkitRequestFullscreen().catch(console.log(""));
-  if (elem.msRequestFullscreen) return elem.msRequestFullscreen().catch(console.log(""));
+    if (elem.requestFullscreen)
+      return elem.requestFullscreen().catch(console.log(""));
+    if (elem.mozRequestFullScreen)
+      return elem.mozRequestFullScreen().catch(console.log(""));
+    if (elem.webkitRequestFullscreen)
+      return elem.webkitRequestFullscreen().catch(console.log(""));
+    if (elem.msRequestFullscreen)
+      return elem.msRequestFullscreen().catch(console.log(""));
 
-  return Promise.reject("Fullscreen not supported");
-};
-const exitFullscreen = () => {
-  manualExit.current = true;
-  if (document.exitFullscreen) return document.exitFullscreen().catch(console.log(""));
-  if (document.webkitExitFullscreen) return document.webkitExitFullscreen().catch(console.log(""));
-  if (document.mozCancelFullScreen) return document.mozCancelFullScreen().catch(console.log(""));
-  if (document.msExitFullscreen) return document.msExitFullscreen().catch(console.log(""));
-};
+    return Promise.reject("Fullscreen not supported");
+  };
+  const exitFullscreen = () => {
+    manualExit.current = true;
+    if (document.exitFullscreen)
+      return document.exitFullscreen().catch(console.log(""));
+    if (document.webkitExitFullscreen)
+      return document.webkitExitFullscreen().catch(console.log(""));
+    if (document.mozCancelFullScreen)
+      return document.mozCancelFullScreen().catch(console.log(""));
+    if (document.msExitFullscreen)
+      return document.msExitFullscreen().catch(console.log(""));
+  };
 
-const handleCloseExamPopup = () => {
-  setExamStartPopup(false);
-  setStartExamOpen(true);
-  setTimeout(() => {
+  const handleCloseExamPopup = () => {
+    // fetchExamsQuestion(); 
+    setExamStartPopup(false);
+    setStartExamOpen(true);
+    setTimeout(() => {
       startFullscreen();
-  }, 500);
-};
+    }, 500);
+  };
   useEffect(() => {
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) {
-          if (manualExit.current) {
+        if (manualExit.current) {
           manualExit.current = false;
           return;
         }
@@ -240,22 +308,28 @@ const handleCloseExamPopup = () => {
     };
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
+
+  const handleCloseExamStartPopup = () => {
+    setExamStartPopup(false);
+  }
 
   return (
     <>
-       <TableContainer component={Paper} sx={styles.tableContainer}>
+      <TableContainer component={Paper} sx={styles.tableContainer}>
         <Table stickyHeader size="small">
-        <TableHead>
+          <TableHead>
             <TableRow>
-                    {[...(role !== "STUDENT" ? ["Student Name"] : []),
-                  "Exam",
-                  "Grade Level",
-                  "Subject",
-                  "State",
-                  "Status",
-                  "Action",
+              {[
+                ...(role !== "STUDENT" ? ["Student Name"] : []),
+                "Exam",
+                "Grade Level",
+                "Subject",
+                "State",
+                "Status",
+                "Action",
               ].map((header) => (
                 <TableCell
                   key={header}
@@ -263,7 +337,12 @@ const handleCloseExamPopup = () => {
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
-                    textAlign: header === "Status" || header === "Action" || header === "Grade Level" ? "center" : "start",
+                    textAlign:
+                      header === "Status" ||
+                      header === "Action" ||
+                      header === "Grade Level"
+                        ? "center"
+                        : "start",
                     ...styles.headerCell,
                   }}
                 >
@@ -273,45 +352,108 @@ const handleCloseExamPopup = () => {
             </TableRow>
           </TableHead>
           <TableBody>
-          {loading ? (
-            <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 10 }}>
-                    <CircularProgress size={24} />
-                  </TableCell>
-                </TableRow>
-              ) : examData?.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 3, color: "text.secondary" }}>
-                    No Exam found
-                  </TableCell>
-                </TableRow>
-              )  : examData?.map((row) => (
-              <TableRow sx={styles.tableRow} key={row.assignmentId}>
-                { role !== "STUDENT" && <TableCell sx={styles.tableCell}><Box sx={styles.statusBox}>{`${row.firstName} ${row.lastName}`}</Box></TableCell>}
-                <TableCell sx={styles.tableCell}>{row.exam?.examName || "N/A"}</TableCell>
-                <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>{row.exam?.gradeLevelId || "N/A"}</TableCell>
-                <TableCell sx={styles.tableCell}>{row.exam?.subject || "N/A"}</TableCell>
-                <TableCell sx={styles.tableCell}>{row.exam?.state || "N/A"}</TableCell>
-                <TableCell sx={{ ...styles.tableCell, display:"flex",justifyContent:"center",alignItems:"center",marginTop:"4px" }}><Box     sx={{
-                  ...styles.statusBox,
-                  bgcolor: statusColors[row.status]?.bg || statusColors.Default.bg,
-                  color: statusColors[row.status]?.color || statusColors.Default.color,
-                  }}>{row.status}</Box></TableCell>
-                <TableCell sx={{ ...styles.tableCell,justifyContent:"center",ml:"10px"}}>
-                  <Box sx={{ display: "flex", gap: 1 ,display:"flex",justifyContent:"center"}}>
-                {role  ==="TEACHER" ? <IconButton onClick={() => handleDelete(row?.exam?.examId)} sx={styles.deleteButton}>
-                      <DeleteIcon fontSize="small" />
-                    </IconButton> :
-                    <IconButton onClick={() => handleExamStudent(row)} sx={styles.iconButton}>
-                      <PlayArrow fontSize="small" />
-                    </IconButton>}
-                    <IconButton onClick={() => handleDetails(row)} sx={styles.iconButton}>
-                      <InfoIcon fontSize="small" />
-                    </IconButton>
-                  </Box>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={8} align="center" sx={{ py: 10 }}>
+                  <CircularProgress size={24} />
                 </TableCell>
               </TableRow>
-            ))}
+            ) : examData?.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={8}
+                  align="center"
+                  sx={{ py: 3, color: "text.secondary" }}
+                >
+                  No Exam found
+                </TableCell>
+              </TableRow>
+            ) : (
+              examData?.map((row) => (
+                <TableRow sx={styles.tableRow} key={row.assignmentId}>
+                  {role !== "STUDENT" && (
+                    <TableCell sx={styles.tableCell}>
+                      <Box
+                        sx={styles.statusBox}
+                      >{`${row.firstName} ${row.lastName}`}</Box>
+                    </TableCell>
+                  )}
+                  <TableCell sx={{...styles.tableCell,textTransform: "uppercase"}}>
+                    {row.exam?.examName || "N/A"}
+                  </TableCell>
+                  <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
+                    {row.exam?.gradeLevelId || "N/A"}
+                  </TableCell>
+                  <TableCell sx={styles.tableCell}>
+                    {row.exam?.subject || "N/A"}
+                  </TableCell>
+                  <TableCell sx={styles.tableCell}>
+                    {row.exam?.state || "N/A"}
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...styles.tableCell,
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      marginTop: "4px",
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        ...styles.statusBox,
+                        bgcolor:
+                          statusColors[row.status]?.bg ||
+                          statusColors.Default.bg,
+                        color:
+                          statusColors[row.status]?.color ||
+                          statusColors.Default.color,
+                      }}
+                    >
+                      {row.status}
+                    </Box>
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      ...styles.tableCell,
+                      justifyContent: "center",
+                      ml: "10px",
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        gap: 1,
+                        display: "flex",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {role === "TEACHER" ? (
+                        <IconButton
+                          onClick={() => handleDelete(row)}
+                          sx={styles.deleteButton}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      ) : (
+                        <IconButton
+                          onClick={() => handleExamStudent(row)}
+                          sx={styles.iconButton}
+                        >
+                          <PlayArrow fontSize="small" />
+                        </IconButton>
+                      )}
+                      <IconButton
+                        onClick={() => handleDetails(row)}
+                        sx={styles.iconButton}
+                      >
+                        <InfoIcon fontSize="small" />
+                      </IconButton>
+                    </Box>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
 
@@ -329,27 +471,68 @@ const handleCloseExamPopup = () => {
         />
       </TableContainer>
 
-      <Dialog open={!!selectedRow} onClose={handleClose} maxWidth="sm" fullWidth>
+      <Dialog
+        open={!!selectedRow}
+        onClose={handleClose}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle>Exam Details</DialogTitle>
         <DialogContent dividers>
           <Collapse in={!!selectedRow} timeout={500} unmountOnExit>
             <Box sx={styles.dialogBox}>
               <Box className="detail-item">
                 <span className="detail-label">Student:</span>
-                <span className="detail-value">{selectedRow?.firstName} {selectedRow?.lastName}</span>
+                <span className="detail-value">
+                  {selectedRow?.firstName} {selectedRow?.lastName}
+                </span>
               </Box>
               <Box className="detail-item">
                 <span className="detail-label">Exam Name:</span>
-                <span className="detail-value">{selectedRow?.exam?.examName}</span>
+                <span className="detail-value">
+                  {selectedRow?.exam?.examName}
+                </span>
               </Box>
-              <Box className="detail-item"><span className="detail-label">Grade Level:</span><span className="detail-value">{selectedRow?.exam?.gradeLevelId}</span></Box>
-              <Box className="detail-item"><span className="detail-label">Subject:</span><span className="detail-value">{selectedRow?.exam?.subject}</span></Box>
-              <Box className="detail-item"><span className="detail-label">State:</span><span className="detail-value">{selectedRow?.exam?.state}</span></Box>
-              <Box className="detail-item"><span className="detail-label">Status:</span><span className="detail-value">{selectedRow?.status}</span></Box>
-              <Box className="detail-item"><span className="detail-label">Assigned At:</span><span className="detail-value">{formatDate(selectedRow?.assignedAt)}</span></Box>
-              <Box className="detail-item"><span className="detail-label">Due Date:</span><span className="detail-value">{formatDate(selectedRow?.dueDate)}</span></Box>
-              <Box className="detail-item"><span className="detail-label">Year:</span><span className="detail-value">{selectedRow?.exam?.year}</span></Box>
-              <Box className="detail-item"><span className="detail-label">Attempts:</span><span className="detail-value">{selectedRow?.attempts}</span></Box>
+              <Box className="detail-item">
+                <span className="detail-label">Grade Level:</span>
+                <span className="detail-value">
+                  {selectedRow?.exam?.gradeLevelId}
+                </span>
+              </Box>
+              <Box className="detail-item">
+                <span className="detail-label">Subject:</span>
+                <span className="detail-value">
+                  {selectedRow?.exam?.subject}
+                </span>
+              </Box>
+              <Box className="detail-item">
+                <span className="detail-label">State:</span>
+                <span className="detail-value">{selectedRow?.exam?.state}</span>
+              </Box>
+              <Box className="detail-item">
+                <span className="detail-label">Status:</span>
+                <span className="detail-value">{selectedRow?.status}</span>
+              </Box>
+              <Box className="detail-item">
+                <span className="detail-label">Assigned At:</span>
+                <span className="detail-value">
+                  {formatDate(selectedRow?.assignedAt)}
+                </span>
+              </Box>
+              <Box className="detail-item">
+                <span className="detail-label">Due Date:</span>
+                <span className="detail-value">
+                  {formatDate(selectedRow?.dueDate)}
+                </span>
+              </Box>
+              <Box className="detail-item">
+                <span className="detail-label">Year:</span>
+                <span className="detail-value">{selectedRow?.exam?.year}</span>
+              </Box>
+              <Box className="detail-item">
+                <span className="detail-label">Attempts:</span>
+                <span className="detail-value">{selectedRow?.attempts}</span>
+              </Box>
             </Box>
           </Collapse>
         </DialogContent>
@@ -357,72 +540,110 @@ const handleCloseExamPopup = () => {
           <Button onClick={handleClose}>Close</Button>
         </DialogActions>
       </Dialog>
-      <Dialog open={examStartPopup} onClose={handleClose} maxWidth="sm" fullWidth>
-        <Box sx={{ bgcolor: "#1976d2", p: 1 }}>
+      <Dialog
+        open={examStartPopup}
+        onClose={handleCloseExamStartPopup}
+        maxWidth="sm"
+        fullWidth
+      >
+        <Box
+          sx={{
+            bgcolor: "#1976d2",
+            p: 1,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
           <Typography
             variant="h6"
-            sx={{ color: "#fff", textAlign: "center", fontWeight: "bold" }}
+            sx={{ color: "#fff", textAlign: "center", fontWeight: "bold", flex: 1 }}
           >
             Instructions
           </Typography>
+          <IconButton onClick={handleCloseExamStartPopup} sx={{ color: "#fff" }}>
+            <CloseIcon />
+          </IconButton>
         </Box>
 
-        <DialogContent dividers>
-          <List>
-            <ListItem>
-            <ListItemText
-              primary={
-                <Typography >
-                  <strong>Welcome to Online Exam for : </strong> General Aptitude Exam
-                </Typography>
-              }
-            />
-            </ListItem>
-            <ListItem>
-              <ListItemText
-                primary={
-                  <Typography>
-                    <strong>Exam has Total : </strong> <strong>{15}</strong> Questions
-                  </Typography>
-                }
-              />
-            </ListItem>
-                  <ListItem>
-          <ListItemText
-            primary={
-              <Typography>
-                <strong>Total Time for Exam is : </strong><strong>{30}</strong> Minutes
+        {loadingQuestion ? (
+          <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+            <CircularProgress size={50} thickness={4} />
+          </Box>
+        ) : examDataQuestion.length === 0 ? (
+          <Box display="flex" justifyContent="center" alignItems="center" height="50vh">
+            <Typography variant="h5" sx={{ fontWeight: "bold", color: "#000" }}>
+              No Questions Found
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            <DialogContent dividers>
+              <List>
+                <ListItem>
+                  <ListItemText
+                    primary={
+                      <Typography>
+                        <strong>Welcome to Online Exam for : </strong>{examName}
+                      </Typography>
+                    }
+                  />
+                </ListItem>
+                <ListItem>
+                  <ListItemText
+                    primary={
+                      <Typography>
+                        <strong>Exam has Total : </strong> <strong>{examDataQuestion?.length}</strong> Questions
+                      </Typography>
+                    }
+                  />
+                </ListItem>
+                <ListItem>
+                  <ListItemText
+                    primary={
+                      <Typography>
+                        <strong>Total Time for Exam is : </strong>
+                        <strong>{5}</strong> Minutes
+                      </Typography>
+                    }
+                  />
+                </ListItem>
+                <ListItem>
+                  <strong>Negative Marking Exam : </strong>
+                  <strong style={{ marginLeft: "4px" }}> No</strong>
+                </ListItem>
+              </List>
+
+              <Typography
+                variant="subtitle1"
+                sx={{
+                  fontStyle: "italic",
+                  fontWeight: "bold",
+                  mt: 2,
+                  textAlign: "center",
+                }}
+              >
+                Best of Luck for your Exam
               </Typography>
-            }
-          />
-        </ListItem>
-            <ListItem>
-              <strong>Negative Marking Exam :  </strong><strong  style={{marginLeft:"4px"}}> No</strong>
-            </ListItem>
-          </List>
-
-          <Typography
-            variant="subtitle1"
-            sx={{ fontStyle: "italic", fontWeight: "bold", mt: 2, textAlign: "center" }}
-          >
-            Best of Luck for your Exam
-          </Typography>
-        </DialogContent>
-
-        <DialogActions sx={{ justifyContent: "center" }}>
-          <Button
-            variant="contained"
-            color="success"
-            onClick={handleCloseExamPopup}
-            sx={{ px: 4 }}
-          >
-            Start
-          </Button>
-        </DialogActions>
+            </DialogContent>
+            <DialogActions sx={{ justifyContent: "center" }}>
+              <Button
+                variant="contained"
+                color="success"
+                onClick={handleCloseExamPopup}
+                sx={{ px: 4 }}
+              >
+                Start
+              </Button>
+            </DialogActions>
+          </>
+        )}
       </Dialog>
-      {(startExmaOpen) && <div style={{width:"100%"}}>
-          <ExamAttempt tabValue={tabValue} handToggle={ handleToggle }/>
-    </div>}
+      {startExmaOpen && (
+        <div style={{ width: "100%" }}>
+          <ExamAttempt examName={examName} examDataQuestion={examDataQuestion} tabValue={tabValue} handToggle={handleToggle} />
+        </div>
+      )}
     </>
   );
 };

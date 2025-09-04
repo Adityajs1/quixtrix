@@ -9,6 +9,7 @@ import {
   Link,
   FormControlLabel,
   Checkbox,
+  CircularProgress
 } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -23,7 +24,7 @@ function StudentLogin() {
   const [inputStatus, setInputStatus] = useState("default"); // "default", "error", "success"
   const navigate = useNavigate();
   const location = useLocation();
-
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     const rememberedEmail = sessionStorage.getItem("rememberedEmail");
     if (rememberedEmail) {
@@ -52,7 +53,7 @@ function StudentLogin() {
     }
 
     if (hasError) return;
-
+    setLoading(true);
     try {
       const res = await fetch(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/login",
@@ -123,17 +124,17 @@ function StudentLogin() {
 
         setInputStatus("success");
 
-        Swal.fire({
-          title: "Login Successful!",
-          text: "You have successfully logged in.",
-          icon: "success",
-          confirmButtonText: "OK",
-        }).then(() => {
-          setTimeout(() => {
+        // Swal.fire({
+        //   title: "Login Successful!",
+        //   text: "You have successfully logged in.",
+        //   icon: "success",
+        //   confirmButtonText: "OK",
+        // }).then(() => {
+        //   setTimeout(() => {
             navigate("/student-dashboard");
             window.location.reload();
-          }, 500);
-        });
+        //   }, 500);
+        // });
       } else {
         Swal.fire({
           title: "Unauthorized",
@@ -152,6 +153,8 @@ function StudentLogin() {
         icon: "error",
         confirmButtonText: "Close",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -264,7 +267,7 @@ function StudentLogin() {
           sx={{ mt: 3 }}
           onClick={handleLogin}
         >
-          Login
+          {loading ? <CircularProgress size={24} color="inherit" /> : "Login"}
         </Button>
 
         <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
