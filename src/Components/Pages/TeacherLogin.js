@@ -129,15 +129,23 @@ function TeacherLogin() {
         setLoginStatus("success");
 
         // setTimeout(() => {
-        //   Swal.fire({
-        //     title: "Login Successful!",
-        //     text: "You have successfully logged in.",
-        //     icon: "success",
-        //     confirmButtonText: "OK",
-        //   }).then(() => {
+          Swal.fire({
+            title: "Login Successful!",
+            text: "You have successfully logged in.",
+            icon: "success",
+            // confirmButtonText: "OK",
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true,
+            customClass: {popup: "swal-custom"},
+            didOpen: (popup) => {
+              popup.style.minHeight = "350px";
+              popup.style.padding = "2rem";
+            }
+          }).then(() => {
             navigate("/teacher-dashboard");
             window.location.reload();
-        //   });
+          });
         // }, 500);
       } else {
         setLoginStatus("error");

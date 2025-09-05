@@ -61,10 +61,11 @@ const styles = {
   navButton: { minWidth: 120 },
 };
 
-const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion }) => {
+const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, selectedRowData }) => {
   const [current, setCurrent] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState(tabValue === 0 ? 300 : 60);
+  const teacherId = sessionStorage.getItem("teacherAccountId");
   useEffect(() => {
     if (timeLeft <= 0) return;
     const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
@@ -87,7 +88,42 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion }) => {
       target: document.body
     }).then((result) => {
       if (result.isConfirmed) {
-        handToggle(false);
+        const payload = [
+        {
+          time: new Date().toISOString(),
+          examId: String(selectedRowData?.exam?.examId),
+          Answers: Object.keys(selectedAnswers).map((Id) => {
+            const question = activeQuiz[Id];
+            return {
+              questionId: String(question?.questionId || Id),
+              correctAnswerId: String(question.correctAnswerId),
+              selectedAnswerId: String(selectedAnswers[Id]),
+            };
+          }),
+        },
+      ];
+      axios.post(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teacher/${teacherId}/students/${selectedRowData?.studentId}/evaluations`, payload)
+        .then((res) => {
+          Swal.fire({
+            title: "Submitted!",
+            text: "Your exam was submitted successfully.",
+            icon: "success",
+            confirmButtonText: "OK",
+            target: document.body,
+          }).then(() => {
+            handToggle(false);
+          });
+        })
+        .catch((err) => {
+          console.error("Error submitting:", err);
+          Swal.fire({
+            title: "Error",
+            text: "There was an issue submitting your exam. Please try again.",
+            icon: "error",
+            confirmButtonText: "OK",
+            target: document.body,
+          });
+        });
       }
     })};
   const handleSubmit = () => {
@@ -107,7 +143,8 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion }) => {
         allowOutsideClick: false,
         target: document.body
       }).then(() => {
-        handToggle(false);
+        // handToggle(false);
+        submitPopup();
       });
     }
   }, [timeLeft, handToggle]);
@@ -115,6 +152,8 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion }) => {
   const activeQuiz = useMemo(() => {
     return examDataQuestion.length > 0 ? examDataQuestion : [];
   }, [examDataQuestion]);
+
+  // console.log("Active Quiz:",selectedRowData?.studentId, activeQuiz,selectedAnswers);
 
   return (
     <Dialog fullScreen open TransitionComponent={Transition}>

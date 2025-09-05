@@ -76,7 +76,7 @@ const ExamDashboard = () => {
   // const [selectedCount, setSelectedCount] = useState(0);
   const now = new Date();
   const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
-  const [applyClicked, setApplyClicked] = useState(false);
+  
   const role = sessionStorage.getItem("userRole");
   useEffect(() => { 
     if (location.state) {
@@ -647,7 +647,7 @@ const ExamDashboard = () => {
         <Button
           variant="contained"
           color="primary"
-          onClick={()=>{fetchExams();setApplyClicked(true);}}
+          onClick={fetchExams}
           disabled={!selectedState && !selectedSubject && !selectedGrade}
           sx={{
             minWidth: 120,

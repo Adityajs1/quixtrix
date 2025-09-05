@@ -113,7 +113,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
-  // const [selectedRowData, setSelectedRowData] = useState(null);
+  const [selectedRowData, setSelectedRowData] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const teacherId = sessionStorage.getItem("teacherAccountId");
@@ -166,6 +166,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   };
 
   const [examDataQuestion, setExamDataQuestion] = useState([]);
+  // console.log("Exam Data Question:", examDataQuestion);
   const [examName, setExamName] = useState("");
 
   const fetchExamsQuestion = async (id) => {
@@ -174,11 +175,12 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
         const baseUrl =`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${id}/questions`;
         const { data } = await axios.get(baseUrl);
 
-        console.log("Fetched Exam Data:", data); 
+        // console.log("Fetched Exam Data:", data); 
 
         if (data?.examQuestions?.length > 0) {
         const transformedData = data.examQuestions.map((q) => ({
           question: q.questionText,
+          questionId: q.questionId,
           options: q.answers.map((a) => ({
             answerId: a.answerId,
             answerText: a.answerText,
@@ -242,7 +244,7 @@ console.log("Exam Data Question:", examName);
   const handleDetails = (row) => setSelectedRow(row);
   const handleClose = () => setSelectedRow(null);
   const handleExamStudent = (row) => {
-    // setSelectedRowData(row);
+    setSelectedRowData(row);
     fetchExamsQuestion(row?.exam?.examId);
     setExamStartPopup(true);
   };
@@ -641,7 +643,7 @@ console.log("Exam Data Question:", examName);
       </Dialog>
       {startExmaOpen && (
         <div style={{ width: "100%" }}>
-          <ExamAttempt examName={examName} examDataQuestion={examDataQuestion} tabValue={tabValue} handToggle={handleToggle} />
+          <ExamAttempt examName={examName} selectedRowData={selectedRowData} examDataQuestion={examDataQuestion} tabValue={tabValue} handToggle={handleToggle} />
         </div>
       )}
     </>
