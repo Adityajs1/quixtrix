@@ -27,7 +27,7 @@ const ViewQuestion = () => {
   const [subject, setSubject] = useState("");
   const [gradeLevelId, setGradeLevelId] = useState("");
   const [year, setYear] = useState("");
-
+  const role = sessionStorage.getItem("userRole");
   const [page, setPage] = useState(1);
   const rowsPerPage = 10;
 
@@ -83,6 +83,7 @@ const ViewQuestion = () => {
     <Box p={3}>
       <style>{` .katex-html { display: none; } `}</style>
       <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+        {/* <div></div> */}
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
@@ -103,10 +104,25 @@ const ViewQuestion = () => {
           <Typography variant="h6" fontWeight="bold" sx={{ mr: "15%" }}>
             Subject: {question.subject} | Grade: {question.gradeLevelId} 
           </Typography>
-        
-        <Typography variant="subtitle1" fontWeight="bold">
+          {role === "ADMIN" && <Button
+          variant="contained"
+          // startIcon={<ArrowBackIcon />}
+          // onClick={() =>
+          //   navigate("/dashboard/questions", {
+          //     state: {
+          //       selectedGrade,
+          //       selectedSubject,
+          //     },
+          //   })
+          // }
+          sx={{ textTransform: "none", fontWeight: "bold" }}
+        >
+          Publish
+        </Button>}
+        {role !== "ADMIN" && <Typography variant="subtitle1" fontWeight="bold">
           {/* Total Questions: {questions.length} */}
-        </Typography>
+        </Typography>}
+        
       </Box>
 
       <Paper

@@ -232,7 +232,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
     try {
       setLoading(true);
       const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/question-assignments/${row?.assignmentId}`,
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/question-assignments/${row?.assignmentId}/questions/${row?.questions[0]?.questionId}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },

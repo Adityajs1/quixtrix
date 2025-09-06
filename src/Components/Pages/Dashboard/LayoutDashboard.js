@@ -175,7 +175,7 @@ function Dashboard({ children }) {
     { text: "Teachers", icon: <TeachersIcon />, key: "teachers" },
     { text: "Exams", icon: <ExamsIcon />, key: "exams" },
     { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
-    { text: "Assignments", icon: <AssignmentIcon />, key: "assignments" },
+    // { text: "Assignments", icon: <AssignmentIcon />, key: "assignments" },
 
   ];
     const studentItems = [

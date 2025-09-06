@@ -73,6 +73,7 @@ const ExamDashboard = () => {
   const location = useLocation();
   const [dueDate, setDueDate] = useState(null);
   const [isAssigning, setIsAssigning] = useState(false);
+  const [applyFiter, setApplyFiter] = useState(false);
   // const [selectedCount, setSelectedCount] = useState(0);
   const now = new Date();
   const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
@@ -83,6 +84,8 @@ const ExamDashboard = () => {
       setSelectedGrade(location.state.selectedGrade || "");
       setSelectedSubject(location.state.selectedSubject || "");
       setSelectedState(location.state.selectedState || "");
+      setApplyFiter(location.state.applyFiter || "");
+
     }
   }, [location.state]);
  
@@ -223,8 +226,13 @@ const ExamDashboard = () => {
     });
   };
   useEffect(() => {
-    fetchExams();
-  },[selectedState, selectedSubject, selectedGrade]);
+    if(applyFiter === true){
+      fetchExams();
+      setApplyFiter(false)
+    }
+  },[applyFiter]);
+
+  console.log(applyFiter,"selectedState, selectedSubject, selectedGrade")
 
   const handleEditClick = (exam) => {
     setEditExam({ ...exam });
@@ -431,6 +439,7 @@ const ExamDashboard = () => {
         selectedGrade: selectedGrade,
         selectedSubject: selectedSubject,
         selectedState: selectedState,
+        applyFiter:true
       }
     });
   };
@@ -485,6 +494,8 @@ const ExamDashboard = () => {
     setSearchQuery("");
     // setSelectedCount(0);
 };
+
+console.log(exams,"examsexamsexamsexamsexamsexamsexams")
 
   return (
 
@@ -670,11 +681,11 @@ const ExamDashboard = () => {
         <Box display="flex" justifyContent="center" mt={4}>
           <CircularProgress />
         </Box>
-      ) : exams.length === 0 ? (
+      ) : (exams?.content?.length === 0 || exams?.length ===0) ? (
         <Box textAlign="center" mt={8}>
           <SearchIcon style={{ fontSize: 80, color: "#ccc" }} />
           <Typography variant="h6" mt={2} fontWeight="bold">
-            No exams found
+            No Exam Found
           </Typography>
           <Typography variant="body1" color="text.secondary">
             Please apply filters to view exams
@@ -683,7 +694,7 @@ const ExamDashboard = () => {
       ) : (
         <TableContainer component={Paper} sx={{ mt: 2, borderRadius: 2 }}>
           <Table>
-            <TableHead>
+            {exams?.content?.length>0 &&<TableHead>
               <TableRow>
                 <TableCell sx={{ fontWeight: "bold" }}>S.No</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Exam Name</TableCell>
@@ -696,9 +707,10 @@ const ExamDashboard = () => {
                   Options
                 </TableCell>
               </TableRow>
-            </TableHead>
+            </TableHead>}
             <TableBody>
-              {exams.map((exam, index) => (
+              
+              {exams?.content?.length>0 && exams?.content?.map((exam, index) => (
                 <TableRow key={exam.examId}>
                   <TableCell>{index + 1}</TableCell>
                   <TableCell>{exam.examName}</TableCell>
@@ -731,6 +743,13 @@ const ExamDashboard = () => {
                         onClick={() => handleDeleteClick(exam.examId)}
                       >
                         <DeleteIcon />
+                      </IconButton>
+                      <IconButton
+                        color="info"
+                        size="small"
+                        onClick={() => handleView(exam)}
+                      >
+                        <VisibilityIcon />
                       </IconButton>
                     </TableCell>
                   ) : role === "TEACHER" ? (
@@ -898,7 +917,24 @@ const ExamDashboard = () => {
             </Typography> 
                           <Flatpickr
                 value={dueDate ? dueDate : oneHourLater}
-                onClose={(dates) => setDueDate(dates && dates.length ? dates[0] : null)}
+                onClose={(dates) => {
+                  if (!dates?.length) return;
+
+                  const selectedDate = dates[0];
+                  const minAllowedTime = new Date(Date.now() + 60 * 60 * 1000);
+
+                  if (selectedDate < minAllowedTime) {
+                    Swal.fire({
+                      icon: "error",
+                      title: "Invalid Due Time",
+                      text: "Please select a date and time at least 1 hour from now.",
+                      confirmButtonText: "OK",
+                      target: document.body
+                    });
+                  } else {
+                    setDueDate(selectedDate);
+                  }
+                }}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
@@ -911,8 +947,8 @@ const ExamDashboard = () => {
                   closeOnSelect: false,
                   placeholder: "Select date and time",
                   appendTo: typeof document !== 'undefined' ? document.body : undefined,
-                  minTime: new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5),
-                  minDate: new Date()
+                  // minTime: new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5),
+                  // minDate: new Date()
                 }}
                 className="date-picker-input"
               />

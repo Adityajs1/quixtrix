@@ -31,8 +31,9 @@ const ViewQuestions = () => {
 
   const [page, setPage] = useState(1);
   const rowsPerPage = 10;
+  const role = sessionStorage.getItem("userRole");
 
-  const { selectedGrade, selectedSubject, selectedState } = location.state || {};
+  const { selectedGrade, selectedSubject, selectedState, applyFiter } = location.state || {};
 
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
@@ -102,9 +103,28 @@ const ViewQuestions = () => {
       // <Typography variant="body1">i am here</Typography>
     );
   };
+  console.log(location,"location")
   return (
-    <Box p={3}>
+    <Box px={3}>
       <style>{` .katex-html { display: none; } `}</style>
+ {   role === "ADMIN" &&   <Box  sx={{display:"flex",justifyContent:"end",justifyItems:"end"}}>
+  <Button
+  variant="contained"
+  // startIcon={<ArrowBackIcon />}
+  // onClick={() =>
+  //   navigate("/dashboard/questions", {
+  //     state: {
+  //       selectedGrade,
+  //       selectedSubject,
+  //     },
+  //   })
+  // }
+  sx={{ textTransform: "none", fontWeight: "bold" }}
+>
+  Publish
+</Button>
+     </Box>}
+
       <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
         <Button
           variant="outlined"
@@ -115,6 +135,7 @@ const ViewQuestions = () => {
                 selectedGrade,
                 selectedSubject,
                 selectedState,
+                applyFiter
               },
             })
           }
@@ -131,10 +152,12 @@ const ViewQuestions = () => {
             Subject: {subject} | Grade: {gradeLevelId} | Year: {year}
           </Typography>
         </Box>
+        <div>
 
-        <Typography variant="subtitle1" fontWeight="bold">
-          Total Questions: {questions.length}
-        </Typography>
+                <Typography variant="subtitle1" fontWeight="bold">
+                  Total Questions: {questions.length}
+                </Typography>
+        </div>
       </Box>
 
       {!loading &&
@@ -186,7 +209,7 @@ const ViewQuestions = () => {
         <Box textAlign="center" mt={8}>
           <SearchIcon style={{ fontSize: 80, color: "#ccc" }} />
           <Typography variant="h6" mt={2} fontWeight="bold">
-            No exams found
+            No Question Found
           </Typography>
         </Box>
       ) : null}

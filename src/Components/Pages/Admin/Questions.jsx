@@ -664,7 +664,7 @@ const Questions = () => {
             <TableRow>
               <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
               <TableCell align="center" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
-              <TableCell align="center" sx={{ width: 120 }}><strong>Grade Level</strong></TableCell>
+              <TableCell align="center" sx={{ width: 120 }}><strong>Grade</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
               <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
@@ -704,16 +704,27 @@ const Questions = () => {
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
                   {role === "ADMIN" ? (
-                    <TableCell align="center">
+                  <TableCell align="center">
+                    <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
                       <Tooltip title="Edit">
-                        <IconButton onClick={() => handleEditClick(q)}><EditIcon fontSize="small" color="primary" /></IconButton>
+                        <IconButton onClick={() => handleEditClick(q)}>
+                          <EditIcon fontSize="small" color="primary" />
+                        </IconButton>
                       </Tooltip>
                       <Tooltip title="Delete">
                         <IconButton onClick={() => handleDelete(q.questionId)}>
                           <DeleteIcon fontSize="small" color="error" />
                         </IconButton>
                       </Tooltip>
-                    </TableCell>
+
+                      <Tooltip title="View">
+                        <IconButton color="info" size="small" onClick={() => handleView(q)}>
+                          <VisibilityIcon />
+                        </IconButton>
+                      </Tooltip>
+                    </Box>
+                  </TableCell>
+                    
                   ) : role === "TEACHER" ? (
                     <TableCell align="center">
                       <IconButton
@@ -890,7 +901,24 @@ const Questions = () => {
               <Flatpickr
                 ref={pickerRef}
                 value={dueDate ? dueDate : oneHourLater}
-                onClose={(dates) => setDueDate(dates?.length ? dates[0] : null)}
+                onClose={(dates) => {
+                  if (!dates?.length) return;
+
+                  const selectedDate = dates[0];
+                  const minAllowedTime = new Date(Date.now() + 60 * 60 * 1000);
+
+                  if (selectedDate < minAllowedTime) {
+                    Swal.fire({
+                      icon: "error",
+                      title: "Invalid Due Time",
+                      text: "Please select a date and time at least 1 hour from now.",
+                      confirmButtonText: "OK",
+                      target: document.body
+                    });
+                  } else {
+                    setDueDate(selectedDate);
+                  }
+                }}
                 options={{
                   enableTime: true,
                   minuteIncrement: 15,
@@ -903,8 +931,8 @@ const Questions = () => {
                   closeOnSelect: false,
                   placeholder: "Select date and time",
                   appendTo: typeof document !== "undefined" ? document.body : undefined,
-                  minDate: new Date(),
-                  minTime: new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5),
+                  // minDate: new Date(), 
+                  // minTime: new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5),
 
                 }}
                 className="date-picker-input"
