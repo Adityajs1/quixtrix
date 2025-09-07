@@ -31,8 +31,9 @@ const ViewQuestion = () => {
   const [page, setPage] = useState(1);
   const rowsPerPage = 10;
 
-  const { selectedGrade, selectedSubject } = location.state || {};
+  const { selectedGrade, selectedSubject,publishQuestion, currentEditQuestion, editForm } = location.state || {};
 
+  // console.log({selectedGrade, selectedSubject,publishQuestion, currentEditQuestion, editForm})
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       
@@ -107,16 +108,19 @@ const ViewQuestion = () => {
           {role === "ADMIN" && <Button
           variant="contained"
           // startIcon={<ArrowBackIcon />}
-          // onClick={() =>
-          //   navigate("/dashboard/questions", {
-          //     state: {
-          //       selectedGrade,
-          //       selectedSubject,
-          //     },
-          //   })
-          // }
+          onClick={() =>
+            navigate("/dashboard/questions", {
+              state: {
+                selectedGrade,
+                selectedSubject,
+                publishQuestion,
+                editForm,
+                currentEditQuestion
+              },
+            })
+          }
           sx={{ textTransform: "none", fontWeight: "bold" }}
-        >
+        > 
           Publish
         </Button>}
         {role !== "ADMIN" && <Typography variant="subtitle1" fontWeight="bold">

@@ -48,7 +48,7 @@ import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.min.css';
 import 'flatpickr/dist/themes/material_blue.css';
 import { format } from "date-fns";
-
+import ChatIcon from '@mui/icons-material/Chat';
 
 
 const ExamDashboard = () => {
@@ -77,7 +77,7 @@ const ExamDashboard = () => {
   // const [selectedCount, setSelectedCount] = useState(0);
   const now = new Date();
   const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
-  
+  const [publishExam,SetpublishExam]=useState(false)
   const role = sessionStorage.getItem("userRole");
   useEffect(() => { 
     if (location.state) {
@@ -85,7 +85,8 @@ const ExamDashboard = () => {
       setSelectedSubject(location.state.selectedSubject || "");
       setSelectedState(location.state.selectedState || "");
       setApplyFiter(location.state.applyFiter || "");
-
+      setEditExam(location.state.editExam || []);
+      SetpublishExam(location.state.publishExam || false);
     }
   }, [location.state]);
  
@@ -159,7 +160,9 @@ const ExamDashboard = () => {
       if (selectedState) params.state = selectedState;
       if (selectedSubject) params.subject = selectedSubject;
       if (selectedGrade) params.gradeLevelId = selectedGrade;
-
+      if (role === "TEACHER") {
+        params.examStatus = "PUBLISHED";
+      }
       const response = await axios.get(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams",
         {
@@ -232,7 +235,7 @@ const ExamDashboard = () => {
     }
   },[applyFiter]);
 
-  console.log(applyFiter,"selectedState, selectedSubject, selectedGrade")
+  // console.log(applyFiter,"selectedState, selectedSubject, selectedGrade")
 
   const handleEditClick = (exam) => {
     setEditExam({ ...exam });
@@ -244,6 +247,13 @@ const ExamDashboard = () => {
     setEditExam(null);
   };
 
+
+  useEffect(()=>{
+    if(publishExam === true){
+      handleUpdate();
+      SetpublishExam(false);
+    }
+  },[publishExam])
   const handleUpdate = async () => {
     try {
       const { examName, year, state, subject, gradeLevelId } = editExam;
@@ -269,10 +279,13 @@ const ExamDashboard = () => {
       }
 
       setIsUpdating(true); // Show loader
-
+      const payload = {
+          ...editExam,
+          status: publishExam ? "PUBLISHED" : "DRAFT",
+        };
       await axios.put(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${editExam.examId}`,
-        editExam,
+        payload,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -428,6 +441,7 @@ const ExamDashboard = () => {
   };
 
   const handleView = (exam) => {
+    // console.log(exam,"exam")
     const query = new URLSearchParams({
       gradeLevel: exam.gradeLevelId,
       subject: exam.subject,
@@ -439,7 +453,9 @@ const ExamDashboard = () => {
         selectedGrade: selectedGrade,
         selectedSubject: selectedSubject,
         selectedState: selectedState,
-        applyFiter:true
+        applyFiter:true,
+        editExam:exam,
+        publishExam:true
       }
     });
   };
@@ -495,7 +511,7 @@ const ExamDashboard = () => {
     // setSelectedCount(0);
 };
 
-console.log(exams,"examsexamsexamsexamsexamsexamsexams")
+// console.log(exams,"examsexamsexamsexamsexamsexamsexams")
 
   return (
 
@@ -701,6 +717,7 @@ console.log(exams,"examsexamsexamsexamsexamsexamsexams")
                 <TableCell sx={{ fontWeight: "bold" }}>State</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Subject</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Grade</TableCell>
+                {role === "ADMIN" && <TableCell sx={{ fontWeight: "bold" }}>Status</TableCell>}
                 <TableCell sx={{ fontWeight: "bold" }}>Year</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Created</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }} align="center">
@@ -717,6 +734,7 @@ console.log(exams,"examsexamsexamsexamsexamsexamsexams")
                   <TableCell>{exam.state}</TableCell>
                   <TableCell>{exam.subject}</TableCell>
                   <TableCell>{exam.gradeLevelId}</TableCell>
+                  {role === "ADMIN" &&<TableCell>{exam.status ? exam?.status : "DRAFT"}</TableCell>}
                   <TableCell>{exam.year}</TableCell>
                   <TableCell>
                     {new Date(exam.createdAt).toLocaleDateString()}
@@ -749,7 +767,7 @@ console.log(exams,"examsexamsexamsexamsexamsexamsexams")
                         size="small"
                         onClick={() => handleView(exam)}
                       >
-                        <VisibilityIcon />
+                        <ChatIcon />
                       </IconButton>
                     </TableCell>
                   ) : role === "TEACHER" ? (

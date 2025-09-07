@@ -33,8 +33,8 @@ const ViewQuestions = () => {
   const rowsPerPage = 10;
   const role = sessionStorage.getItem("userRole");
 
-  const { selectedGrade, selectedSubject, selectedState, applyFiter } = location.state || {};
-
+  const { selectedGrade, selectedSubject, selectedState, applyFiter, editExam ,publishExam } = location.state || {};
+// console.log( {applyFiter, editExam ,publishExam})
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       setLoading(true);
@@ -103,26 +103,27 @@ const ViewQuestions = () => {
       // <Typography variant="body1">i am here</Typography>
     );
   };
-  console.log(location,"location")
   return (
     <Box px={3}>
       <style>{` .katex-html { display: none; } `}</style>
- {   role === "ADMIN" &&   <Box  sx={{display:"flex",justifyContent:"end",justifyItems:"end"}}>
-  <Button
-  variant="contained"
-  // startIcon={<ArrowBackIcon />}
-  // onClick={() =>
-  //   navigate("/dashboard/questions", {
-  //     state: {
-  //       selectedGrade,
-  //       selectedSubject,
-  //     },
-  //   })
-  // }
-  sx={{ textTransform: "none", fontWeight: "bold" }}
->
-  Publish
-</Button>
+    {role === "ADMIN" && <Box  sx={{display:"flex",justifyContent:"end",justifyItems:"end"}}>
+        <Button
+        variant="contained"
+        onClick={() =>
+          navigate("/dashboard/exams", {
+            state: {
+              selectedGrade,
+              selectedSubject,
+              editExam,
+              selectedState,
+              publishExam
+            },
+          })
+        }
+        sx={{ textTransform: "none", fontWeight: "bold" }}
+      >
+        Publish
+      </Button>
      </Box>}
 
       <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
@@ -153,10 +154,9 @@ const ViewQuestions = () => {
           </Typography>
         </Box>
         <div>
-
-                <Typography variant="subtitle1" fontWeight="bold">
-                  Total Questions: {questions.length}
-                </Typography>
+        <Typography variant="subtitle1" fontWeight="bold">
+          Total Questions: {questions.length}
+        </Typography>
         </div>
       </Box>
 

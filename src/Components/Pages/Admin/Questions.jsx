@@ -19,7 +19,7 @@ import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.min.css';
 import 'flatpickr/dist/themes/material_blue.css';
 import { format } from "date-fns";
-
+import ChatIcon from '@mui/icons-material/Chat';
 
 
 //import 'katex/dist/katex.min.css'; 
@@ -63,9 +63,17 @@ const Questions = () => {
   const [studentList, setStudentList] = useState([]);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [publishQuestion,setPublishQuestion]=useState(false);
+  // console.log(publishQuestion,"publishQuestion")
 
   // // Update selectAll checkbox if selectedStudents changes
-
+  useEffect(() => { 
+    if (location.state) {
+      setPublishQuestion(location.state.publishQuestion || "");
+      setEditForm(location.state.editForm || getFreshForm());
+      setCurrentEditQuestion(location.state.currentEditQuestion || null);
+    }
+  }, [location.state]);
 
   // Filtered list based on search term
   const filteredStudents = useMemo(() => studentList.filter((student) => {
@@ -286,6 +294,13 @@ const Questions = () => {
   const handleEditImageChange = (file) => {
     setEditForm(prev => ({ ...prev, image: file }));
   };
+  
+  useEffect(()=>{
+    if(publishQuestion === true){
+      handleEditSave();
+      setPublishQuestion(false);
+    }
+  },[publishQuestion,currentEditQuestion,editForm])
 
   const handleEditSave = async () => {
     const token = sessionStorage.getItem("accessToken");
@@ -310,7 +325,8 @@ const Questions = () => {
       questionType: "multiple_choice",
       dataType: "QuestionUpdateRecord",
       tag: editForm.tag || '',
-      questionAnswer: answers
+      questionAnswer: answers,
+      ...(publishQuestion ? { status: "PUBLISHED" } : {})
     };
 
     const formData = new FormData();
@@ -410,12 +426,17 @@ const Questions = () => {
     setLoading(true);
     try {
       const token = sessionStorage.getItem("accessToken");
-      const query = new URLSearchParams({
+      const queryParams = {
         gradeLevel: filters.gradeLevel,
         subject: filters.subject,
         pageNumber: 1,
-        pageSize: 100
-      }).toString();
+        pageSize: 100,
+      };
+
+      if (role === "TEACHER") {
+        queryParams.questionStatus = "PUBLISHED";
+      }
+      const query = new URLSearchParams(queryParams).toString();
 
       const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
         headers: {
@@ -460,7 +481,7 @@ const Questions = () => {
   }, [filters.gradeLevel, filters.subject]);
 
   const navigate = useNavigate();
-  const handleView = (question) => {
+  const handleView = (question, editForm, currentEditQuestion) => {
     const query = new URLSearchParams({
       gradeLevel: question.gradeLevelId,
       subject: question.subject,
@@ -469,6 +490,9 @@ const Questions = () => {
       state: {
         selectedGrade: question.gradeLevelId,
         selectedSubject: question.subject,
+        publishQuestion: true,
+        currentEditQuestion,
+        editForm
       }
     });
   };
@@ -591,6 +615,29 @@ const Questions = () => {
       calendar.removeEventListener("mousedown", stopInsideClick, true);
     }
   };
+  const handleViewClick = async (question) => {
+    const fullQuestion = await fetchQuestionById(question.questionId);
+    if (!fullQuestion || !fullQuestion.answers) return;
+
+    const mappedOptions = fullQuestion.answers.map((ans) => ({
+      label: ans.answerLetterNumber,
+      text: ans.answerText,
+    }));
+    const correct = fullQuestion.answers.find(a => a.isCorrect);
+
+    const newEditForm = {
+      question: fullQuestion.questionText,
+      subject: fullQuestion.subject,
+      difficulty: fullQuestion.difficulty,
+      gradeLevelId: fullQuestion.gradeLevelId,
+      options: mappedOptions,
+      correctOption: correct?.answerLetterNumber || '',
+      description: fullQuestion.description || '',
+      tag: fullQuestion.tag || '',
+      image: null,
+    };
+    return { newEditForm, fullQuestion };
+  };
 
   return (
     <Box sx={{ p: 3 }}>
@@ -665,6 +712,7 @@ const Questions = () => {
               <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
               <TableCell align="center" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Grade</strong></TableCell>
+              {role === "ADMIN" && <TableCell align="center" sx={{ width: 120 }}><strong>Status</strong></TableCell>}
               <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
               <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
@@ -701,6 +749,7 @@ const Questions = () => {
                     {/* {q.questionText} */}
                   </TableCell>
                   <TableCell align="center">{q.gradeLevelId}</TableCell>
+                  {role === "ADMIN" && <TableCell align="center">{q.status ? q?.status : "DRAFT"}</TableCell>}
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
                   {role === "ADMIN" ? (
@@ -718,13 +767,16 @@ const Questions = () => {
                       </Tooltip>
 
                       <Tooltip title="View">
-                        <IconButton color="info" size="small" onClick={() => handleView(q)}>
-                          <VisibilityIcon />
+                        <IconButton color="info" size="small" 
+                          onClick={async () => {
+                            const { newEditForm, fullQuestion } = await handleViewClick(q);
+                            handleView(q, newEditForm, fullQuestion);
+                          }}>
+                          <ChatIcon />
                         </IconButton>
                       </Tooltip>
                     </Box>
-                  </TableCell>
-                    
+                  </TableCell>                 
                   ) : role === "TEACHER" ? (
                     <TableCell align="center">
                       <IconButton
@@ -1302,7 +1354,7 @@ const Questions = () => {
 
           <Box mt={2}>
             <Typography>Options:</Typography>
-            {editForm.options.map((option, idx) => (
+            {editForm?.options.map((option, idx) => (
               <Box key={idx} display="flex" gap={1} mt={1}>
                 <Radio checked={editForm.correctOption === option.label} onChange={() => setEditForm(prev => ({ ...prev, correctOption: option.label }))} />
                 <Typography>{option.label}</Typography>
