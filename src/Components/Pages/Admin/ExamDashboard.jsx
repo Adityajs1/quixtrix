@@ -734,7 +734,24 @@ const ExamDashboard = () => {
                   <TableCell>{exam.state}</TableCell>
                   <TableCell>{exam.subject}</TableCell>
                   <TableCell>{exam.gradeLevelId}</TableCell>
-                  {role === "ADMIN" &&<TableCell>{exam.status ? exam?.status : "DRAFT"}</TableCell>}
+                  {role === "ADMIN" && (
+                    <TableCell align="center">
+                      <Box
+                        sx={{
+                          borderRadius: "6px",
+                          px: 1.5,
+                          py: 0.5,
+                          width: "fit-content",
+                          color: "#fff",
+                          fontWeight: "500",
+                          mx: "auto",
+                          bgcolor: exam?.status === "PUBLISHED" ? "#4CAF50" : "#9C27B0",
+                        }}
+                      >
+                        {exam.status ? exam?.status : "DRAFT"}
+                      </Box>
+                    </TableCell>
+                  )}
                   <TableCell>{exam.year}</TableCell>
                   <TableCell>
                     {new Date(exam.createdAt).toLocaleDateString()}

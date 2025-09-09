@@ -20,6 +20,7 @@ import 'flatpickr/dist/flatpickr.min.css';
 import 'flatpickr/dist/themes/material_blue.css';
 import { format } from "date-fns";
 import ChatIcon from '@mui/icons-material/Chat';
+// import Latex from 'react-latex-next';
 
 
 //import 'katex/dist/katex.min.css'; 
@@ -548,7 +549,7 @@ const Questions = () => {
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
     return isMathExpression(text) ? (
-      <BlockMath math={text} />
+      <BlockMath math={text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
     ) : (
       <Typography variant="body1">{text}</Typography>
       // <Typography variant="body1">i am here</Typography>
@@ -721,7 +722,7 @@ const Questions = () => {
           <TableBody>
             {paginatedQuestions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} align="center">No questions found</TableCell>
+                <TableCell colSpan={7} align="center">No questions found</TableCell>
               </TableRow>
             ) : (
               paginatedQuestions.map((q, idx) => (
@@ -748,8 +749,25 @@ const Questions = () => {
                     {/* </Tooltip>  */}
                     {/* {q.questionText} */}
                   </TableCell>
-                  <TableCell align="center">{q.gradeLevelId}</TableCell>
-                  {role === "ADMIN" && <TableCell align="center">{q.status ? q?.status : "DRAFT"}</TableCell>}
+                  <TableCell justifyContent="center" align="center">{q.gradeLevelId}</TableCell>
+                  {role === "ADMIN" && (
+                    <TableCell align="center">
+                      <Box
+                        sx={{
+                          borderRadius: "6px",
+                          px: 1.5,
+                          py: 0.5,
+                          width: "fit-content",
+                          color: "#fff",
+                          fontWeight: "500",
+                          mx: "auto",
+                          bgcolor: q?.status === "PUBLISHED" ? "#4CAF50" : "#9C27B0",
+                        }}
+                      >
+                        {q.status ? q?.status : "DRAFT"}
+                      </Box>
+                    </TableCell>
+                  )}
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
                   {role === "ADMIN" ? (
@@ -1108,7 +1126,8 @@ const Questions = () => {
                   {formData.question && (
                     <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
                       <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
-                      <BlockMath math={formData.question} />
+                      {/* <BlockMath math={formData.question} /> */}
+                      <BlockMath math={formData.question.replace(/ ([A-Za-z])/g, ' \\ $1')}/>
                     </Box>
                   )}
                 </>
@@ -1258,13 +1277,13 @@ const Questions = () => {
                 margin="dense"
                 error={!!errors[index]?.correctOption}
                 helperText={errors[index]?.correctOption}
-              >
+              >{console.log(formData,"formData")}
                 {formData.options
                   .filter(opt => opt.label && opt.text)
                   .map((opt, i) => (
                     <MenuItem key={i} value={opt.label}>
                       {opt.label} - {formData.subject === "Mathematics"
-                        ? <InlineMath math={opt.text} />
+                        ? <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
                         : opt.text}
                     </MenuItem>
                   ))}
@@ -1316,7 +1335,8 @@ const Questions = () => {
               {editForm.question && (
                 <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
                   <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
-                  <BlockMath math={editForm.question} />
+                  {/* <BlockMath math={editForm.question} /> */}
+                  <BlockMath math={editForm.question.replace(/ ([A-Za-z])/g, ' \\ $1')}/>
                 </Box>
               )}
             </>
@@ -1391,12 +1411,12 @@ const Questions = () => {
             value={editForm.correctOption}
             onChange={handleEditChange}
             margin="dense"
-          >
+          >{console.log(editForm,"editForm")}
             {editForm.options
               .filter(opt => opt.label && opt.text)
               .map((opt, i) => (
                 <MenuItem key={i} value={opt.label}>
-                  {opt.label} - <InlineMath math={opt.text} />
+                  {opt.label} : <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
                 </MenuItem>
               ))}
           </TextField>

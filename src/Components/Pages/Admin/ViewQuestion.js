@@ -74,7 +74,7 @@ const ViewQuestion = () => {
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
     return isMathExpression(text) ? (
-      <BlockMath math={text} />
+      <BlockMath math={text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
     ) : (
       <Typography variant="body1">{text}</Typography>
       // <Typography variant="body1">i am here</Typography>
@@ -120,6 +120,7 @@ const ViewQuestion = () => {
             })
           }
           sx={{ textTransform: "none", fontWeight: "bold" }}
+          disabled={question?.status}
         > 
           Publish
         </Button>}

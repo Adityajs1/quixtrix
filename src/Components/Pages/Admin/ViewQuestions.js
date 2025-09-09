@@ -32,6 +32,7 @@ const ViewQuestions = () => {
   const [page, setPage] = useState(1);
   const rowsPerPage = 10;
   const role = sessionStorage.getItem("userRole");
+  const [examData,setExamData]=useState([])
 
   const { selectedGrade, selectedSubject, selectedState, applyFiter, editExam ,publishExam } = location.state || {};
 // console.log( {applyFiter, editExam ,publishExam})
@@ -55,6 +56,7 @@ const ViewQuestions = () => {
         setSubject(subject);
         setGradeLevelId(gradeLevelId);
         setYear(year || "N/A");
+        setExamData(exam);
 
         const response = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
@@ -74,6 +76,8 @@ const ViewQuestions = () => {
     };
     fetchAssignedQuestions();
   }, [examId]);
+
+  console.log(examData,"examexamexam")
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -97,7 +101,7 @@ const ViewQuestions = () => {
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
     return isMathExpression(text) ? (
-      <BlockMath math={text} />
+      <BlockMath math={text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
     ) : (
       <Typography variant="body1">{text}</Typography>
       // <Typography variant="body1">i am here</Typography>
@@ -120,6 +124,7 @@ const ViewQuestions = () => {
             },
           })
         }
+        disabled={examData?.status}
         sx={{ textTransform: "none", fontWeight: "bold" }}
       >
         Publish
