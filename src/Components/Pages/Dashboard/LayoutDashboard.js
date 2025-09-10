@@ -180,6 +180,8 @@ function Dashboard({ children }) {
   ];
     const studentItems = [
     { text: "Assignments", icon: <AssignmentIcon />, key: "assignments" },
+        { text: "Exams", icon: <ExamsIcon />, key: "exams" },
+    { text: "Questions", icon: <MenuBookIcon />, key: "questions" },
 
   ];
   const teacherItems = [

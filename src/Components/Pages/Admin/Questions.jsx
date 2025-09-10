@@ -20,14 +20,14 @@ import 'flatpickr/dist/flatpickr.min.css';
 import 'flatpickr/dist/themes/material_blue.css';
 import { format } from "date-fns";
 import ChatIcon from '@mui/icons-material/Chat';
+import { renderQuestion } from "../../Utils/Mathjs";
 // import Latex from 'react-latex-next';
+// import { MathJax } from "better-react-mathjax";
 
 
 //import 'katex/dist/katex.min.css'; 
 
-const config = {
-  loader: { load: ["input/tex", "output/chtml"] },
-};
+
 
 
 
@@ -323,7 +323,7 @@ const Questions = () => {
       questionText: editForm.question,
       difficulty: editForm.difficulty,
       description: editForm.description || '',
-      questionType: "multiple_choice",
+      questionType: "multiple_choice_single",
       dataType: "QuestionUpdateRecord",
       tag: editForm.tag || '',
       questionAnswer: answers,
@@ -383,7 +383,7 @@ const Questions = () => {
       const questionObj = {
         questionText: form.question,
         difficulty: form.difficulty,
-        questionType: "multiple_choice",
+        questionType: "multiple_choice_single",
         dataType: "QuestionRequestMetadata",
         answers: answers,
         subject: form.subject,
@@ -640,6 +640,7 @@ const Questions = () => {
     return { newEditForm, fullQuestion };
   };
 
+
   return (
     <Box sx={{ p: 3 }}>
          <style>{`
@@ -737,7 +738,10 @@ const Questions = () => {
                   }}>
                     {/* {//isMath(q.questionText) ? ( */}
                     {/* { //<Tooltip title={q.questionText}> */}
-                    <QuestionRenderer text={q.questionText} />
+                    {/* <QuestionRenderer text={q.questionText} /> */}
+                    <div style={{ fontSize: "16px", fontFamily: "Arial" }}>
+                            {renderQuestion(q.questionText)}
+                    </div>
                     {/* // </Tooltip> */}
                     {/* ) : ( */}
                     {/* <p>{q.questionText}</p> */}
@@ -813,7 +817,22 @@ const Questions = () => {
                       </IconButton>
                     </TableCell>
                   ) : (
-                    "N/A"
+                <TableCell align="center">
+                  <Button
+                    variant="contained"
+                    color="info"
+                    size="small"
+                    sx={{
+                      maxWidth: 120,        
+                      whiteSpace: "nowrap",
+                      fontWeight: "semibold"
+                    }}
+                    // startIcon={<AssignmentIndIcon />}
+                    onClick={() => console.log("Assigned")}
+                  >
+                    Assign to me
+                  </Button>
+                </TableCell>
                   )}
                 </TableRow>
               ))
@@ -1127,7 +1146,10 @@ const Questions = () => {
                     <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
                       <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
                       {/* <BlockMath math={formData.question} /> */}
-                      <BlockMath math={formData.question.replace(/ ([A-Za-z])/g, ' \\ $1')}/>
+                      {/* <BlockMath math={formData.question.replace(/ ([A-Za-z])/g, ' \\ $1')}/> */}
+                      <div style={{ fontSize: "16px", fontFamily: "Arial" }}>
+                            {renderQuestion(formData.question)}
+                      </div>
                     </Box>
                   )}
                 </>
@@ -1282,8 +1304,11 @@ const Questions = () => {
                   .filter(opt => opt.label && opt.text)
                   .map((opt, i) => (
                     <MenuItem key={i} value={opt.label}>
-                      {opt.label} - {formData.subject === "Mathematics"
-                        ? <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
+                      <span>{opt.label}</span> - {formData.subject === "Mathematics"
+                        // ? <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
+                        ?  <span style={{ fontSize: "16px", fontFamily: "Arial" }}>
+                            {renderQuestion(opt.text)}
+                      </span>
                         : opt.text}
                     </MenuItem>
                   ))}
@@ -1336,7 +1361,10 @@ const Questions = () => {
                 <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
                   <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
                   {/* <BlockMath math={editForm.question} /> */}
-                  <BlockMath math={editForm.question.replace(/ ([A-Za-z])/g, ' \\ $1')}/>
+                      <div style={{ fontSize: "16px", fontFamily: "Arial" }}>
+                            {renderQuestion(editForm.question)}
+                      </div>
+                  {/* <BlockMath  math={editForm.question.replace(/ ([A-Za-z])/g, ' \\ $1')}/> */}
                 </Box>
               )}
             </>
@@ -1416,7 +1444,12 @@ const Questions = () => {
               .filter(opt => opt.label && opt.text)
               .map((opt, i) => (
                 <MenuItem key={i} value={opt.label}>
-                  {opt.label} : <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
+                  {/* {opt.label} : <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} /> */}
+                  <span>{opt.label}</span> : 
+                   <span style={{ fontSize: "16px", fontFamily: "Arial" }}>
+                            {renderQuestion(opt.text)}
+                      </span>
+
                 </MenuItem>
               ))}
           </TextField>

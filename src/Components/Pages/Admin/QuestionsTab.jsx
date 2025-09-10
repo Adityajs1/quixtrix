@@ -21,6 +21,9 @@ import {
   List,
   ListItem,
   ListItemText,
+  CardContent,
+  Card,
+  Divider,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import InfoIcon from "@mui/icons-material/Info";
@@ -31,7 +34,8 @@ import { PlayArrow } from "@mui/icons-material";
 import ExamAttempt from "../ExamAttempt/ExamAttempt";
 import { getUserRole, handleSessionExpired } from "../../../API/Auth";
 import CloseIcon from "@mui/icons-material/Close";
-
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import SentimentDissatisfiedIcon from '@mui/icons-material/SentimentDissatisfied';
 
 
 const styles = {
@@ -448,6 +452,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                       <IconButton
                         sx={styles.iconButton}
                         onClick={() => handleDetails(row)}
+                        disabled={row?.attempts === 0}
                       >
                         <InfoIcon fontSize="small" />
                       </IconButton>
@@ -472,7 +477,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
         />
       </TableContainer>
 
-      <Dialog
+      {/* <Dialog
         open={!!selectedRow}
         onClose={handleClose}
         maxWidth="sm"
@@ -542,7 +547,55 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
         <DialogActions>
           <Button onClick={handleClose}>Close</Button>
         </DialogActions>
-      </Dialog>
+      </Dialog> */}
+          <Dialog open={!!selectedRow} onClose={handleClose}>
+      <Card
+        sx={{
+          minWidth: 300,
+          // borderRadius: 3,
+          boxShadow: 2,
+        }}
+      >
+        <CardContent sx={{ background:selectedRow?.score > 40? 'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)':'linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%)', color: 'white' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Typography variant="subtitle2" fontWeight="bold">
+                 {selectedRow?.score > 40 ? "Passed" : "Failed"}
+                </Typography>
+                <IconButton sx={{ color: 'white' }} onClick={handleClose} size="small">
+                  <CloseIcon />
+                </IconButton>
+              </Box>
+              <Divider
+            sx={{
+              borderColor: 'white',
+              borderBottomWidth: 1,
+              // opacity: 0.5,
+              mb: 2,
+              mt:1
+            }}
+          />
+          <Typography variant="h2" fontWeight="light" mb={1}>
+            {selectedRow?.score || "30"}%
+          </Typography>
+          <Typography variant="body2" mb={2}>
+            Score
+          </Typography>
+        </CardContent>
+        <Box sx={{ bgcolor: '#FAFAFA', textAlign: 'center', py: 3, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}>
+                {selectedRow?.score > 40 ? (
+            <EmojiEventsIcon color="primary" fontSize="large" />
+          ) : (
+            <SentimentDissatisfiedIcon color="error" fontSize="large" />
+          )}
+          <Typography variant="subtitle1" color="text.primary" fontWeight="bold">
+            {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"BETTER LUCK NEXT TIME!"}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+           {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"Keep practicing!"}
+          </Typography>
+        </Box>
+      </Card>
+    </Dialog>
       <Dialog
         open={examStartPopup}
         onClose={handleCloseExamStartPopup}

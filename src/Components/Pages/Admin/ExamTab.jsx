@@ -21,6 +21,9 @@ import {
   List,
   ListItem,
   ListItemText,
+  Card,
+  CardContent,
+  Divider,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import InfoIcon from "@mui/icons-material/Info";
@@ -31,6 +34,13 @@ import { getUserRole, handleSessionExpired } from "../../../API/Auth";
 import { PlayArrow } from "@mui/icons-material";
 import ExamAttempt from "../ExamAttempt/ExamAttempt";
 import CloseIcon from "@mui/icons-material/Close";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import ErrorIcon from "@mui/icons-material/Error";
+import SchoolIcon from "@mui/icons-material/School";
+import ReplayIcon from "@mui/icons-material/Replay";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import SentimentDissatisfiedIcon from '@mui/icons-material/SentimentDissatisfied';
+
 const styles = {
   tableContainer: {
     maxHeight: "calc(100vh - 230px)",
@@ -113,6 +123,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
+  console.log(selectedRow,"selectedRow")
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -185,6 +196,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
             answerId: a.answerId,
             answerText: a.answerText,
             isCorrect: a.isCorrect,
+            answerLetterNumber:a.answerLetterNumber
           })),
           correctAnswerId: q.answers.find((a) => a.isCorrect)?.answerId || null,
         }));
@@ -354,6 +366,7 @@ console.log("Exam Data Question:", examName);
             </TableRow>
           </TableHead>
           <TableBody>
+            {console.log(examData,"examData")}
             {loading ? (
               <TableRow>
                 <TableCell colSpan={8} align="center" sx={{ py: 10 }}>
@@ -448,6 +461,8 @@ console.log("Exam Data Question:", examName);
                       <IconButton
                         onClick={() => handleDetails(row)}
                         sx={styles.iconButton}
+                        disabled={row?.attempts === 0}
+                        
                       >
                         <InfoIcon fontSize="small" />
                       </IconButton>
@@ -473,7 +488,7 @@ console.log("Exam Data Question:", examName);
         />
       </TableContainer>
 
-      <Dialog
+      {/* <Dialog
         open={!!selectedRow}
         onClose={handleClose}
         maxWidth="sm"
@@ -541,7 +556,58 @@ console.log("Exam Data Question:", examName);
         <DialogActions>
           <Button onClick={handleClose}>Close</Button>
         </DialogActions>
-      </Dialog>
+      </Dialog> */}
+      
+
+    <Dialog open={!!selectedRow} onClose={handleClose}>
+      <Card
+        sx={{
+          minWidth: 300,
+          // borderRadius: 3,
+          boxShadow: 2,
+        }}
+      >
+        <CardContent sx={{ background:selectedRow?.score > 40? 'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)':'linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%)', color: 'white' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Typography variant="subtitle2" fontWeight="bold">
+                 {selectedRow?.score > 40 ? "Passed" : "Failed"}
+                </Typography>
+                <IconButton sx={{ color: 'white' }} onClick={handleClose} size="small">
+                  <CloseIcon />
+                </IconButton>
+              </Box>
+              <Divider
+            sx={{
+              borderColor: 'white',
+              borderBottomWidth: 1,
+              // opacity: 0.5,
+              mb: 2,
+              mt:1
+            }}
+          />
+          <Typography variant="h2" fontWeight="light" mb={1}>
+            {selectedRow?.score || "30"}%
+          </Typography>
+          <Typography variant="body2" mb={2}>
+            Score
+          </Typography>
+        </CardContent>
+        <Box sx={{ bgcolor: '#FAFAFA', textAlign: 'center', py: 3, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}>
+                {selectedRow?.score > 40 ? (
+            <EmojiEventsIcon color="primary" fontSize="large" />
+          ) : (
+            <SentimentDissatisfiedIcon color="error" fontSize="large" />
+          )}
+          <Typography variant="subtitle1" color="text.primary" fontWeight="bold">
+            {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"BETTER LUCK NEXT TIME!"}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+           {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"Keep practicing!"}
+          </Typography>
+        </Box>
+      </Card>
+    </Dialog>
+
       <Dialog
         open={examStartPopup}
         onClose={handleCloseExamStartPopup}

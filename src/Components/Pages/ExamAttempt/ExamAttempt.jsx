@@ -88,21 +88,35 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
       target: document.body
     }).then((result) => {
       if (result.isConfirmed) {
-        const payload = [
-        {
-          time: new Date().toISOString(),
-          examId: String(selectedRowData?.exam?.examId),
-          Answers: Object.keys(selectedAnswers).map((Id) => {
-            const question = activeQuiz[Id];
-            return {
-              questionId: String(question?.questionId || Id),
-              correctAnswerId: String(question.correctAnswerId),
-              selectedAnswerId: String(selectedAnswers[Id]),
-            };
-          }),
-        },
-      ];
-      axios.post(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teacher/${teacherId}/students/${selectedRowData?.studentId}/evaluations`, payload)
+      //   const payload = [
+      //   {
+      //     time: new Date().toISOString(),
+      //     examId: String(selectedRowData?.exam?.examId),
+      //     Answers: Object.keys(selectedAnswers).map((Id) => {
+      //       const question = activeQuiz[Id];
+      //       return {
+      //         questionId: String(question?.questionId || Id),
+      //         correctAnswerId: String(question.correctAnswerId),
+      //         selectedAnswerId: String(selectedAnswers[Id]),
+      //       };
+      //     }),
+      //   },
+      // ];
+      const payload = {
+        answers: Object.keys(selectedAnswers).map((Id) => {
+          const question = activeQuiz[Id];
+          const selectedAnswerId = selectedAnswers[Id];
+    const selectedOption = question?.options.find(
+      (option) => option.answerId === selectedAnswerId
+    )?.answerLetterNumber || "";
+          return {
+            questionId: Number(question?.questionId || Id),
+            selectedOption: String(selectedOption)
+          };
+        }),
+        attemptNumber: 1
+};
+      axios.post(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${selectedRowData?.studentId}/exam-assignments/${selectedRowData?.assignmentId}/exams/${selectedRowData?.exam?.examId}/evaluate`, payload)
         .then((res) => {
           Swal.fire({
             title: "Submitted!",
@@ -154,6 +168,7 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
   }, [examDataQuestion]);
 
   // console.log("Active Quiz:",selectedRowData?.studentId, activeQuiz,selectedAnswers);
+  console.log({selectedRowData,selectedAnswers,activeQuiz},"selectedRowData")
 
   return (
     <Dialog fullScreen open TransitionComponent={Transition}>

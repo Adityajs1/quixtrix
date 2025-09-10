@@ -734,6 +734,7 @@ const ExamDashboard = () => {
                   <TableCell>{exam.state}</TableCell>
                   <TableCell>{exam.subject}</TableCell>
                   <TableCell>{exam.gradeLevelId}</TableCell>
+                  {role === "ADMIN" &&<TableCell>{exam.status ? exam?.status : "DRAFT"}</TableCell>}
                   {role === "ADMIN" && (
                     <TableCell align="center">
                       <Box
@@ -805,7 +806,22 @@ const ExamDashboard = () => {
                       </IconButton>
                     </TableCell>
                   ) : (
-                    "N/A"
+                  <TableCell align="center">
+                    <Button
+                      variant="contained"
+                      color="info"
+                      size="small"
+                      sx={{
+                        maxWidth: 120,        
+                        whiteSpace: "nowrap",
+                        fontWeight: "semibold"
+                      }}
+                      // startIcon={<AssignmentIndIcon />}
+                      onClick={() => console.log("Assigned")}
+                    >
+                      Assign to me
+                    </Button>
+                  </TableCell>
                   )}
                 </TableRow>
               ))}
