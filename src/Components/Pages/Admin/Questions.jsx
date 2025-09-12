@@ -640,6 +640,53 @@ const Questions = () => {
     return { newEditForm, fullQuestion };
   };
 
+  const handleAssignToMeClick = async (questionId) => {
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "This action cannot be undone!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, Assign it!",
+    });
+  
+    if (!result.isConfirmed) return;
+  
+    const token = sessionStorage.getItem("accessToken");
+    const teacherId = sessionStorage.getItem("teacherAccountId");
+    const studentId = sessionStorage.getItem("studentAccountId");
+  
+    const payload = {
+      assignmentType: "QUESTION",
+      examIds: [0], 
+      questionIds: [questionId],
+      dueDate: dueDate instanceof Date
+        ? dueDate.toISOString()
+        : oneHourLater.toISOString(),
+    };
+  
+    try {
+      const response = await axios.post(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/self-assignments`,
+        payload,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+  
+      if (response.status === 200 || response.status === 201) {
+        Swal.fire("Assigned!", "The exam has been Assigned.", "success");
+      }
+    } catch (error) {
+      if (error.response && error.response.status === 401) {
+        handleSessionExpired();
+      } else {
+        console.error(error);
+        Swal.fire("Error", "Something went wrong!", "error");
+      }
+    }
+  };
 
   return (
     <Box sx={{ p: 3 }}>
@@ -828,7 +875,7 @@ const Questions = () => {
                       fontWeight: "semibold"
                     }}
                     // startIcon={<AssignmentIndIcon />}
-                    onClick={() => console.log("Assigned")}
+                    onClick={() => handleAssignToMeClick(q.questionId)}
                   >
                     Assign to me
                   </Button>

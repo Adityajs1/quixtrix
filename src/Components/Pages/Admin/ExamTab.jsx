@@ -339,6 +339,7 @@ console.log("Exam Data Question:", examName);
               {[
                 ...(role !== "STUDENT" ? ["Student Name"] : []),
                 "Exam",
+                "Assigned By",
                 "Grade Level",
                 "Subject",
                 "State",
@@ -395,6 +396,9 @@ console.log("Exam Data Question:", examName);
                   )}
                   <TableCell sx={{...styles.tableCell,textTransform: "uppercase"}}>
                     {row.exam?.examName || "N/A"}
+                  </TableCell>                  
+                  <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
+                    {row.assignmentOrigin || "N/A"}
                   </TableCell>
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
                     {row.exam?.gradeLevelId || "N/A"}

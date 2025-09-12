@@ -337,6 +337,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
               {[
                 ...(role !== "STUDENT" ? ["Student Name"] : []),
                 "Question",
+                "Assigned By",
                 "Grade Level",
                 "Subject",
                 "State",
@@ -390,6 +391,9 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                   )}
                   <TableCell sx={styles.tableCell}>
                     {row.questions?.[0]?.questionText || "N/A"}
+                  </TableCell>                  
+                  <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
+                    {row.assignmentOrigin || "N/A"}
                   </TableCell>
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
                     {row.questions?.[0]?.gradeLevelId || "N/A"}
