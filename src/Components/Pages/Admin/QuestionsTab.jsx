@@ -32,10 +32,12 @@ import { format } from "date-fns";
 import axios from "axios";
 import { PlayArrow } from "@mui/icons-material";
 import ExamAttempt from "../ExamAttempt/ExamAttempt";
+import QuestionAttempt from "../QuestionAttempt/QuestionAttempt";
 import { getUserRole, handleSessionExpired } from "../../../API/Auth";
 import CloseIcon from "@mui/icons-material/Close";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import SentimentDissatisfiedIcon from '@mui/icons-material/SentimentDissatisfied';
+import { renderQuestion } from "../../Utils/Mathjs";
 
 
 const styles = {
@@ -138,6 +140,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   }, [page, rowsPerPage, selectedSubject]);
 
   const fetchQuestions = async (pageNumber = 0, pageSize = 25) => {
+    console.log('tabvalue ',tabValue);
     try {
       setLoading(true);
       let baseUrl = "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1";
@@ -172,6 +175,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const [examName, setExamName] = useState("");
 
   const fetchExamsQuestion = async (id) => {
+    
     try {
       setLoadingQuestion(true);
       const questionId = id?.questions?.[0]?.questionId;
@@ -256,6 +260,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
     }
   };
   const handleExamStudent = (row) => {
+    console.log('selectedrowdata ', row);
     fetchExamsQuestion(row);
     setSelectedRowData(row);
     setExamStartPopup(true);
@@ -337,7 +342,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
               {[
                 ...(role !== "STUDENT" ? ["Student Name"] : []),
                 "Question",
-                "Assigned By",
+                ...(role == "STUDENT" ? ["Assigned By"] : []),
                 "Grade Level",
                 "Subject",
                 "State",
@@ -390,11 +395,14 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                     </TableCell>
                   )}
                   <TableCell sx={styles.tableCell}>
-                    {row.questions?.[0]?.questionText || "N/A"}
-                  </TableCell>                  
+                    
+                    {renderQuestion(row.questions?.[0]?.questionText || "N/A")}
+                  </TableCell>  
+                  {role == "STUDENT" && (                
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
                     {row.assignmentOrigin || "N/A"}
                   </TableCell>
+                  )}
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
                     {row.questions?.[0]?.gradeLevelId || "N/A"}
                   </TableCell>
@@ -704,7 +712,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
 
       {startExmaOpen && (
         <div style={{ width: "100%" }}>
-          <ExamAttempt tabValue={tabValue} examName={examName} examDataQuestion={examDataQuestion} handToggle={handleToggle} />
+          <QuestionAttempt tabValue={tabValue} examName={examName} examDataQuestion={examDataQuestion} handToggle={handleToggle} selectedRowData={selectedRowDataQuestion} />
         </div>
       )}
     </>
