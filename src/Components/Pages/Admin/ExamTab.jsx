@@ -355,6 +355,7 @@ console.log("Exam Data Question:", examName);
                     textAlign:
                       header === "Status" ||
                       header === "Action" ||
+                      header === "Assigned By" ||
                       header === "Grade Level"
                         ? "center"
                         : "start",

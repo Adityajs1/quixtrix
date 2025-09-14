@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 import axios from "axios";
+import { renderQuestion } from "../../Utils/Mathjs";
 
 const Transition = (props) => <Slide direction="up" {...props} />;
 
@@ -223,7 +224,7 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
               <Box display="flex" alignItems="center" mb={2}>
                 <Box sx={styles.questionNumber}>{current + 1}</Box>
                 <Typography variant="h6">
-                  {activeQuiz[current]?.question}
+                  {renderQuestion(activeQuiz[current]?.question)}
                 </Typography>
               </Box>
               <RadioGroup
