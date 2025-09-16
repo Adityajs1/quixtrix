@@ -123,7 +123,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const [examData, setExamData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
-  console.log(selectedRow,"selectedRow")
+  const [examResult, setExamResult] = useState(null);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -214,7 +214,6 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       setLoadingQuestion(false);
     }
   };
-console.log("Exam Data Question:", examName);
   const handleDelete = async (row) => {
     // console.log("Delete Exam ID:", id);
     const token = sessionStorage.getItem("accessToken");
@@ -253,8 +252,35 @@ console.log("Exam Data Question:", examName);
     }
   };
 
-  const handleDetails = (row) => setSelectedRow(row);
-  const handleClose = () => setSelectedRow(null);
+  const handleDetails = async (row) => {
+      console.log('row ',row);
+      const token = sessionStorage.getItem("accessToken");
+      try {
+        setLoading(true);
+        const response = await fetch(
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${row?.assignmentId}/exams/${row?.exam?.examId}/answers`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+        if (response.status === 401) {
+          handleSessionExpired();
+          return;
+        }
+        if (!response.ok) throw new Error("Failed to get question result");
+        // Swal.fire("Deleted!", `Question ${row?.questions[0]?.questionText} deleted successfully.`, "success");
+        // fetchQuestions(page, rowsPerPage);
+        const data = await response.json();
+        setExamResult(data);
+        setSelectedRow(row);
+        console.log('response ',data);
+      } catch (error) {
+        Swal.fire("Error", "Could not delete the question", "error");
+      } finally {
+        setLoading(false);
+      }
+    };
+  const handleClose = () => setExamResult(null);
   const handleExamStudent = (row) => {
     setSelectedRowData(row);
     fetchExamsQuestion(row?.exam?.examId);
@@ -461,6 +487,7 @@ console.log("Exam Data Question:", examName);
                         <IconButton
                           onClick={() => handleExamStudent(row)}
                           sx={styles.iconButton}
+                          disabled={row?.attempts >= 1}
                         >
                           <PlayArrow fontSize="small" />
                         </IconButton>
@@ -566,7 +593,7 @@ console.log("Exam Data Question:", examName);
       </Dialog> */}
       
 
-    <Dialog open={!!selectedRow} onClose={handleClose}>
+    <Dialog open={!!examResult} onClose={handleClose}>
       <Card
         sx={{
           minWidth: 300,
@@ -574,10 +601,16 @@ console.log("Exam Data Question:", examName);
           boxShadow: 2,
         }}
       >
-        <CardContent sx={{ background:selectedRow?.score > 40? 'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)':'linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%)', color: 'white' }}>
+        <CardContent sx={{ background:examResult?.scorePercent == null
+    ? "grey"
+    : examResult?.scorePercent > 60
+    ? "linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)"
+    : examResult?.scorePercent > 40
+    ? "linear-gradient(135deg, #ffd06b 0%, #ff8e53 100%)"
+    : "linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%)", color: 'white' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Typography variant="subtitle2" fontWeight="bold">
-                 {selectedRow?.score > 40 ? "Passed" : "Failed"}
+                 {examResult?.scorePercent > 80 ? "Excellent " : examResult?.scorePercent > 60 ? "Good " :examResult?.scorePercent > 40 ? "Average " : "Need Improvement"}
                 </Typography>
                 <IconButton sx={{ color: 'white' }} onClick={handleClose} size="small">
                   <CloseIcon />
@@ -593,10 +626,19 @@ console.log("Exam Data Question:", examName);
             }}
           />
           <Typography variant="h2" fontWeight="light" mb={1}>
-            {selectedRow?.score || "30"}%
+            {examResult?.scorePercent || ""}%
           </Typography>
           <Typography variant="body2" mb={2}>
             Score
+          </Typography>
+          <Typography variant="body2" mb={2}>
+            Total Question : {examResult?.totalQuestions || ""}
+          </Typography>
+          <Typography variant="body2" mb={2}>
+            Correct Answers : {examResult?.correctCount || ""}
+          </Typography>
+          <Typography variant="body2" mb={2}>
+            Attempt At : {formatDate(examResult?.submittedAt)}
           </Typography>
         </CardContent>
         <Box sx={{ bgcolor: '#FAFAFA', textAlign: 'center', py: 3, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}>

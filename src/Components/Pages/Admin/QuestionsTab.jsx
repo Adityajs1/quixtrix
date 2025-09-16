@@ -122,6 +122,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const [questionData, setQuestionData] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
+  const [QuestionResult,setQuestionResult] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const teacherId = sessionStorage.getItem("teacherAccountId") || 1000033;
@@ -216,10 +217,38 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
 
   console.log("Exam Data Question:", examDataQuestion,examName);
 
-  const handleDetails = (row) => setSelectedRow(row);
+  const handleDetails = async (row) => {
+    const token = sessionStorage.getItem("accessToken");
+    try {
+      setLoading(true);
+      const response = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/question-assignments/${row?.assignmentId}/questions/${row?.questions[0]?.questionId}/answer`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      if (response.status === 401) {
+        handleSessionExpired();
+        return;
+      }
+      if (!response.ok) throw new Error("Failed to get question result");
+      // Swal.fire("Deleted!", `Question ${row?.questions[0]?.questionText} deleted successfully.`, "success");
+      // fetchQuestions(page, rowsPerPage);
+      const data = await response.json();
+      setQuestionResult(data);
+      setSelectedRow(row);
+      console.log('response ',data);
+    } catch (error) {
+      Swal.fire("Error", "Could not delete the question", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const handleClose = () => setSelectedRow(null);
-
+  const handleClose = () => {
+    setSelectedRow(null);
+    setQuestionResult(null);
+  }
   const formatDate = (date) => date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-";
   const handleDelete = async (row) => {
     console.log("Delete Question ID:", row);
@@ -259,6 +288,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
       setLoading(false);
     }
   };
+
   const handleExamStudent = (row) => {
     console.log('selectedrowdata ', row);
     fetchExamsQuestion(row);
@@ -457,6 +487,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                         <IconButton
                           onClick={() => handleExamStudent(row)}
                           sx={styles.iconButton}
+                          disabled={row?.attempts >= 1}
                         >
                           <PlayArrow fontSize="small" />
                         </IconButton>
@@ -560,7 +591,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
           <Button onClick={handleClose}>Close</Button>
         </DialogActions>
       </Dialog> */}
-          <Dialog open={!!selectedRow} onClose={handleClose}>
+          <Dialog open={!!QuestionResult} onClose={handleClose}>
       <Card
         sx={{
           minWidth: 300,
@@ -568,10 +599,11 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
           boxShadow: 2,
         }}
       >
-        <CardContent sx={{ background:selectedRow?.score > 40? 'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)':'linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%)', color: 'white' }}>
+        {console.log('QuestionResult ',QuestionResult)}
+        <CardContent sx={{ background:QuestionResult?.feedback != 'Incorrect' ? 'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)':'linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%)', color: 'white' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Typography variant="subtitle2" fontWeight="bold">
-                 {selectedRow?.score > 40 ? "Passed" : "Failed"}
+                 {QuestionResult?.feedback != 'Incorrect' ? "Passed" : "Failed"}
                 </Typography>
                 <IconButton sx={{ color: 'white' }} onClick={handleClose} size="small">
                   <CloseIcon />
@@ -587,23 +619,26 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
             }}
           />
           <Typography variant="h2" fontWeight="light" mb={1}>
-            {selectedRow?.score || "30"}%
+            {QuestionResult?.feedback || ""}
           </Typography>
           <Typography variant="body2" mb={2}>
-            Score
+            Attempt : {QuestionResult?.attemptsCount || 1}
+          </Typography>
+          <Typography variant="body2" mb={2}>
+            Attempt At : {formatDate(QuestionResult?.answeredAt)}
           </Typography>
         </CardContent>
         <Box sx={{ bgcolor: '#FAFAFA', textAlign: 'center', py: 3, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}>
-                {selectedRow?.score > 40 ? (
+                {QuestionResult?.feedback != 'Incorrect' ? (
             <EmojiEventsIcon color="primary" fontSize="large" />
           ) : (
             <SentimentDissatisfiedIcon color="error" fontSize="large" />
           )}
           <Typography variant="subtitle1" color="text.primary" fontWeight="bold">
-            {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"BETTER LUCK NEXT TIME!"}
+            {QuestionResult?.feedback != 'Incorrect' ? "YOU ARE AMAZING!" :"BETTER LUCK NEXT TIME!"}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-           {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"Keep practicing!"}
+           {QuestionResult?.feedback != 'Incorrect' ? "YOU ARE AMAZING!" :"Keep practicing!"}
           </Typography>
         </Box>
       </Card>

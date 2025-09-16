@@ -109,7 +109,7 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
           const selectedAnswerId = selectedAnswers[Id];
     const selectedOption = question?.options.find(
       (option) => option.answerId === selectedAnswerId
-    )?.answerLetterNumber || "";
+    )?.answerLetterNumber || "null";
           return {
             questionId: Number(question?.questionId || Id),
             selectedOption: String(selectedOption)
