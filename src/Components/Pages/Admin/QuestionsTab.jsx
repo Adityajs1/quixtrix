@@ -220,7 +220,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const handleDetails = async (row) => {
     const token = sessionStorage.getItem("accessToken");
     try {
-      setLoading(true);
+      //setLoading(true);
       const response = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/question-assignments/${row?.assignmentId}/questions/${row?.questions[0]?.questionId}/answer`,
         {

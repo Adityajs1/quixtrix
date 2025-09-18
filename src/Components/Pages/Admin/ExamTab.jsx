@@ -253,10 +253,10 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   };
 
   const handleDetails = async (row) => {
-      console.log('row ',row);
+      //console.log('row ',row);
       const token = sessionStorage.getItem("accessToken");
       try {
-        setLoading(true);
+        //setLoading(true);
         const response = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${row?.assignmentId}/exams/${row?.exam?.examId}/answers`,
           {
@@ -275,7 +275,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
         setSelectedRow(row);
         console.log('response ',data);
       } catch (error) {
-        Swal.fire("Error", "Could not delete the question", "error");
+        Swal.fire("Error", "Could not get the question result", "error");
       } finally {
         setLoading(false);
       }
@@ -480,6 +480,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
                         <IconButton
                           onClick={() => handleDelete(row)}
                           sx={styles.deleteButton}
+                          disabled={row?.attempts >= 1}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
