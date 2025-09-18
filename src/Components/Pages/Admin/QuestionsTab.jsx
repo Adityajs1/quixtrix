@@ -221,8 +221,9 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
     const token = sessionStorage.getItem("accessToken");
     try {
       //setLoading(true);
+      console.log('row ',row);
       const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/question-assignments/${row?.assignmentId}/questions/${row?.questions[0]?.questionId}/answer`,
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${row?.studentId}/question-assignments/${row?.assignmentId}/questions/${row?.questions[0]?.questionId}/answer`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -430,7 +431,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                   </TableCell>  
                   {role == "STUDENT" && (                
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
-                    {row.assignmentOrigin || "N/A"}
+                    <Box sx={styles.statusBox}>{row.assignmentOrigin || "N/A"}</Box>
                   </TableCell>
                   )}
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
@@ -480,6 +481,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                           onClick={() =>
                             handleDelete(row)
                           }
+                          disabled={row?.attempts >= 1}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>

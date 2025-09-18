@@ -258,7 +258,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       try {
         //setLoading(true);
         const response = await fetch(
-          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${row?.assignmentId}/exams/${row?.exam?.examId}/answers`,
+          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${row?.studentId}/exam-assignments/${row?.assignmentId}/exams/${row?.exam?.examId}/answers`,
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -426,7 +426,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
                   </TableCell>     
                   {role == "STUDENT" && (             
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
-                    {row.assignmentOrigin || "N/A"}
+                    <Box sx={styles.statusBox}>{row.assignmentOrigin || "N/A"}</Box>
                   </TableCell>
                   )}
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
@@ -627,16 +627,16 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
             }}
           />
           <Typography variant="h2" fontWeight="light" mb={1}>
-            {examResult?.scorePercent || ""}%
+            {examResult?.scorePercent || "0"}%
           </Typography>
           <Typography variant="body2" mb={2}>
             Score
           </Typography>
           <Typography variant="body2" mb={2}>
-            Total Question : {examResult?.totalQuestions || ""}
+            Total Question : {examResult?.totalQuestions || "0"}
           </Typography>
           <Typography variant="body2" mb={2}>
-            Correct Answers : {examResult?.correctCount || ""}
+            Correct Answers : {examResult?.correctCount || "0"}
           </Typography>
           <Typography variant="body2" mb={2}>
             Attempt At : {formatDate(examResult?.submittedAt)}
