@@ -173,6 +173,23 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
   const formatTime = (seconds) =>
     `${Math.floor(seconds / 60)}:${seconds % 60 < 10 ? "0" : ""}${seconds % 60}`;
 
+  const handleExit = () => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "Do you really want to exit? Your progress might not be saved.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Exit",
+      cancelButtonText: "No, Stay",
+      target: document.body
+    }).then((result) => {
+      if (result.isConfirmed) {
+        if (refreshAssignments) refreshAssignments();
+        handToggle(false); 
+      }
+    });
+  };
+
   // useEffect(() => {
   //   if (timeLeft === 0) {
   //     Swal.fire({
@@ -237,6 +254,13 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
               sx={{ background: "#fff", color: "#2196f3", fontWeight: "bold" }}
             >
               Submit
+            </Button>
+            <Button
+              variant="outlined"
+              onClick={handleExit}
+              sx={{ background: "#fff", color: "red", fontWeight: "bold" }}
+            >
+              Exit
             </Button>
           </Box>
         </Toolbar>

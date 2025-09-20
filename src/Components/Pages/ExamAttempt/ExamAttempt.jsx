@@ -75,6 +75,23 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
 
     return () => clearInterval(timer);
   }, []);
+
+  const handleExit = () => {
+      Swal.fire({
+        title: "Are you sure?",
+        text: "Do you really want to exit? Your progress might not be saved.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, Exit",
+        cancelButtonText: "No, Stay",
+        target: document.body
+      }).then((result) => {
+        if (result.isConfirmed) {
+          if (refreshAssignments) refreshAssignments();
+          handToggle(false); 
+        }
+      });
+    };
   // useEffect(() => {
   //   if (timeLeft <= 0) return;
   //   const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
@@ -84,6 +101,42 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
   const handleOptionChange = (option) => {
     setSelectedAnswers({ ...selectedAnswers, [current]: option });
   };
+
+  const [checkedQuestions, setCheckedQuestions] = useState({}); 
+  const [correctAnswers, setCorrectAnswers] = useState({});     
+
+
+
+const handleCheckAnswer = () => {
+  const studentId = selectedRowData?.studentId;
+  const assignmentId = selectedRowData?.assignmentId;
+  const examId = selectedRowData?.exam?.examId;
+  const questionId = activeQuiz[current]?.questionId;
+
+  const submittedAnswerId = selectedAnswers[current];
+  if (!submittedAnswerId) return;
+
+  axios.post(
+    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${assignmentId}/exams/${examId}/questions/${questionId}/evaluate`,
+    { submittedAnswer: activeQuiz[current]?.options.find(opt => opt.answerId === submittedAnswerId)?.answerLetterNumber }
+  )
+  .then((res) => {
+    setCorrectAnswers(prev => ({ ...prev, [current]: res.data.correctAnswerId }));
+    setCheckedQuestions(prev => ({ ...prev, [current]: true }));
+  })
+  .catch((err) => {
+    console.error(err);
+    Swal.fire({
+      title: "Error",
+      text: "Could not fetch correct answer. Try again.",
+      icon: "error",
+      confirmButtonText: "OK",
+      target: document.body,
+    });
+  });
+};
+
+
 
   const handleNext = () => setCurrent((prev) => prev + 1);
   const handlePrev = () => setCurrent((prev) => prev - 1);
@@ -195,7 +248,7 @@ const payload = {
   }, [examDataQuestion]);
 
   // console.log("Active Quiz:",selectedRowData?.studentId, activeQuiz,selectedAnswers);
-  console.log({selectedRowData,selectedAnswers,activeQuiz},"selectedRowData")
+  //console.log({selectedRowData,selectedAnswers,activeQuiz},"selectedRowData")
 
   return (
     <Dialog fullScreen open TransitionComponent={Transition}>
@@ -239,6 +292,13 @@ const payload = {
             >
               Submit
             </Button>
+            <Button
+              variant="outlined"
+              onClick={handleExit}
+              sx={{ background: "#fff", color: "red", fontWeight: "bold" }}
+            >
+              Exit
+            </Button>
           </Box>
         </Toolbar>
       </AppBar>
@@ -253,7 +313,7 @@ const payload = {
                   {renderQuestion(activeQuiz[current]?.question)}
                 </Typography>
               </Box>
-              <RadioGroup
+              {/* <RadioGroup
                 value={selectedAnswers[current] || ""}
                 onChange={(e) => handleOptionChange(Number(e.target.value))}
               >
@@ -274,6 +334,47 @@ const payload = {
                     />
                   </Box>
                 ))}
+              </RadioGroup> */}
+              <RadioGroup
+                value={selectedAnswers[current] || ""}
+                onChange={(e) => handleOptionChange(Number(e.target.value))}
+              >
+                {activeQuiz[current]?.options?.map((option) => {
+                  const isSelected = selectedAnswers[current] === option.answerId;
+                  const isCheckedForCurrent = checkedQuestions[current];
+                  const correctAnswerForCurrent = correctAnswers[current];
+                  const isCorrect = correctAnswerForCurrent === option.answerLetterNumber;
+                  const isWrong = isCheckedForCurrent && isSelected && !isCorrect;
+
+                  return (
+                    <Box
+                      key={option.answerId}
+                      sx={{
+                        border: isCorrect
+                          ? "2px solid #4CAF50"
+                          : isWrong
+                          ? "2px solid red"
+                          : "1px solid #ccc",
+                        borderRadius: "6px",
+                        mb: 1,
+                        p: "4px 8px",
+                        pointerEvents: isCheckedForCurrent ? "none" : "auto",
+                      }}
+                    >
+                      <FormControlLabel
+                        value={option.answerId}
+                        control={
+                          <Radio
+                            sx={{ "&.Mui-checked": { color: "#4CAF50" }, p: 0.5 }}
+                            disabled={isCheckedForCurrent}
+                          />
+                        }
+                        label={option.answerText}
+                        sx={styles.optionLabel}
+                      />
+                    </Box>
+                  );
+                })}
               </RadioGroup>
               <Box
                 mt={2}
@@ -304,6 +405,13 @@ const payload = {
                       Next
                     </Button>
                   )}
+                  <Button
+                    variant="outlined"
+                    onClick={handleCheckAnswer}
+                    disabled={!selectedAnswers[current] || checkedQuestions[current]}
+                  >
+                    Check Answer
+                  </Button>
                 </Box>
               </Box>
             </>
