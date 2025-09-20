@@ -134,6 +134,10 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const [examStartPopup, setExamStartPopup] = useState(false);
   const [startExmaOpen, setStartExamOpen] = useState(false);
   const [loadingQuestion, setLoadingQuestion] = useState(false);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [openDetails, setOpenDetails] = useState(false);
+  const [assignments, setAssignments] = useState([]);
+
   const formatDate = (date) =>
     date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-";
   const manualExit = useRef(false);
@@ -256,7 +260,9 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       //console.log('row ',row);
       const token = sessionStorage.getItem("accessToken");
       try {
-        //setLoading(true);
+        setSelectedRow(row);   
+        setOpenDetails(true);
+        setLoadingDetails(true);
         const response = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${row?.studentId}/exam-assignments/${row?.assignmentId}/exams/${row?.exam?.examId}/answers`,
           {
@@ -277,10 +283,16 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       } catch (error) {
         Swal.fire("Error", "Could not get the question result", "error");
       } finally {
-        setLoading(false);
+        setLoadingDetails(false);
       }
     };
-  const handleClose = () => setExamResult(null);
+  const handleClose = () => 
+    {
+      setOpenDetails(false);
+      setSelectedRow(null);
+      setExamResult(null);
+      setLoadingDetails(false);
+    }
   const handleExamStudent = (row) => {
     setSelectedRowData(row);
     fetchExamsQuestion(row?.exam?.examId);
@@ -594,7 +606,12 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       </Dialog> */}
       
 
-    <Dialog open={!!examResult} onClose={handleClose}>
+    <Dialog open={openDetails} onClose={handleClose}>
+      {loadingDetails ? (
+          <Box display="flex" justifyContent="center" alignItems="center" height="200px" p={3}>
+            <CircularProgress size={40} />
+          </Box>
+        ) : examResult ? (
       <Card
         sx={{
           minWidth: 300,
@@ -627,7 +644,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
             }}
           />
           <Typography variant="h2" fontWeight="light" mb={1}>
-            {examResult?.scorePercent || "0"}%
+            {examResult?.scorePercent.toFixed(2) || "0"}%
           </Typography>
           <Typography variant="body2" mb={2}>
             Score
@@ -656,6 +673,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
           </Typography>
         </Box>
       </Card>
+      ) : null}
     </Dialog>
 
       <Dialog
@@ -759,7 +777,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       </Dialog>
       {startExmaOpen && (
         <div style={{ width: "100%" }}>
-          <ExamAttempt examName={examName} selectedRowData={selectedRowData} examDataQuestion={examDataQuestion} tabValue={tabValue} handToggle={handleToggle} />
+          <ExamAttempt examName={examName} selectedRowData={selectedRowData} examDataQuestion={examDataQuestion} tabValue={tabValue} handToggle={handleToggle} refreshAssignments={fetchExams} />
         </div>
       )}
     </>

@@ -62,16 +62,24 @@ const styles = {
   navButton: { minWidth: 120 },
 };
 
-const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, selectedRowData }) => {
+const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, selectedRowData, refreshAssignments }) => {
   const [current, setCurrent] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
-  const [timeLeft, setTimeLeft] = useState(tabValue === 0 ? 300 : 60);
+  //const [timeLeft, setTimeLeft] = useState(tabValue === 0 ? 300 : 60);
   const teacherId = sessionStorage.getItem("teacherAccountId");
+  const [timeLeft, setTimeLeft] = useState(0);
   useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev + 1); 
+    }, 1000);
+
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, []);
+  // useEffect(() => {
+  //   if (timeLeft <= 0) return;
+  //   const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
+  //   return () => clearInterval(timer);
+  // }, [timeLeft]);
 
   const handleOptionChange = (option) => {
     setSelectedAnswers({ ...selectedAnswers, [current]: option });
@@ -143,6 +151,7 @@ const payload = {
             confirmButtonText: "OK",
             target: document.body,
           }).then(() => {
+            if (refreshAssignments) refreshAssignments();
             handToggle(false);
           });
         })
@@ -165,21 +174,21 @@ const payload = {
   const formatTime = (seconds) =>
     `${Math.floor(seconds / 60)}:${seconds % 60 < 10 ? "0" : ""}${seconds % 60}`;
 
-  useEffect(() => {
-    if (timeLeft === 0) {
-      Swal.fire({
-        title: "Time's Up!",
-        text: "Your exam time is over.",
-        icon: "warning",
-        confirmButtonText: "SUBMIT",
-        allowOutsideClick: false,
-        target: document.body
-      }).then(() => {
-        // handToggle(false);
-        submitPopup();
-      });
-    }
-  }, [timeLeft, handToggle]);
+  // useEffect(() => {
+  //   if (timeLeft === 0) {
+  //     Swal.fire({
+  //       title: "Time's Up!",
+  //       text: "Your exam time is over.",
+  //       icon: "warning",
+  //       confirmButtonText: "SUBMIT",
+  //       allowOutsideClick: false,
+  //       target: document.body
+  //     }).then(() => {
+  //       // handToggle(false);
+  //       submitPopup();
+  //     });
+  //   }
+  // }, [timeLeft, handToggle]);
 
   const activeQuiz = useMemo(() => {
     return examDataQuestion.length > 0 ? examDataQuestion : [];

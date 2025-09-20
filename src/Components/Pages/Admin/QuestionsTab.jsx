@@ -135,6 +135,9 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const role = getUserRole();
   const studentId = sessionStorage.getItem("studentAccountId");
   const [loadingQuestion, setLoadingQuestion] = useState(false);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [openDetails, setOpenDetails] = useState(false);
+  const [assignments, setAssignments] = useState([]);
   
   useEffect(() => {
     fetchQuestions(page, rowsPerPage);
@@ -220,7 +223,9 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const handleDetails = async (row) => {
     const token = sessionStorage.getItem("accessToken");
     try {
-      //setLoading(true);
+      setSelectedRow(row);        
+      setOpenDetails(true);       
+      setLoadingDetails(true);
       console.log('row ',row);
       const response = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${row?.studentId}/question-assignments/${row?.assignmentId}/questions/${row?.questions[0]?.questionId}/answer`,
@@ -242,13 +247,15 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
     } catch (error) {
       Swal.fire("Error", "Could not delete the question", "error");
     } finally {
-      setLoading(false);
+      setLoadingDetails(false);
     }
   };
 
   const handleClose = () => {
+    setOpenDetails(false);
     setSelectedRow(null);
     setQuestionResult(null);
+    setLoadingDetails(false);
   }
   const formatDate = (date) => date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-";
   const handleDelete = async (row) => {
@@ -593,7 +600,12 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
           <Button onClick={handleClose}>Close</Button>
         </DialogActions>
       </Dialog> */}
-          <Dialog open={!!QuestionResult} onClose={handleClose}>
+          <Dialog open={openDetails} onClose={handleClose}>
+            {loadingDetails ? (
+    <Box display="flex" justifyContent="center" alignItems="center" height="200px" p={3}>
+      <CircularProgress size={40} />
+    </Box>
+  ) : QuestionResult ? (
       <Card
         sx={{
           minWidth: 300,
@@ -601,7 +613,6 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
           boxShadow: 2,
         }}
       >
-        {console.log('QuestionResult ',QuestionResult)}
         <CardContent sx={{ background:QuestionResult?.feedback != 'Incorrect' ? 'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)':'linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%)', color: 'white' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Typography variant="subtitle2" fontWeight="bold">
@@ -644,6 +655,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
           </Typography>
         </Box>
       </Card>
+      ) : null}
     </Dialog>
       <Dialog
         open={examStartPopup}
@@ -749,7 +761,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
 
       {startExmaOpen && (
         <div style={{ width: "100%" }}>
-          <QuestionAttempt tabValue={tabValue} examName={examName} examDataQuestion={examDataQuestion} handToggle={handleToggle} selectedRowData={selectedRowDataQuestion} />
+          <QuestionAttempt tabValue={tabValue} examName={examName} examDataQuestion={examDataQuestion} handToggle={handleToggle} selectedRowData={selectedRowDataQuestion} refreshAssignments={fetchQuestions} />
         </div>
       )}
     </>

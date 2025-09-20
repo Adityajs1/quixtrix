@@ -25,10 +25,15 @@ const ForgotPassword = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from || "/login"; // fallback to /login
+  const from = location.state?.from || "/login";
+  const handlePrevStep = () => {
+    setActiveStep((prev) => prev - 1);
+  };
+
 
   const handleSendCode = async () => {
     try {
+      setActiveStep(1);
       await axios.post(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes",
         {},
@@ -41,7 +46,7 @@ const ForgotPassword = () => {
       );
       setSuccess("Code sent to your email.");
       setError("");
-      setActiveStep(1);
+      
     } catch (err) {
       setError("Failed to send code.");
       setSuccess("");
@@ -93,6 +98,7 @@ const ForgotPassword = () => {
       setSuccess("");
     }
   };
+
 
   return (
     <Box
@@ -181,7 +187,16 @@ const ForgotPassword = () => {
             Your password has been successfully changed.
           </Typography>
         )}
-
+        {activeStep > 0 && activeStep < 3 && (
+          <Button
+            variant="outlined"
+            fullWidth
+            sx={{ mt: 2 }}
+            onClick={handlePrevStep}
+          >
+            Previous Step
+          </Button>
+        )}
         {error && (
           <Typography color="error" mt={2}>
             {error}
