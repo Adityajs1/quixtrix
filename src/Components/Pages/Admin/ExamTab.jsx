@@ -467,7 +467,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
                     {row.exam?.examName || "N/A"}
                   </TableCell>     
                   {role == "STUDENT" && (             
-                  <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
+                  <TableCell sx={{ ...styles.tableCell, textAlign: "center", align:"center" }}>
                     <Box sx={styles.statusBox}>{row.assignmentOrigin || "N/A"}</Box>
                   </TableCell>
                   )}

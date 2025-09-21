@@ -465,7 +465,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                     {renderQuestion(row.questions?.[0]?.questionText || "N/A")}
                   </TableCell>  
                   {role == "STUDENT" && (                
-                  <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
+                  <TableCell sx={{ ...styles.tableCell, textAlign: "center", align:"center" }}>
                     <Box sx={styles.statusBox}>{row.assignmentOrigin || "N/A"}</Box>
                   </TableCell>
                   )}
