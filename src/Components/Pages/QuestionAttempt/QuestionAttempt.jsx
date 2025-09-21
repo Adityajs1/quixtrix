@@ -85,7 +85,26 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
   const handleOptionChange = (option) => {
     setSelectedAnswers({ ...selectedAnswers, [current]: option });
   };
+  const updateQuestionStatus = async (teacherId, studentId, assignmentId, status, examDuration = "0") => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
 
+      const payload = {
+        assignmentType: "QUESTION",
+        status: status,
+        examDuration: String(examDuration),
+      };
+
+      await axios.patch(url, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      console.log(`Status updated → ${status}`);
+    } catch (error) {
+      console.error("Failed to update status", error);
+    }
+  };
   const handleNext = () => setCurrent((prev) => prev + 1);
   const handlePrev = () => setCurrent((prev) => prev - 1);
   const submitPopup = () => {
@@ -149,6 +168,13 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
               confirmButtonText: "OK",
               target: document.body,
             }).then(() => {
+              updateQuestionStatus(
+                teacherId,
+                selectedRowData?.studentId,
+                selectedRowData?.assignmentId,
+                "COMPLETED",
+                timeLeft
+              );
               if (refreshAssignments) refreshAssignments();
               handToggle(false);
             });
@@ -184,6 +210,13 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
       target: document.body
     }).then((result) => {
       if (result.isConfirmed) {
+        updateQuestionStatus(
+          teacherId,
+          selectedRowData?.studentId,
+          selectedRowData?.assignmentId,
+          "PAUSE",
+          timeLeft
+        );
         if (refreshAssignments) refreshAssignments();
         handToggle(false); 
       }

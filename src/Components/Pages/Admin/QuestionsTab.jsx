@@ -178,6 +178,26 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const [examDataQuestion, setExamDataQuestion] = useState([]);
   const [examName, setExamName] = useState("");
 
+  const updateQuestionStatus = async (assignmentId, status, examDuration = null) => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
+
+      const payload = {
+        assignmentType: "QUESTION",
+        status: status,
+        examDuration: examDuration || "0" 
+      };
+
+      await axios.patch(url, payload, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      console.log(`Status updated to ${status}`);
+    } catch (error) {
+      console.error("Failed to update status", error);
+    }
+  };
   const fetchExamsQuestion = async (id) => {
     
     try {
@@ -332,6 +352,10 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const handleCloseExamPopup = () => {
     setExamStartPopup(false);
     setStartExamOpen(true);
+    updateQuestionStatus(
+      selectedRowDataQuestion?.assignmentId,
+      "STARTED"
+    );
     setTimeout(() => {
       startFullscreen();
     }, 500);
@@ -353,6 +377,10 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
         }).then((result) => {
           if (result.isConfirmed) {
             startFullscreen();
+          }
+          else
+          {
+            updateQuestionStatus(selectedRowDataQuestion.assignmentId, "PAUSE");
           }
         });
       }

@@ -87,6 +87,13 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
         target: document.body
       }).then((result) => {
         if (result.isConfirmed) {
+          updateExamStatus(
+            teacherId,
+            selectedRowData?.studentId,
+            selectedRowData?.assignmentId,
+            "PAUSE",
+            timeLeft
+          );
           if (refreshAssignments) refreshAssignments();
           handToggle(false); 
         }
@@ -106,6 +113,26 @@ const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, select
   const [correctAnswers, setCorrectAnswers] = useState({});     
 
 
+const updateExamStatus = async (teacherId, studentId, assignmentId, status, examDuration = "0") => {
+  try {
+    const token = sessionStorage.getItem("accessToken");
+    const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
+
+    const payload = {
+      assignmentType: "EXAM",
+      status: status,
+      examDuration: String(examDuration),
+    };
+
+    await axios.patch(url, payload, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    console.log(`Status updated → ${status}`);
+  } catch (error) {
+    console.error("Failed to update status", error);
+  }
+};
 
 const handleCheckAnswer = () => {
   const studentId = selectedRowData?.studentId;
@@ -204,6 +231,13 @@ const payload = {
             confirmButtonText: "OK",
             target: document.body,
           }).then(() => {
+            updateExamStatus(
+              teacherId,
+              selectedRowData?.studentId,
+              selectedRowData?.assignmentId,
+              "COMPLETED",
+              timeLeft
+            );
             if (refreshAssignments) refreshAssignments();
             handToggle(false);
           });

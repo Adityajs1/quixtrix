@@ -333,6 +333,10 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
     // fetchExamsQuestion(); 
     setExamStartPopup(false);
     setStartExamOpen(true);
+    updateExamStatus(
+      selectedRowData?.assignmentId,
+      "STARTED"
+    );
     setTimeout(() => {
       startFullscreen();
     }, 500);
@@ -344,6 +348,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
           manualExit.current = false;
           return;
         }
+        
         Swal.fire({
           title: "Fullscreen Exit",
           text: "You need to be in fullscreen to continue the exam.",
@@ -354,6 +359,10 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
         }).then((result) => {
           if (result.isConfirmed) {
             startFullscreen();
+          }
+          else
+          {
+            updateExamStatus(selectedRowData.assignmentId, "PAUSE");
           }
         });
       }
@@ -367,6 +376,27 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const handleCloseExamStartPopup = () => {
     setExamStartPopup(false);
   }
+  const updateExamStatus = async (assignmentId, status, examDuration = null) => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
+
+      const payload = {
+        assignmentType: "EXAM",
+        status: status,
+        examDuration: examDuration || "0" 
+      };
+
+      await axios.patch(url, payload, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      console.log(`Status updated to ${status}`);
+    } catch (error) {
+      console.error("Failed to update status", error);
+    }
+  };
+
 
   return (
     <>
