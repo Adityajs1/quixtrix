@@ -110,6 +110,7 @@ const ViewQuestions = () => {
   return (
     <Box px={3}>
       <style>{` .katex-html { display: none; } `}</style>
+      
     {role === "ADMIN" && <Box  sx={{display:"flex",justifyContent:"end",justifyItems:"end"}}>
         <Button
         variant="contained"
@@ -188,15 +189,26 @@ const ViewQuestions = () => {
                   <Box
                     key={idx}
                     sx={{
-                      border: isCorrect ? "2px solid green" : "1px solid #ccc",
+                      border:
+                        role === "ADMIN" || role === "TEACHER"
+                          ? isCorrect
+                            ? "2px solid green"
+                            : "1px solid #ccc"
+                          : "none",
                       borderRadius: 2,
-                      backgroundColor: isCorrect ? "#e6f4ea" : "transparent",
+                      backgroundColor:
+                      role === "ADMIN" || role === "TEACHER"
+                      ? 
+                      isCorrect 
+                      ? "#e6f4ea" 
+                      : "transparent"
+                      : "none",
                       mb: 1,
                       p: 1.5,
                     }}
                   >
                     <FormControlLabel
-                      value={opt.answerLetterNumber}
+                      value={role === "ADMIN" || role === "TEACHER" ? opt.answerLetterNumber : null}
                       control={<Radio disabled />}
                       label={`${opt.answerLetterNumber}. ${opt.answerText}`}
                     />

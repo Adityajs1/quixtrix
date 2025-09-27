@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -33,6 +34,7 @@ import axios from "axios";
 import { getUserRole, handleSessionExpired } from "../../../API/Auth";
 import { PlayArrow } from "@mui/icons-material";
 import ExamAttempt from "../ExamAttempt/ExamAttempt";
+import ViewExamResults from "../ViewExamResults/ViewExamResults";
 import CloseIcon from "@mui/icons-material/Close";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
@@ -133,10 +135,12 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const role = getUserRole();
   const [examStartPopup, setExamStartPopup] = useState(false);
   const [startExmaOpen, setStartExamOpen] = useState(false);
+  const [viewExamResult, setViewExamResult] = useState(false);
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [openDetails, setOpenDetails] = useState(false);
   const [assignments, setAssignments] = useState([]);
+  const navigate = useNavigate();
 
   const formatDate = (date) =>
     date ? format(new Date(date), "dd MMM yyyy, hh:mm a") : "-";
@@ -376,6 +380,17 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
   const handleCloseExamStartPopup = () => {
     setExamStartPopup(false);
   }
+
+  const handleViewExamDetails = () => {
+    setLoadingDetails(true);
+    setTimeout(() => {
+      navigate("/dashboard/exam-results", {
+        state: { examResult, selectedRow }, // pass data to next page
+      });
+      setLoadingDetails(false);
+    }, 500);
+  }
+
   const updateExamStatus = async (assignmentId, status, examDuration = null) => {
     try {
       const token = sessionStorage.getItem("accessToken");
@@ -396,6 +411,24 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       console.error("Failed to update status", error);
     }
   };
+  {loadingDetails && (
+  <Box
+    sx={{
+      position: "fixed",
+      top: 0,
+      left: 0,
+      width: "100vw",
+      height: "100vh",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      bgcolor: "rgba(255,255,255,0.7)",
+      zIndex: 2000,
+    }}
+  >
+    <CircularProgress size={60} />
+  </Box>
+)}
 
 
   return (
@@ -467,8 +500,9 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
                     {row.exam?.examName || "N/A"}
                   </TableCell>     
                   {role == "STUDENT" && (             
-                  <TableCell sx={{ ...styles.tableCell, textAlign: "center", align:"center" }}>
-                    <Box sx={styles.statusBox}>{row.assignmentOrigin || "N/A"}</Box>
+                  <TableCell sx={{ ...styles.tableCell, display: "flex", justifyContent: "center",
+                      alignItems: "center", }}>
+                    <Box sx={{...styles.statusBox, textAlign: "center"}}>{row.assignmentOrigin || "N/A"}</Box>
                   </TableCell>
                   )}
                   <TableCell sx={{ ...styles.tableCell, textAlign: "center" }}>
@@ -500,7 +534,7 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
                           statusColors.Default.color,
                       }}
                     >
-                      {row.status}
+                      {row.status == 'PAUSE'? 'STARTED' : row.status}
                     </Box>
                   </TableCell>
                   <TableCell
@@ -698,8 +732,15 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
           <Typography variant="subtitle1" color="text.primary" fontWeight="bold">
             {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"BETTER LUCK NEXT TIME!"}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-           {selectedRow?.score > 40 ? "YOU ARE AMAZING!" :"Keep practicing!"}
+          <Typography>
+            <Button
+                variant="contained"
+                color="success"
+                onClick={() => handleViewExamDetails()}
+                sx={{ px: 4 }}
+              >
+                View Details
+            </Button>
           </Typography>
         </Box>
       </Card>
@@ -808,6 +849,11 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       {startExmaOpen && (
         <div style={{ width: "100%" }}>
           <ExamAttempt examName={examName} selectedRowData={selectedRowData} examDataQuestion={examDataQuestion} tabValue={tabValue} handToggle={handleToggle} refreshAssignments={fetchExams} />
+        </div>
+      )}
+      {viewExamResult && (
+        <div style={{ width: "100%" }}>
+          <ViewExamResults examResult={examResult} selectedRow={selectedRow} />
         </div>
       )}
     </>

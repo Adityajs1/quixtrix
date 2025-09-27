@@ -30,6 +30,7 @@ import ViewQuestions from "./Components/Pages/Admin/ViewQuestions";
 import ViewQuestion from "./Components/Pages/Admin/ViewQuestion";
 import ExamDashboard from "./Components/Pages/Admin/ExamDashboard";
 import Assignments from "./Components/Pages/Admin/Assignments";
+import ViewExamResults from "./Components/Pages/ViewExamResults/ViewExamResults";
 
 const isAuthenticated = () => {
   const token = sessionStorage.getItem("accessToken");
@@ -135,9 +136,11 @@ function App() {
                 element={<AssignedQuestionsPage />}
               />
               <Route path="/dashboard/view-questions/:examId" element={<ViewQuestions />} />
+              
               <Route path="/dashboard/view-question/:questionId" element={<ViewQuestion />} />
               <Route path="teacher-details/:teacherId" element={<TeacherDetails />} />
               <Route path="assignments" element={<Assignments />} />
+              <Route path="/dashboard/exam-results" element={<ViewExamResults />} />
             </Route>
 
             <Route

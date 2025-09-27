@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/flatpickr.min.css';
 import 'flatpickr/dist/themes/material_blue.css';
@@ -865,7 +866,7 @@ const Questions = () => {
                     </TableCell>
                   ) : (
                 <TableCell align="center">
-                  <Button
+                  {/* <Button
                     variant="contained"
                     color="info"
                     size="small"
@@ -878,7 +879,21 @@ const Questions = () => {
                     onClick={() => handleAssignToMeClick(q.questionId)}
                   >
                     Assign to me
-                  </Button>
+                  </Button> */}
+                  <IconButton
+                        color="info"
+                        size="small"
+                        onClick={() => handleAssignToMeClick(q.questionId)}
+                      >
+                        <AddCircleOutlineIcon />
+                  </IconButton>
+                  <IconButton
+                        color="info"
+                        size="small"
+                        onClick={() => handleView(q)}
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
                 </TableCell>
                   )}
                 </TableRow>

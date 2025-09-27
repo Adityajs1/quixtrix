@@ -37,6 +37,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import GavelIcon from '@mui/icons-material/Hardware';
 import { FormControl, InputLabel } from "@mui/material";
 import axios from "axios";
@@ -858,7 +859,7 @@ const handleAssignToMeClick = async (examId) => {
                     </TableCell>
                   ) : (
                   <TableCell align="center">
-                    <Button
+                    {/* <Button
                       variant="contained"
                       color="info"
                       size="small"
@@ -871,7 +872,21 @@ const handleAssignToMeClick = async (examId) => {
                       onClick={() => handleAssignToMeClick(exam.examId)}
                     >
                       Assign to me
-                    </Button>
+                    </Button> */}
+                    <IconButton
+                        color="info"
+                        size="small"
+                        onClick={() => handleAssignToMeClick(exam.examId)}
+                    >
+                      <AddCircleOutlineIcon />
+                    </IconButton>
+                    <IconButton
+                        color="info"
+                        size="small"
+                        onClick={() => handleView(exam)}
+                      >
+                        <VisibilityIcon />
+                      </IconButton>
                   </TableCell>
                   )}
                 </TableRow>

@@ -191,36 +191,36 @@ const handleCheckAnswer = () => {
       //     }),
       //   },
       // ];
-//       const payload = {
-//         answers: Object.keys(selectedAnswers).map((Id) => {
-//           const question = activeQuiz[Id];
-//           const selectedAnswerId = selectedAnswers[Id];
-//     const selectedOption = question?.options.find(
-//       (option) => option.answerId === selectedAnswerId
-//     )?.answerLetterNumber || "null";
-//           return {
-//             questionId: Number(question?.questionId || Id),
-//             selectedOption: String(selectedOption)
-//           };
-//         }),
-//         attemptNumber: 1
-// };
-const payload = {
-  answers: activeQuiz.map((question) => {
-    const selectedAnswerId = selectedAnswers[String(question.questionId)];
-
-    // match type safely (convert both to string)
+      const payload = {
+        answers: Object.keys(selectedAnswers).map((Id) => {
+          const question = activeQuiz[Id];
+          const selectedAnswerId = selectedAnswers[Id];
     const selectedOption = question?.options.find(
-      (option) => String(option.answerId) === String(selectedAnswerId)
-    )?.answerLetterNumber || null;
-
-    return {
-      questionId: Number(question?.questionId),
-      selectedOption: selectedOption,
-    };
-  }),
-  attemptNumber: 1,
+      (option) => option.answerId === selectedAnswerId
+    )?.answerLetterNumber || "null";
+          return {
+            questionId: Number(question?.questionId || Id),
+            selectedOption: String(selectedOption)
+          };
+        }),
+        attemptNumber: 1
 };
+// const payload = {
+//   answers: activeQuiz.map((question) => {
+//     const selectedAnswerId = selectedAnswers[String(question.questionId)];
+
+//     // match type safely (convert both to string)
+//     const selectedOption = question?.options.find(
+//       (option) => String(option.answerId) === String(selectedAnswerId)
+//     )?.answerLetterNumber || null;
+
+//     return {
+//       questionId: Number(question?.questionId),
+//       selectedOption: selectedOption,
+//     };
+//   }),
+//   attemptNumber: 1,
+// };
 
       axios.post(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${selectedRowData?.studentId}/exam-assignments/${selectedRowData?.assignmentId}/exams/${selectedRowData?.exam?.examId}/evaluate`, payload)
         .then((res) => {

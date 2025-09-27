@@ -465,7 +465,8 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                     {renderQuestion(row.questions?.[0]?.questionText || "N/A")}
                   </TableCell>  
                   {role == "STUDENT" && (                
-                  <TableCell sx={{ ...styles.tableCell, textAlign: "center", align:"center" }}>
+                  <TableCell sx={{ ...styles.tableCell, display: "flex", justifyContent: "center",
+                      alignItems: "center", }}>
                     <Box sx={styles.statusBox}>{row.assignmentOrigin || "N/A"}</Box>
                   </TableCell>
                   )}
@@ -498,7 +499,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
                           statusColors.Default.color,
                       }}
                     >
-                      {row.status}
+                      {row.status == 'PAUSE'? 'STARTED' : row.status}
                     </Box>
                   </TableCell>
                   <TableCell sx={styles.tableCell}>
