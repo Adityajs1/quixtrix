@@ -116,7 +116,8 @@ const styles = {
 };
 const statusColors = {
   ASSIGNED: { bg: "#fe5d61", color: "#fff" },
-  PENDING: { bg: "#ffc90e", color: "#fff" },
+  STARTED: { bg: "#ffc90e", color: "#fff" },
+  PAUSE: { bg: "#ffc90e", color: "#fff" },
   COMPLETED: { bg: "#4fd356ff", color: "#fff" },
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
@@ -598,76 +599,6 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
           rowsPerPageOptions={[25, 50]}
         />
       </TableContainer>
-
-      {/* <Dialog
-        open={!!selectedRow}
-        onClose={handleClose}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>Exam Details</DialogTitle>
-        <DialogContent dividers>
-          <Collapse in={!!selectedRow} timeout={500} unmountOnExit>
-            <Box sx={styles.dialogBox}>
-              <Box className="detail-item">
-                <span className="detail-label">Student:</span>
-                <span className="detail-value">
-                  {selectedRow?.firstName} {selectedRow?.lastName}
-                </span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Exam Name:</span>
-                <span className="detail-value">
-                  {selectedRow?.exam?.examName}
-                </span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Grade Level:</span>
-                <span className="detail-value">
-                  {selectedRow?.exam?.gradeLevelId}
-                </span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Subject:</span>
-                <span className="detail-value">
-                  {selectedRow?.exam?.subject}
-                </span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">State:</span>
-                <span className="detail-value">{selectedRow?.exam?.state}</span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Status:</span>
-                <span className="detail-value">{selectedRow?.status}</span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Assigned At:</span>
-                <span className="detail-value">
-                  {formatDate(selectedRow?.assignedAt)}
-                </span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Due Date:</span>
-                <span className="detail-value">
-                  {formatDate(selectedRow?.dueDate)}
-                </span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Year:</span>
-                <span className="detail-value">{selectedRow?.exam?.year}</span>
-              </Box>
-              <Box className="detail-item">
-                <span className="detail-label">Attempts:</span>
-                <span className="detail-value">{selectedRow?.attempts}</span>
-              </Box>
-            </Box>
-          </Collapse>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose}>Close</Button>
-        </DialogActions>
-      </Dialog> */}
       
 
     <Dialog open={openDetails} onClose={handleClose}>
@@ -849,11 +780,6 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
       {startExmaOpen && (
         <div style={{ width: "100%" }}>
           <ExamAttempt examName={examName} selectedRowData={selectedRowData} examDataQuestion={examDataQuestion} tabValue={tabValue} handToggle={handleToggle} refreshAssignments={fetchExams} />
-        </div>
-      )}
-      {viewExamResult && (
-        <div style={{ width: "100%" }}>
-          <ViewExamResults examResult={examResult} selectedRow={selectedRow} />
         </div>
       )}
     </>

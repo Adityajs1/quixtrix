@@ -42,14 +42,6 @@ const styles = {
     fontWeight: "bold",
     fontSize: "16px",
   },
-  optionBox: (selected) => ({
-    border: selected ? "2px solid #4CAF50" : "1px solid #ccc",
-    borderRadius: "6px",
-    mb: 1,
-    p: "4px 8px",
-    transition: "0.2s",
-    "&:hover": { borderColor: "#4CAF50" },
-  }),
   optionLabel: {
     width: "100%",
     margin: 0,
@@ -62,255 +54,286 @@ const styles = {
   navButton: { minWidth: 120 },
 };
 
-const ExamAttempt = ({ handToggle, tabValue, examName , examDataQuestion, selectedRowData, refreshAssignments }) => {
+const ExamAttempt = ({
+  handToggle,
+  tabValue,
+  examName,
+  examDataQuestion,
+  selectedRowData,
+  refreshAssignments,
+}) => {
   const [current, setCurrent] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
-  //const [timeLeft, setTimeLeft] = useState(tabValue === 0 ? 300 : 60);
+  const [attemptedAnswers, setAttemptedAnswers] = useState({});
+  const [checkedQuestions, setCheckedQuestions] = useState({});
+  const [correctAnswers, setCorrectAnswers] = useState({}); // will hold array of answerId(s) per question
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const [timeLeft, setTimeLeft] = useState(0);
+
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimeLeft((prev) => prev + 1); 
+      setTimeLeft((prev) => prev + 1);
     }, 1000);
-
     return () => clearInterval(timer);
   }, []);
 
   const handleExit = () => {
-      Swal.fire({
-        title: "Are you sure?",
-        text: "Do you really want to exit? Your progress might not be saved.",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Yes, Exit",
-        cancelButtonText: "No, Stay",
-        target: document.body
-      }).then((result) => {
-        if (result.isConfirmed) {
-          updateExamStatus(
-            teacherId,
-            selectedRowData?.studentId,
-            selectedRowData?.assignmentId,
-            "PAUSE",
-            timeLeft
-          );
-          if (refreshAssignments) refreshAssignments();
-          handToggle(false); 
-        }
-      });
-    };
-  // useEffect(() => {
-  //   if (timeLeft <= 0) return;
-  //   const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
-  //   return () => clearInterval(timer);
-  // }, [timeLeft]);
+    Swal.fire({
+      title: "Are you sure?",
+      text: "Do you really want to exit? Your progress might not be saved.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Exit",
+      cancelButtonText: "No, Stay",
+      target: document.body,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        updateExamStatus(
+          teacherId,
+          selectedRowData?.studentId,
+          selectedRowData?.assignmentId,
+          "PAUSE",
+          timeLeft
+        );
+        if (refreshAssignments) refreshAssignments();
+        handToggle(false);
+      }
+    });
+  };
 
   const handleOptionChange = (option) => {
     setSelectedAnswers({ ...selectedAnswers, [current]: option });
   };
 
-  const [checkedQuestions, setCheckedQuestions] = useState({}); 
-  const [correctAnswers, setCorrectAnswers] = useState({});     
+  const updateExamStatus = async (
+    teacherId,
+    studentId,
+    assignmentId,
+    status,
+    examDuration = "0"
+  ) => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
 
+      const payload = {
+        assignmentType: "EXAM",
+        status: status,
+        examDuration: String(examDuration),
+      };
 
-const updateExamStatus = async (teacherId, studentId, assignmentId, status, examDuration = "0") => {
-  try {
-    const token = sessionStorage.getItem("accessToken");
-    const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
+      await axios.patch(url, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-    const payload = {
-      assignmentType: "EXAM",
-      status: status,
-      examDuration: String(examDuration),
-    };
+      console.log(`Status updated → ${status}`);
+    } catch (error) {
+      console.error("Failed to update status", error);
+    }
+  };
 
-    await axios.patch(url, payload, {
-      headers: { Authorization: `Bearer ${token}` },
+  // map API's correctAnswerId (letters or array) to option.answerId(s)
+  const mapCorrectLettersToAnswerIds = (correctRaw, options = []) => {
+    if (!correctRaw) return [];
+
+    // ensure we have array of tokens like ["A","D"]
+    let tokens = [];
+    if (Array.isArray(correctRaw)) tokens = correctRaw.map(String);
+    else tokens = String(correctRaw).split(",").map((s) => s.trim());
+
+    const matched = [];
+    tokens.forEach((t) => {
+      // first try match by answerLetterNumber
+      const byLetter = options.find(
+        (opt) => String(opt.answerLetterNumber).trim() === String(t).trim()
+      );
+      if (byLetter) {
+        matched.push(byLetter.answerId);
+      } else {
+        // try matching by answerId in case API returned ids
+        const byId = options.find((opt) => String(opt.answerId).trim() === String(t).trim());
+        if (byId) matched.push(byId.answerId);
+      }
     });
 
-    console.log(`Status updated → ${status}`);
-  } catch (error) {
-    console.error("Failed to update status", error);
-  }
-};
+    // unique
+    return Array.from(new Set(matched));
+  };
 
-const handleCheckAnswer = () => {
-  const studentId = selectedRowData?.studentId;
-  const assignmentId = selectedRowData?.assignmentId;
-  const examId = selectedRowData?.exam?.examId;
-  const questionId = activeQuiz[current]?.questionId;
+  // ✅ handleCheckAnswer: call evaluate, map correct letter(s) to answerId(s), store them
+  const handleCheckAnswer = () => {
+    const studentId = selectedRowData?.studentId;
+    const assignmentId = selectedRowData?.assignmentId;
+    const examId = selectedRowData?.exam?.examId;
+    const questionId = activeQuiz[current]?.questionId;
 
-  const submittedAnswerId = selectedAnswers[current];
-  if (!submittedAnswerId) return;
+    const submittedAnswerId = selectedAnswers[current];
+    if (!submittedAnswerId) return;
 
-  axios.post(
-    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${assignmentId}/exams/${examId}/questions/${questionId}/evaluate`,
-    { submittedAnswer: activeQuiz[current]?.options.find(opt => opt.answerId === submittedAnswerId)?.answerLetterNumber }
-  )
-  .then((res) => {
-    setCorrectAnswers(prev => ({ ...prev, [current]: res.data.correctAnswerId }));
-    setCheckedQuestions(prev => ({ ...prev, [current]: true }));
-  })
-  .catch((err) => {
-    console.error(err);
-    Swal.fire({
-      title: "Error",
-      text: "Could not fetch correct answer. Try again.",
-      icon: "error",
-      confirmButtonText: "OK",
-      target: document.body,
-    });
-  });
-};
+    axios
+      .post(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${assignmentId}/exams/${examId}/questions/${questionId}/evaluate`,
+        {
+          submittedAnswer: activeQuiz[current]?.options.find(
+            (opt) => opt.answerId === submittedAnswerId
+          )?.answerLetterNumber,
+        }
+      )
+      .then((res) => {
+        // API returns correctAnswerId as letters like "A" or "A,D" — convert to option.answerId(s)
+        const mappedCorrectIds = mapCorrectLettersToAnswerIds(
+          res.data?.correctAnswerId,
+          activeQuiz[current]?.options || []
+        );
 
+        setCorrectAnswers((prev) => ({
+          ...prev,
+          [current]: mappedCorrectIds, // store array of answerId(s)
+        }));
 
+        // mark checked -> used by UI to show colors and lock the question
+        setCheckedQuestions((prev) => ({ ...prev, [current]: true }));
+      })
+      .catch((err) => {
+        console.error(err);
+        Swal.fire({
+          title: "Error",
+          text: "Could not fetch correct answer. Try again.",
+          icon: "error",
+          confirmButtonText: "OK",
+          target: document.body,
+        });
+      });
+  };
 
   const handleNext = () => setCurrent((prev) => prev + 1);
   const handlePrev = () => setCurrent((prev) => prev - 1);
+
   const submitPopup = () => {
     Swal.fire({
       title: "Are you sure?",
       text: "You won't be able to revert this!",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, submit it!" ,
-      target: document.body
+      confirmButtonText: "Yes, submit it!",
+      target: document.body,
     }).then((result) => {
       if (result.isConfirmed) {
-      //   const payload = [
-      //   {
-      //     time: new Date().toISOString(),
-      //     examId: String(selectedRowData?.exam?.examId),
-      //     Answers: Object.keys(selectedAnswers).map((Id) => {
-      //       const question = activeQuiz[Id];
-      //       return {
-      //         questionId: String(question?.questionId || Id),
-      //         correctAnswerId: String(question.correctAnswerId),
-      //         selectedAnswerId: String(selectedAnswers[Id]),
-      //       };
-      //     }),
-      //   },
-      // ];
-      const payload = {
-        answers: Object.keys(selectedAnswers).map((Id) => {
-          const question = activeQuiz[Id];
-          const selectedAnswerId = selectedAnswers[Id];
-    const selectedOption = question?.options.find(
-      (option) => option.answerId === selectedAnswerId
-    )?.answerLetterNumber || "null";
-          return {
-            questionId: Number(question?.questionId || Id),
-            selectedOption: String(selectedOption)
-          };
-        }),
-        attemptNumber: 1
-};
-// const payload = {
-//   answers: activeQuiz.map((question) => {
-//     const selectedAnswerId = selectedAnswers[String(question.questionId)];
+        const payload = {
+          answers: Object.keys(selectedAnswers).map((Id) => {
+            const question = activeQuiz[Id];
+            const selectedAnswerId = selectedAnswers[Id];
+            const selectedOption =
+              question?.options.find(
+                (option) => option.answerId === selectedAnswerId
+              )?.answerLetterNumber || "null";
+            return {
+              questionId: Number(question?.questionId || Id),
+              selectedOption: String(selectedOption),
+            };
+          }),
+          attemptNumber: 1,
+        };
 
-//     // match type safely (convert both to string)
-//     const selectedOption = question?.options.find(
-//       (option) => String(option.answerId) === String(selectedAnswerId)
-//     )?.answerLetterNumber || null;
-
-//     return {
-//       questionId: Number(question?.questionId),
-//       selectedOption: selectedOption,
-//     };
-//   }),
-//   attemptNumber: 1,
-// };
-
-      axios.post(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${selectedRowData?.studentId}/exam-assignments/${selectedRowData?.assignmentId}/exams/${selectedRowData?.exam?.examId}/evaluate`, payload)
-        .then((res) => {
-          Swal.fire({
-            title: "Submitted!",
-            text: "Your exam was submitted successfully.",
-            icon: "success",
-            confirmButtonText: "OK",
-            target: document.body,
-          }).then(() => {
-            updateExamStatus(
-              teacherId,
-              selectedRowData?.studentId,
-              selectedRowData?.assignmentId,
-              "COMPLETED",
-              timeLeft
-            );
-            if (refreshAssignments) refreshAssignments();
-            handToggle(false);
+        axios
+          .post(
+            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${selectedRowData?.studentId}/exam-assignments/${selectedRowData?.assignmentId}/exams/${selectedRowData?.exam?.examId}/evaluate`,
+            payload
+          )
+          .then((res) => {
+            Swal.fire({
+              title: "Submitted!",
+              text: "Your exam was submitted successfully.",
+              icon: "success",
+              confirmButtonText: "OK",
+              target: document.body,
+            }).then(() => {
+              updateExamStatus(
+                teacherId,
+                selectedRowData?.studentId,
+                selectedRowData?.assignmentId,
+                "COMPLETED",
+                timeLeft
+              );
+              if (refreshAssignments) refreshAssignments();
+              handToggle(false);
+            });
+          })
+          .catch((err) => {
+            console.error("Error submitting:", err);
+            Swal.fire({
+              title: "Error",
+              text: "There was an issue submitting your exam. Please try again.",
+              icon: "error",
+              confirmButtonText: "OK",
+              target: document.body,
+            });
           });
-        })
-        .catch((err) => {
-          console.error("Error submitting:", err);
-          Swal.fire({
-            title: "Error",
-            text: "There was an issue submitting your exam. Please try again.",
-            icon: "error",
-            confirmButtonText: "OK",
-            target: document.body,
-          });
-        });
       }
-    })};
+    });
+  };
+
   const handleSubmit = () => {
     submitPopup();
   };
 
   const formatTime = (seconds) =>
-    `${Math.floor(seconds / 60)}:${seconds % 60 < 10 ? "0" : ""}${seconds % 60}`;
-
-  // useEffect(() => {
-  //   if (timeLeft === 0) {
-  //     Swal.fire({
-  //       title: "Time's Up!",
-  //       text: "Your exam time is over.",
-  //       icon: "warning",
-  //       confirmButtonText: "SUBMIT",
-  //       allowOutsideClick: false,
-  //       target: document.body
-  //     }).then(() => {
-  //       // handToggle(false);
-  //       submitPopup();
-  //     });
-  //   }
-  // }, [timeLeft, handToggle]);
+    `${Math.floor(seconds / 60)}:${seconds % 60 < 10 ? "0" : ""}${
+      seconds % 60
+    }`;
 
   const activeQuiz = useMemo(() => {
     return examDataQuestion.length > 0 ? examDataQuestion : [];
   }, [examDataQuestion]);
 
-  // console.log("Active Quiz:",selectedRowData?.studentId, activeQuiz,selectedAnswers);
-  //console.log({selectedRowData,selectedAnswers,activeQuiz},"selectedRowData")
+  // fetch answer for attempted question
+  const fetchAnswerForQuestion = async (questionId, index) => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+      const studentId = selectedRowData?.studentId;
+      const assignmentId = selectedRowData?.assignmentId;
+      const examId = selectedRowData?.exam?.examId;
+
+      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${assignmentId}/exams/${examId}/questions/${questionId}/answer`;
+
+      const res = await axios.get(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.data?.selectedOption) {
+        const selectedOpt = activeQuiz[index]?.options.find(
+          (opt) => opt.answerLetterNumber === res.data.selectedOption
+        );
+
+        if (selectedOpt) {
+          setSelectedAnswers((prev) => ({
+            ...prev,
+            [index]: selectedOpt.answerId,
+          }));
+          setAttemptedAnswers((prev) => ({
+            ...prev,
+            [index]: true,
+          }));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch answer:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (activeQuiz.length > 0) {
+      const qId = activeQuiz[current]?.questionId;
+      if (qId) fetchAnswerForQuestion(qId, current);
+    }
+  }, [current, activeQuiz]);
 
   return (
     <Dialog fullScreen open TransitionComponent={Transition}>
       <AppBar sx={{ position: "relative", background: "#1976d2" }}>
         <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <svg
-              width="42"
-              height="52"
-              viewBox="0 0 42 52"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect
-                x="1"
-                y="1"
-                width="40"
-                height="50"
-                rx="20"
-                stroke="white"
-                strokeWidth="2"
-              />
-              <path
-                d="M18.5085 30.8864H23.7358L26.3636 34.267L28.9489 37.2784L33.821 43.3864H28.0824L24.7301 39.267L23.0114 36.8239L18.5085 30.8864ZM34.2614 26.4545C34.2614 29.6269 33.66 32.3258 32.4574 34.5511C31.2642 36.7765 29.6354 38.4763 27.571 39.6506C25.5161 40.8153 23.2055 41.3977 20.6392 41.3977C18.054 41.3977 15.7339 40.8106 13.679 39.6364C11.6241 38.4621 10 36.7623 8.80682 34.5369C7.61364 32.3116 7.01705 29.6174 7.01705 26.4545C7.01705 23.2822 7.61364 20.5833 8.80682 18.358C10 16.1326 11.6241 14.4375 13.679 13.2727C15.7339 12.0985 18.054 11.5114 20.6392 11.5114C23.2055 11.5114 25.5161 12.0985 27.571 13.2727C29.6354 14.4375 31.2642 16.1326 32.4574 18.358C33.66 20.5833 34.2614 23.2822 34.2614 26.4545ZM28.0256 26.4545C28.0256 24.3996 27.7178 22.6667 27.1023 21.2557C26.4962 19.8447 25.6392 18.7746 24.5312 18.0455C23.4233 17.3163 22.1259 16.9517 20.6392 16.9517C19.1525 16.9517 17.8551 17.3163 16.7472 18.0455C15.6392 18.7746 14.7775 19.8447 14.1619 21.2557C13.5559 22.6667 13.2528 24.3996 13.2528 26.4545C13.2528 28.5095 13.5559 30.2424 14.1619 31.6534C14.7775 33.0644 15.6392 34.1345 16.7472 34.8636C17.8551 35.5928 19.1525 35.9574 20.6392 35.9574C22.1259 35.9574 23.4233 35.5928 24.5312 34.8636C25.6392 34.1345 26.4962 33.0644 27.1023 31.6534C27.7178 30.2424 28.0256 28.5095 28.0256 26.4545Z"
-                fill="#C70707"
-              />
-            </svg>
-            <Typography variant="h4" sx={{ color: 'white', fontSize: 'bold' }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography variant="h4" sx={{ color: "white", fontWeight: "bold" }}>
               Quixtrix
             </Typography>
           </Box>
@@ -339,7 +362,7 @@ const handleCheckAnswer = () => {
 
       <Box p={3}>
         <CardContent>
-          { activeQuiz.length > 0 ? (
+          {activeQuiz.length > 0 ? (
             <>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box sx={styles.questionNumber}>{current + 1}</Box>
@@ -347,52 +370,40 @@ const handleCheckAnswer = () => {
                   {renderQuestion(activeQuiz[current]?.question)}
                 </Typography>
               </Box>
-              {/* <RadioGroup
-                value={selectedAnswers[current] || ""}
-                onChange={(e) => handleOptionChange(Number(e.target.value))}
-              >
-                {activeQuiz[current]?.options?.map((option, index) => (
-                  <Box
-                    key={option.answerId}
-                    sx={styles.optionBox(selectedAnswers[current] === option.answerId)}
-                  >
-                    <FormControlLabel
-                      value={option.answerId}
-                      control={
-                        <Radio
-                          sx={{ "&.Mui-checked": { color: "#4CAF50" }, p: 0.5 }}
-                        />
-                      }
-                      label={option.answerText}
-                      sx={styles.optionLabel}
-                    />
-                  </Box>
-                ))}
-              </RadioGroup> */}
+
+              {/* RadioGroup with check-answer feedback */}
               <RadioGroup
                 value={selectedAnswers[current] || ""}
                 onChange={(e) => handleOptionChange(Number(e.target.value))}
               >
                 {activeQuiz[current]?.options?.map((option) => {
                   const isSelected = selectedAnswers[current] === option.answerId;
-                  const isCheckedForCurrent = checkedQuestions[current];
-                  const correctAnswerForCurrent = correctAnswers[current];
-                  const isCorrect = correctAnswerForCurrent === option.answerLetterNumber;
-                  const isWrong = isCheckedForCurrent && isSelected && !isCorrect;
+                  const isAttempted = attemptedAnswers[current];
+                  const isChecked = checkedQuestions[current];
+                  const correctIds = correctAnswers[current] || []; // array of answerId(s)
+                  const isCorrect = correctIds.includes(option.answerId);
+                  const isWrongSelected = isChecked && isSelected && !isCorrect;
+
+                  // lock either if previously attempted OR after checking
+                  const locked = isAttempted || isChecked;
+
+                  let borderColor = "#ccc";
+                  if (isChecked) {
+                    if (isCorrect) borderColor = "green";
+                    else if (isWrongSelected) borderColor = "red";
+                  } else if (isSelected) {
+                    borderColor = "#4CAF50"; // pre-check highlight
+                  }
 
                   return (
                     <Box
                       key={option.answerId}
                       sx={{
-                        border: isCorrect
-                          ? "2px solid #4CAF50"
-                          : isWrong
-                          ? "2px solid red"
-                          : "1px solid #ccc",
+                        border: `2px solid ${borderColor}`,
                         borderRadius: "6px",
                         mb: 1,
                         p: "4px 8px",
-                        pointerEvents: isCheckedForCurrent ? "none" : "auto",
+                        pointerEvents: locked ? "none" : "auto",
                       }}
                     >
                       <FormControlLabel
@@ -400,7 +411,7 @@ const handleCheckAnswer = () => {
                         control={
                           <Radio
                             sx={{ "&.Mui-checked": { color: "#4CAF50" }, p: 0.5 }}
-                            disabled={isCheckedForCurrent}
+                            disabled={locked}
                           />
                         }
                         label={option.answerText}
@@ -410,6 +421,7 @@ const handleCheckAnswer = () => {
                   );
                 })}
               </RadioGroup>
+
               <Box
                 mt={2}
                 display="flex"
@@ -442,7 +454,9 @@ const handleCheckAnswer = () => {
                   <Button
                     variant="outlined"
                     onClick={handleCheckAnswer}
-                    disabled={!selectedAnswers[current] || checkedQuestions[current]}
+                    disabled={
+                      !selectedAnswers[current] || checkedQuestions[current]
+                    }
                   >
                     Check Answer
                   </Button>
@@ -451,16 +465,19 @@ const handleCheckAnswer = () => {
             </>
           ) : (
             <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            height="60vh"
-            width="100%"
-          >
-            <Typography variant="h4" sx={{ fontWeight: "bold", color: "#000" }}>
-              No Question Found
-            </Typography>
-          </Box>
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              height="60vh"
+              width="100%"
+            >
+              <Typography
+                variant="h4"
+                sx={{ fontWeight: "bold", color: "#000" }}
+              >
+                No Question Found
+              </Typography>
+            </Box>
           )}
         </CardContent>
       </Box>

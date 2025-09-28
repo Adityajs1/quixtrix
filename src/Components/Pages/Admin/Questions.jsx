@@ -883,17 +883,18 @@ const Questions = () => {
                   <IconButton
                         color="info"
                         size="small"
-                        onClick={() => handleAssignToMeClick(q.questionId)}
+                        onClick={() => handleView(q)}
                       >
-                        <AddCircleOutlineIcon />
+                        <VisibilityIcon />
                   </IconButton>
                   <IconButton
                         color="info"
                         size="small"
-                        onClick={() => handleView(q)}
+                        onClick={() => handleAssignToMeClick(q.questionId)}
                       >
-                        <VisibilityIcon />
-                      </IconButton>
+                        <AddCircleOutlineIcon />
+                  </IconButton>
+                  
                 </TableCell>
                   )}
                 </TableRow>

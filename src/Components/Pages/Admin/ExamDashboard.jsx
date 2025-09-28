@@ -876,17 +876,17 @@ const handleAssignToMeClick = async (examId) => {
                     <IconButton
                         color="info"
                         size="small"
-                        onClick={() => handleAssignToMeClick(exam.examId)}
-                    >
-                      <AddCircleOutlineIcon />
+                        onClick={() => handleView(exam)}
+                      >
+                        <VisibilityIcon />
                     </IconButton>
                     <IconButton
                         color="info"
                         size="small"
-                        onClick={() => handleView(exam)}
-                      >
-                        <VisibilityIcon />
-                      </IconButton>
+                        onClick={() => handleAssignToMeClick(exam.examId)}
+                    >
+                      <AddCircleOutlineIcon />
+                    </IconButton>                    
                   </TableCell>
                   )}
                 </TableRow>

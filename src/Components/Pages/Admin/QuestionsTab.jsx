@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Table,
   TableBody,
@@ -114,7 +115,8 @@ const styles = {
 };
 const statusColors = {
   ASSIGNED: { bg: "#fe5d61", color: "#fff" },
-  PENDING: { bg: "#ffc90e", color: "#fff" },
+  STARTED: { bg: "#ffc90e", color: "#fff" },
+  PAUSE: { bg: "#ffc90e", color: "#fff" },
   COMPLETED: { bg: "#4fd356ff", color: "#fff" },
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
@@ -138,6 +140,7 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [openDetails, setOpenDetails] = useState(false);
   const [assignments, setAssignments] = useState([]);
+  const navigate = useNavigate();
   
   useEffect(() => {
     fetchQuestions(page, rowsPerPage);
@@ -318,7 +321,6 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   };
 
   const handleExamStudent = (row) => {
-    console.log('selectedrowdata ', row);
     fetchExamsQuestion(row);
     setSelectedRowData(row);
     setExamStartPopup(true);
@@ -397,6 +399,19 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
 
   const handleCloseExamStartPopup = () => {
     setExamStartPopup(false);
+  }
+
+  
+  const handleViewQuestionDetails = () => {
+    setLoadingDetails(true);
+    console.log('QuestionResult ',QuestionResult);
+    console.log('selectedRow ',selectedRow);
+    setTimeout(() => {
+      navigate("/dashboard/question-result", {
+        state: { QuestionResult, selectedRow }, // pass data to next page
+      });
+      setLoadingDetails(false);
+    }, 500);
   }
 
   return (
@@ -679,8 +694,15 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
           <Typography variant="subtitle1" color="text.primary" fontWeight="bold">
             {QuestionResult?.feedback != 'Incorrect' ? "YOU ARE AMAZING!" :"BETTER LUCK NEXT TIME!"}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
-           {QuestionResult?.feedback != 'Incorrect' ? "YOU ARE AMAZING!" :"Keep practicing!"}
+          <Typography>
+            <Button
+                variant="contained"
+                color="success"
+                onClick={() => handleViewQuestionDetails()}
+                sx={{ px: 4 }}
+              >
+                View Details
+            </Button>
           </Typography>
         </Box>
       </Card>
