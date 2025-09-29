@@ -38,6 +38,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 import GavelIcon from '@mui/icons-material/Hardware';
 import { FormControl, InputLabel } from "@mui/material";
 import axios from "axios";
@@ -878,7 +879,7 @@ const handleAssignToMeClick = async (examId) => {
                         size="small"
                         onClick={() => handleView(exam)}
                       >
-                        <VisibilityIcon />
+                        <FolderOpenIcon />
                     </IconButton>
                     <IconButton
                         color="info"
