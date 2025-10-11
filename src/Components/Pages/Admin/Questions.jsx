@@ -267,6 +267,7 @@ const Questions = () => {
     const correct = fullQuestion.answers.find(a => a.isCorrect);
 
     setEditForm({
+      questionId: fullQuestion.questionId,
       question: fullQuestion.questionText,
       subject: fullQuestion.subject,
       difficulty: fullQuestion.difficulty,
@@ -689,6 +690,39 @@ const Questions = () => {
       }
     }
   };
+  const handleImageUpload = async (questionId) => {
+  if (!editForm.image) {
+    Swal.fire("Error", "Please select an image first!", "error");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("file", editForm.image);
+
+  try {
+    const response = await axios.patch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}`, 
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    console.log('response ',response);
+    Swal.fire("Success", "Question image updated successfully!", "success");
+
+    // Optionally update preview or re-fetch data
+    setEditForm((prev) => ({
+      ...prev,
+      imagePreview: URL.createObjectURL(editForm.image),
+    }));
+  } catch (error) {
+    console.error("Image upload failed:", error);
+    Swal.fire("Error", "Failed to upload image", "error");
+  }
+};
+
 
   return (
     <Box sx={{ p: 3 }}>
@@ -1442,6 +1476,130 @@ const Questions = () => {
               margin="dense"
             />
           )}
+          <Box mt={2}>
+  <Typography variant="subtitle1" gutterBottom>
+    Upload Question Image (optional)
+  </Typography>
+
+  <Box
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      border: '2px dashed #ccc',
+      borderRadius: 2,
+      padding: 2,
+      cursor: 'pointer',
+      transition: 'border-color 0.3s ease',
+      '&:hover': { borderColor: '#1976d2' },
+    }}
+  >
+    {!editForm.imagePreview ? (
+      <>
+        <Button
+          variant="contained"
+          component="label"
+          startIcon={<i className="fas fa-upload"></i>}
+          sx={{ mb: 1 }}
+        >
+          Choose Image
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files[0];
+              handleEditImageChange(file);
+              if (file) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                  setEditForm((prev) => ({
+                    ...prev,
+                    imagePreview: reader.result,
+                    image: file,
+                  }));
+                };
+                reader.readAsDataURL(file);
+              }
+            }}
+          />
+        </Button>
+        <Typography variant="body2" color="textSecondary">
+          Drag & drop or click to upload
+        </Typography>
+      </>
+    ) : (
+      <Box textAlign="center">
+        <img
+          src={editForm.imagePreview}
+          alt="Question Preview"
+          style={{
+            width: '100%',
+            maxHeight: 200,
+            objectFit: 'contain',
+            borderRadius: 8,
+          }}
+        />
+        <Box mt={1} display="flex" gap={1} justifyContent="center">
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            onClick={() =>
+              setEditForm((prev) => ({
+                ...prev,
+                imagePreview: null,
+                image: null,
+              }))
+            }
+          >
+            Remove
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
+            component="label"
+          >
+            Change
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files[0];
+                handleEditImageChange(file);
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    setEditForm((prev) => ({
+                      ...prev,
+                      imagePreview: reader.result,
+                      image: file,
+                    }));
+                  };
+                  reader.readAsDataURL(file);
+                }
+              }}
+            />
+          </Button>
+        </Box>
+      </Box>
+    )}
+  </Box>
+
+  {editForm.image && (
+    <Box mt={2} textAlign="center">
+      <Button
+        variant="contained"
+        color="primary"
+        onClick={() => handleImageUpload(editForm.questionId)}
+      >
+        Save Image
+      </Button>
+    </Box>
+  )}
+</Box>
 
           <TextField
             fullWidth
@@ -1517,11 +1675,6 @@ const Questions = () => {
                 </MenuItem>
               ))}
           </TextField>
-
-          <Box mt={2}>
-            <Typography>Upload New Image (optional):</Typography>
-            <input type="file" accept="image/*" onChange={(e) => handleEditImageChange(e.target.files[0])} />
-          </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setEditOpen(false)}>Cancel</Button>
