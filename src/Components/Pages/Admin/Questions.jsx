@@ -651,7 +651,7 @@ const Questions = () => {
       showCancelButton: true,
       confirmButtonColor: "#d33",
       cancelButtonColor: "#3085d6",
-      confirmButtonText: "Yes, Assign it!",
+      confirmButtonText: "Yes, Assign to me!",
     });
   
     if (!result.isConfirmed) return;
@@ -691,37 +691,35 @@ const Questions = () => {
     }
   };
   const handleImageUpload = async (questionId) => {
-  if (!editForm.image) {
-    Swal.fire("Error", "Please select an image first!", "error");
-    return;
-  }
-
   const formData = new FormData();
   formData.append("file", editForm.image);
-
   try {
-    const response = await axios.patch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}`, 
-      formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
-    );
-    console.log('response ',response);
+    await axios.patch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     Swal.fire("Success", "Question image updated successfully!", "success");
-
-    // Optionally update preview or re-fetch data
-    setEditForm((prev) => ({
-      ...prev,
-      imagePreview: URL.createObjectURL(editForm.image),
-    }));
   } catch (error) {
-    console.error("Image upload failed:", error);
-    Swal.fire("Error", "Failed to upload image", "error");
+    Swal.fire("Error", "Failed to upload question image", "error");
   }
 };
+
+const handleOptionImageUpload = async (questionId, option) => {
+  const formData = new FormData();
+  formData.append("file", option.image);
+  try {
+    await axios.patch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/options/${option.optionId}`, // adjust to your API format
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    Swal.fire("Success", `Image for ${option.label} updated!`, "success");
+  } catch (error) {
+    Swal.fire("Error", "Failed to upload option image", "error");
+  }
+};
+
 
 
   return (
@@ -1442,245 +1440,403 @@ const Questions = () => {
       </Dialog>
 
       <Dialog open={editOpen} onClose={() => setEditOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Edit Question</DialogTitle>
-        <DialogContent dividers>
-          {/* <TextField fullWidth name="question" label="Question" value={editForm.question} onChange={handleEditChange} margin="dense" /> */}
-          {editForm.subject === "Mathematics" ? (
-            <>
-              <TextField
-                fullWidth
-                name="question"
-                label="Question (LaTeX supported)"
-                value={editForm.question}
-                onChange={handleEditChange}
-                margin="dense"
-              />
-              {editForm.question && (
-                <Box mt={1} mb={2} p={2} sx={{ backgroundColor: '#f9f9f9', borderRadius: 1, border: '1px solid #ccc' }}>
-                  <Typography variant="subtitle2" gutterBottom>Preview:</Typography>
-                  {/* <BlockMath math={editForm.question} /> */}
-                      <div style={{ fontSize: "16px", fontFamily: "Arial" }}>
-                            {renderQuestion(editForm.question)}
-                      </div>
-                  {/* <BlockMath  math={editForm.question.replace(/ ([A-Za-z])/g, ' \\ $1')}/> */}
-                </Box>
-              )}
-            </>
-          ) : (
-            <TextField
-              fullWidth
-              name="question"
-              label="Question"
-              value={editForm.question}
-              onChange={handleEditChange}
-              margin="dense"
-            />
-          )}
-          <Box mt={2}>
-  <Typography variant="subtitle1" gutterBottom>
-    Upload Question Image (optional)
-  </Typography>
-
-  <Box
-    sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      border: '2px dashed #ccc',
-      borderRadius: 2,
-      padding: 2,
-      cursor: 'pointer',
-      transition: 'border-color 0.3s ease',
-      '&:hover': { borderColor: '#1976d2' },
-    }}
-  >
-    {!editForm.imagePreview ? (
+  <DialogTitle>Edit Question</DialogTitle>
+  <DialogContent dividers>
+    {/* QUESTION FIELD */}
+    {editForm.subject === "Mathematics" ? (
       <>
-        <Button
-          variant="contained"
-          component="label"
-          startIcon={<i className="fas fa-upload"></i>}
-          sx={{ mb: 1 }}
-        >
-          Choose Image
-          <input
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => {
-              const file = e.target.files[0];
-              handleEditImageChange(file);
-              if (file) {
-                const reader = new FileReader();
-                reader.onload = () => {
-                  setEditForm((prev) => ({
-                    ...prev,
-                    imagePreview: reader.result,
-                    image: file,
-                  }));
-                };
-                reader.readAsDataURL(file);
-              }
-            }}
-          />
-        </Button>
-        <Typography variant="body2" color="textSecondary">
-          Drag & drop or click to upload
-        </Typography>
+        <TextField
+          fullWidth
+          name="question"
+          label="Question (LaTeX supported)"
+          value={editForm.question}
+          onChange={handleEditChange}
+          margin="dense"
+        />
+        {editForm.question && (
+          <Box
+            mt={1}
+            mb={2}
+            p={2}
+            sx={{ backgroundColor: "#f9f9f9", borderRadius: 1, border: "1px solid #ccc" }}
+          >
+            <Typography variant="subtitle2" gutterBottom>
+              Preview:
+            </Typography>
+            <div style={{ fontSize: "16px", fontFamily: "Arial" }}>
+              {renderQuestion(editForm.question)}
+            </div>
+          </Box>
+        )}
       </>
     ) : (
-      <Box textAlign="center">
-        <img
-          src={editForm.imagePreview}
-          alt="Question Preview"
-          style={{
-            width: '100%',
-            maxHeight: 200,
-            objectFit: 'contain',
-            borderRadius: 8,
-          }}
-        />
-        <Box mt={1} display="flex" gap={1} justifyContent="center">
-          <Button
-            size="small"
-            variant="outlined"
-            color="error"
-            onClick={() =>
-              setEditForm((prev) => ({
-                ...prev,
-                imagePreview: null,
-                image: null,
-              }))
-            }
-          >
-            Remove
-          </Button>
-          <Button
-            size="small"
-            variant="outlined"
-            component="label"
-          >
-            Change
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const file = e.target.files[0];
-                handleEditImageChange(file);
-                if (file) {
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    setEditForm((prev) => ({
-                      ...prev,
-                      imagePreview: reader.result,
-                      image: file,
-                    }));
-                  };
-                  reader.readAsDataURL(file);
-                }
+      <TextField
+        fullWidth
+        name="question"
+        label="Question"
+        value={editForm.question}
+        onChange={handleEditChange}
+        margin="dense"
+      />
+    )}
+
+    {/* UPLOAD QUESTION IMAGE */}
+    <Box mt={2}>
+      <Typography variant="subtitle1" gutterBottom>
+        Upload Question Image (optional)
+      </Typography>
+
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          border: "2px dashed #ccc",
+          borderRadius: 2,
+          padding: 2,
+          cursor: "pointer",
+          transition: "border-color 0.3s ease",
+          "&:hover": { borderColor: "#1976d2" },
+        }}
+      >
+        {!editForm.imagePreview ? (
+          <>
+            <Button variant="contained" component="label" sx={{ mb: 1 }}>
+              Choose Image
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  handleEditImageChange(file);
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      setEditForm((prev) => ({
+                        ...prev,
+                        imagePreview: reader.result,
+                        image: file,
+                      }));
+                    };
+                    reader.readAsDataURL(file);
+                  }
+                }}
+              />
+            </Button>
+            <Typography variant="body2" color="textSecondary">
+              Drag & drop or click to upload
+            </Typography>
+          </>
+        ) : (
+          <Box textAlign="center">
+            <img
+              src={editForm.imagePreview}
+              alt="Question Preview"
+              style={{
+                width: "100%",
+                maxHeight: 200,
+                objectFit: "contain",
+                borderRadius: 8,
               }}
             />
+            <Box mt={1} display="flex" gap={1} justifyContent="center">
+              <Button
+                size="small"
+                variant="outlined"
+                color="error"
+                onClick={() =>
+                  setEditForm((prev) => ({
+                    ...prev,
+                    imagePreview: null,
+                    image: null,
+                  }))
+                }
+              >
+                Remove
+              </Button>
+              <Button size="small" variant="outlined" component="label">
+                Change
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files[0];
+                    handleEditImageChange(file);
+                    if (file) {
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        setEditForm((prev) => ({
+                          ...prev,
+                          imagePreview: reader.result,
+                          image: file,
+                        }));
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                />
+              </Button>
+            </Box>
+          </Box>
+        )}
+      </Box>
+
+      {editForm.image && (
+        <Box mt={2} textAlign="center">
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => handleImageUpload(editForm.questionId)}
+          >
+            Save Image
           </Button>
         </Box>
-      </Box>
-    )}
-  </Box>
-
-  {editForm.image && (
-    <Box mt={2} textAlign="center">
-      <Button
-        variant="contained"
-        color="primary"
-        onClick={() => handleImageUpload(editForm.questionId)}
-      >
-        Save Image
-      </Button>
+      )}
     </Box>
-  )}
-</Box>
 
-          <TextField
-            fullWidth
-            multiline
-            minRows={2}
-            name="description"
-            label="Description (Optional)"
-            value={editForm.description}
-            onChange={handleEditChange}
-            margin="dense"
-          />
+    {/* DESCRIPTION + TAG */}
+    <TextField
+      fullWidth
+      multiline
+      minRows={2}
+      name="description"
+      label="Description (Optional)"
+      value={editForm.description}
+      onChange={handleEditChange}
+      margin="dense"
+    />
+    <TextField
+      fullWidth
+      multiline
+      minRows={1}
+      name="tag"
+      label="Tag (Optional)"
+      value={editForm.tag}
+      onChange={handleEditChange}
+      margin="dense"
+    />
+
+    {/* OPTIONS WITH IMAGE UPLOAD */}
+    <Box mt={2}>
+      <Typography variant="h6">Options:</Typography>
+
+      {editForm.options.map((option, idx) => (
+        <Box
+          key={idx}
+          mt={2}
+          p={2}
+          sx={{
+            border: "1px solid #ddd",
+            borderRadius: 2,
+            backgroundColor:
+              editForm.correctOption === option.label ? "#e6f7e6" : "#fafafa",
+          }}
+        >
+          <Box display="flex" alignItems="center" gap={1}>
+            <Radio
+              checked={editForm.correctOption === option.label}
+              onChange={() =>
+                setEditForm((prev) => ({
+                  ...prev,
+                  correctOption: option.label,
+                }))
+              }
+            />
+            <Typography variant="subtitle1">{option.label}</Typography>
+          </Box>
+
           <TextField
             fullWidth
             multiline
             minRows={1}
-            name="tag"
-            label="Tag (Optional)"
-            value={editForm.tag}
-            onChange={handleEditChange}
+            label={`Option ${option.label} Text`}
+            value={option.text}
+            onChange={(e) => handleEditOptionChange(idx, e.target.value)}
             margin="dense"
           />
 
-          <Box mt={2}>
-            <Typography>Options:</Typography>
-            {editForm?.options.map((option, idx) => (
-              <Box key={idx} display="flex" gap={1} mt={1}>
-                <Radio checked={editForm.correctOption === option.label} onChange={() => setEditForm(prev => ({ ...prev, correctOption: option.label }))} />
-                <Typography>{option.label}</Typography>
-                <TextField
-                  fullWidth
-                  multiline
-                  minRows={1}
-                  label={`Option ${option.label}`}
-                  value={option.text}
-                  onChange={(e) => handleEditOptionChange(idx, e.target.value)}
-                />
+          {/* Option Image Upload */}
+          <Box mt={1}>
+            <Typography variant="body2">Upload Option Image (optional):</Typography>
+            <Box
+              sx={{
+                border: "2px dashed #ccc",
+                borderRadius: 2,
+                p: 2,
+                textAlign: "center",
+                mt: 1,
+              }}
+            >
+              {!option.imagePreview ? (
+                <Button variant="contained" component="label">
+                  Choose Image
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const updatedOptions = [...editForm.options];
+                          updatedOptions[idx] = {
+                            ...option,
+                            image: file,
+                            imagePreview: reader.result,
+                          };
+                          setEditForm((prev) => ({
+                            ...prev,
+                            options: updatedOptions,
+                          }));
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                </Button>
+              ) : (
+                <>
+                  <img
+                    src={option.imagePreview}
+                    alt={`Option ${option.label}`}
+                    style={{
+                      width: "100%",
+                      maxHeight: 150,
+                      objectFit: "contain",
+                      borderRadius: 8,
+                    }}
+                  />
+                  <Box mt={1} display="flex" gap={1} justifyContent="center">
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="error"
+                      onClick={() => {
+                        const updatedOptions = [...editForm.options];
+                        updatedOptions[idx] = {
+                          ...option,
+                          imagePreview: null,
+                          image: null,
+                        };
+                        setEditForm((prev) => ({
+                          ...prev,
+                          options: updatedOptions,
+                        }));
+                      }}
+                    >
+                      Remove
+                    </Button>
+                    <Button size="small" variant="outlined" component="label">
+                      Change
+                      <input
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              const updatedOptions = [...editForm.options];
+                              updatedOptions[idx] = {
+                                ...option,
+                                image: file,
+                                imagePreview: reader.result,
+                              };
+                              setEditForm((prev) => ({
+                                ...prev,
+                                options: updatedOptions,
+                              }));
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </Button>
+                  </Box>
+                </>
+              )}
+            </Box>
+
+            {/* Save Option Image Button */}
+            {option.image && (
+              <Box mt={1} textAlign="center">
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="primary"
+                  onClick={() => handleOptionImageUpload(editForm.questionId, option)}
+                >
+                  Save Option Image
+                </Button>
               </Box>
-            ))}
+            )}
           </Box>
+        </Box>
+      ))}
+    </Box>
 
-          <TextField fullWidth select name="subject" label="Subject" value={editForm.subject} onChange={handleEditChange} margin="dense">
-            {subjects.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-          </TextField>
+    {/* SUBJECT, DIFFICULTY, GRADE */}
+    <TextField
+      fullWidth
+      select
+      name="subject"
+      label="Subject"
+      value={editForm.subject}
+      onChange={handleEditChange}
+      margin="dense"
+    >
+      {subjects.map((s) => (
+        <MenuItem key={s} value={s}>
+          {s}
+        </MenuItem>
+      ))}
+    </TextField>
 
-          <TextField fullWidth select name="difficulty" label="Difficulty" value={editForm.difficulty} onChange={handleEditChange} margin="dense">
-            <MenuItem value="Easy">Easy</MenuItem>
-            <MenuItem value="Medium">Medium</MenuItem>
-            <MenuItem value="Hard">Hard</MenuItem>
-          </TextField>
+    <TextField
+      fullWidth
+      select
+      name="difficulty"
+      label="Difficulty"
+      value={editForm.difficulty}
+      onChange={handleEditChange}
+      margin="dense"
+    >
+      <MenuItem value="Easy">Easy</MenuItem>
+      <MenuItem value="Medium">Medium</MenuItem>
+      <MenuItem value="Hard">Hard</MenuItem>
+    </TextField>
 
-          <TextField fullWidth select name="gradeLevelId" label="Grade Level" value={editForm.gradeLevelId} onChange={handleEditChange} margin="dense">
-            {gradeLevels.map(g => <MenuItem key={g} value={g}>{g}</MenuItem>)}
-          </TextField>
-          <TextField
-            fullWidth
-            select
-            label="Correct Answer"
-            name="correctOption"
-            value={editForm.correctOption}
-            onChange={handleEditChange}
-            margin="dense"
-          >{console.log(editForm,"editForm")}
-            {editForm.options
-              .filter(opt => opt.label && opt.text)
-              .map((opt, i) => (
-                <MenuItem key={i} value={opt.label}>
-                  {/* {opt.label} : <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} /> */}
-                  <span>{opt.label}</span> : 
-                   <span style={{ fontSize: "16px", fontFamily: "Arial" }}>
-                            {renderQuestion(opt.text)}
-                      </span>
+    <TextField
+      fullWidth
+      select
+      name="gradeLevelId"
+      label="Grade Level"
+      value={editForm.gradeLevelId}
+      onChange={handleEditChange}
+      margin="dense"
+    >
+      {gradeLevels.map((g) => (
+        <MenuItem key={g} value={g}>
+          {g}
+        </MenuItem>
+      ))}
+    </TextField>
+    <TextField fullWidth select label="Correct Answer" name="correctOption" value={editForm.correctOption} onChange={handleEditChange} margin="dense" >{console.log(editForm,"editForm")} {editForm.options .filter(opt => opt.label && opt.text) .map((opt, i) => ( <MenuItem key={i} value={opt.label}> {/* {opt.label} : <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} /> */} <span>{opt.label}</span> : <span style={{ fontSize: "16px", fontFamily: "Arial" }}> {renderQuestion(opt.text)} </span> </MenuItem> ))} </TextField>
+  </DialogContent>
 
-                </MenuItem>
-              ))}
-          </TextField>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={handleEditSave}>Save Changes</Button>
-        </DialogActions>
-      </Dialog>
+  <DialogActions>
+    <Button onClick={() => setEditOpen(false)}>Cancel</Button>
+    <Button variant="contained" onClick={handleEditSave}>
+      Save Changes
+    </Button>
+  </DialogActions>
+</Dialog>
+
       <style>
         {`
       .custom-padding-right {
