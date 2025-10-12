@@ -38,10 +38,10 @@ const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studie
 const getFreshForm = () => ({
   question: '', subject: '', difficulty: '', correctOption: '',
   options: [
-    { label: 'A', text: '' },
-    { label: 'B', text: '' },
-    { label: 'C', text: '' },
-    { label: 'D', text: '' },
+    { optionId:'', label: 'A', text: '' },
+    { optionId:'', label: 'B', text: '' },
+    { optionId:'', label: 'C', text: '' },
+    { optionId:'', label: 'D', text: '' },
   ],
   explanation: '', image: null, gradeLevel: '', description: ''
 });
@@ -261,6 +261,7 @@ const Questions = () => {
     if (!fullQuestion || !fullQuestion.answers) return;
 
     const mappedOptions = fullQuestion.answers.map((ans) => ({
+      optionId: ans.answerId,
       label: ans.answerLetterNumber,
       text: ans.answerText,
     }));
@@ -624,6 +625,7 @@ const Questions = () => {
     if (!fullQuestion || !fullQuestion.answers) return;
 
     const mappedOptions = fullQuestion.answers.map((ans) => ({
+      optionId: ans.answerId,
       label: ans.answerLetterNumber,
       text: ans.answerText,
     }));
@@ -706,9 +708,10 @@ const Questions = () => {
 const handleOptionImageUpload = async (questionId, option) => {
   const formData = new FormData();
   formData.append("file", option.image);
+  console.log('option ',option);
   try {
     await axios.patch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/options/${option.optionId}`, // adjust to your API format
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${option.optionId}/image`, ///api/v1/questions/{questionId}/answers/{answerId}/image
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
