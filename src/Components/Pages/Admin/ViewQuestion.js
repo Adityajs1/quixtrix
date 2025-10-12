@@ -6,15 +6,17 @@ import {
   FormControlLabel,
   Button,
   Paper,
-  Pagination,
   CircularProgress,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
-import { InlineMath, BlockMath } from 'react-katex';
+import { InlineMath, BlockMath } from "react-katex";
 import { handleSessionExpired } from "../../../API/Auth";
+
+const IMAGE_PREFIX =
+  "https://dev-aws-quixtrix-storage.s3.us-east-2.amazonaws.com/%E2%81%A0";
 
 const ViewQuestion = () => {
   const { questionId } = useParams();
@@ -23,36 +25,29 @@ const ViewQuestion = () => {
 
   const [question, setQuestion] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [examName, setExamName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [gradeLevelId, setGradeLevelId] = useState("");
-  const [year, setYear] = useState("");
   const role = sessionStorage.getItem("userRole");
-  const [page, setPage] = useState(1);
-  const rowsPerPage = 10;
+  const { selectedGrade, selectedSubject, publishQuestion, currentEditQuestion, editForm } =
+    location.state || {};
 
-  const { selectedGrade, selectedSubject,publishQuestion, currentEditQuestion, editForm } = location.state || {};
-
-  // console.log({selectedGrade, selectedSubject,publishQuestion, currentEditQuestion, editForm})
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
-      
       try {
         const token = sessionStorage.getItem("accessToken");
-
         const response = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-                if (response.status === 401) {
+
+        if (response.status === 401) {
           handleSessionExpired();
-          return; 
+          return;
         }
+
         const data = await response.json();
-        console.log('question data ',data);
+        console.log("question data ", data);
         setQuestion(data);
       } catch (error) {
-        Swal.fire("Error", "Failed to load assigned questions.", "error");
+        Swal.fire("Error", "Failed to load question.", "error");
       } finally {
         setLoading(false);
       }
@@ -60,40 +55,36 @@ const ViewQuestion = () => {
     fetchAssignedQuestions();
   }, [questionId]);
 
-    if (loading) {
+  if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
         <CircularProgress />
       </Box>
     );
   }
-  const isMathExpression = (text) => {
-      return /[\\^_={}\[\]]/.test(text); 
-    };
-  
+
+  const isMathExpression = (text) => /[\\^_={}\[\]]/.test(text);
+
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
     return isMathExpression(text) ? (
-      <BlockMath math={text.replace(/ ([A-Za-z])/g, ' \\ $1')} />
+      <BlockMath math={text.replace(/ ([A-Za-z])/g, " \\ $1")} />
     ) : (
       <Typography variant="body1">{text}</Typography>
-      // <Typography variant="body1">i am here</Typography>
     );
   };
+
   return (
     <Box p={3}>
-      <style>{` .katex-html { display: none; } `}</style>
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-        {/* <div></div> */}
+      <style>{`.katex-html { display: none; }`}</style>
+
+      <Box display="flex" alignItems="center" justifyContent="space-between" mb={2} position="relative">
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
           onClick={() =>
             navigate("/dashboard/questions", {
-              state: {
-                selectedGrade,
-                selectedSubject,
-              },
+              state: { selectedGrade, selectedSubject },
             })
           }
           sx={{ textTransform: "none", fontWeight: "bold" }}
@@ -101,68 +92,118 @@ const ViewQuestion = () => {
           Back
         </Button>
 
-        
-          <Typography variant="h6" fontWeight="bold" sx={{ mr: "15%" }}>
-            Subject: {question.subject} | Grade: {question.gradeLevelId} 
-          </Typography>
-          {role === "ADMIN" && <Button
-          variant="contained"
-          // startIcon={<ArrowBackIcon />}
-          onClick={() =>
-            navigate("/dashboard/questions", {
-              state: {
-                selectedGrade,
-                selectedSubject,
-                publishQuestion,
-                editForm,
-                currentEditQuestion
-              },
-            })
-          }
-          sx={{ textTransform: "none", fontWeight: "bold" }}
-          disabled={question?.status}
-        > 
-          Publish
-        </Button>}
-        {role !== "ADMIN" && <Typography variant="subtitle1" fontWeight="bold">
-          {/* Total Questions: {questions.length} */}
-        </Typography>}
-        
+        <Typography variant="h6" fontWeight="bold" sx={{
+              position: "absolute",
+              left: "50%",
+              transform: "translateX(-50%)",
+              textAlign: "center",
+            }}
+        >
+          Subject: {question.subject} | Grade: {question.gradeLevelId}
+        </Typography>
+
+        {role === "ADMIN" && (
+          <Button
+            variant="contained"
+            onClick={() =>
+              navigate("/dashboard/questions", {
+                state: {
+                  selectedGrade,
+                  selectedSubject,
+                  publishQuestion,
+                  editForm,
+                  currentEditQuestion,
+                },
+              })
+            }
+            sx={{ textTransform: "none", fontWeight: "bold" }}
+            disabled={question?.status}
+          >
+            Publish
+          </Button>
+        )}
       </Box>
 
-      <Paper
-        sx={{ p: 3, mb: 3, maxWidth: 900, mx: "auto" }}
-      >
+      <Paper sx={{ p: 3, mb: 3, maxWidth: 900, mx: "auto" }}>
+        {/* ✅ Question Text */}
+        <Typography variant="h6" mb={2}>
+          <QuestionRenderer text={question.questionText} />
+        </Typography>
 
-      <Typography variant="h6" mb={2}>
-        {/* {question.questionText} */}
-        <QuestionRenderer text={question.questionText} />
-      </Typography>
+        {/* ✅ Question Image (if exists) */}
+        {question?.imageGuid && (
+          <Box mb={2} textAlign="center">
+            <img
+              src={`${IMAGE_PREFIX}${question.imageGuid}`}
+              alt="Question"
+              style={{
+                maxWidth: "100%",
+                height: "auto",
+                borderRadius: "10px",
+                marginTop: "10px",
+              }}
+            />
+          </Box>
+        )}
 
-        <RadioGroup value={question?.answers?.find((a) => a.isCorrect)?.answerLetterNumber}>
+        {/* ✅ Options */}
+        <RadioGroup
+          value={question?.answers?.find((a) => a.isCorrect)?.answerLetterNumber}
+        >
           {question?.answers?.map((opt, idx) => {
             const isCorrect = opt.isCorrect;
             return (
               <Box
                 key={idx}
                 sx={{
-                  border: role === "ADMIN" || role === "TEACHER"
-                          ? isCorrect ? "2px solid green" : "1px solid #ccc" : "1px solid #ccc",
+                  border:
+                    role === "ADMIN" || role === "TEACHER"
+                      ? isCorrect
+                        ? "2px solid green"
+                        : "1px solid #ccc"
+                      : "1px solid #ccc",
                   borderRadius: 2,
-                  backgroundColor: role === "ADMIN" || role === "TEACHER"
-                          ? isCorrect ? "#e6f4ea" : "transparent" : "none",
-                  mb: 1,
+                  backgroundColor:
+                    role === "ADMIN" || role === "TEACHER"
+                      ? isCorrect
+                        ? "#e6f4ea"
+                        : "transparent"
+                      : "none",
+                  mb: 1.5,
                   p: 1.5,
                 }}
               >
-                {/* <FormControlLabel
+                <FormControlLabel
                   value={opt.answerLetterNumber}
                   control={<Radio disabled />}
-                  label={`${opt.answerLetterNumber}. ${opt.answerText}`}
-                /> */}
+                  label={
+                    <Box>
+                      <Typography variant="body1" fontWeight="bold">
+                        {opt.answerLetterNumber}.
+                      </Typography>
 
-                <Typography variant="p" mb={2}>{opt.answerLetterNumber}<QuestionRenderer text={`${opt.answerText}`} /></Typography>
-                
+                      {/* ✅ Option Text */}
+                      {opt.answerText && (
+                        <QuestionRenderer text={opt.answerText} />
+                      )}
+
+                      {/* ✅ Option Image */}
+                      {opt.imageGuid && (
+                        <Box mt={1}>
+                          <img
+                            src={`${IMAGE_PREFIX}${opt.imageGuid}`}
+                            alt={`Option ${opt.answerLetterNumber}`}
+                            style={{
+                              maxWidth: "100%",
+                              height: "auto",
+                              borderRadius: "8px",
+                            }}
+                          />
+                        </Box>
+                      )}
+                    </Box>
+                  }
+                />
               </Box>
             );
           })}
