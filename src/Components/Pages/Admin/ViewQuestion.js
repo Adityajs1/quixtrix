@@ -146,11 +146,13 @@ const ViewQuestion = () => {
           </Box>
         )}
 
-        {/* ✅ Options */}
         <RadioGroup
           value={question?.answers?.find((a) => a.isCorrect)?.answerLetterNumber}
         >
-          {question?.answers?.map((opt, idx) => {
+          {[...(question?.answers || [])]
+          .sort((a, b) =>
+            a.answerLetterNumber.localeCompare(b.answerLetterNumber)
+          ).map((opt, idx) => {
             const isCorrect = opt.isCorrect;
             return (
               <Box
@@ -182,12 +184,10 @@ const ViewQuestion = () => {
                         {opt.answerLetterNumber}.
                       </Typography>
 
-                      {/* ✅ Option Text */}
                       {opt.answerText && (
                         <QuestionRenderer text={opt.answerText} />
                       )}
 
-                      {/* ✅ Option Image */}
                       {opt.imageGuid && (
                         <Box mt={1}>
                           <img

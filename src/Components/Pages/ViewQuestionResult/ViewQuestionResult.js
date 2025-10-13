@@ -15,6 +15,9 @@ import Swal from "sweetalert2";
 import { BlockMath } from "react-katex";
 import { handleSessionExpired } from "../../../API/Auth";
 
+const IMAGE_PREFIX =
+  "https://dev-aws-quixtrix-storage.s3.us-east-2.amazonaws.com/%E2%81%A0";
+
 const ViewQuestionResult = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -119,6 +122,21 @@ const ViewQuestionResult = () => {
           <QuestionRenderer text={questionData?.questionText} />
         </Typography>
 
+        {questionData?.imageGuid && (
+          <Box mb={2} textAlign="center">
+            <img
+              src={`${IMAGE_PREFIX}${questionData.imageGuid}`}
+              alt="Question"
+              style={{
+                maxWidth: "100%",
+                height: "auto",
+                borderRadius: "10px",
+                marginTop: "10px",
+              }}
+            />
+          </Box>
+        )}
+
         <RadioGroup value={questionData?.selectedOption || ""}>
           {questionData.answers.map((opt) => {
             const isCorrect = questionData.correctAnswerId === opt.answerLetterNumber;
@@ -153,6 +171,19 @@ const ViewQuestionResult = () => {
                   control={<Radio disabled />}
                   label={`${opt.answerLetterNumber}. ${opt.answerText}`}
                 />
+                {opt.imageGuid && (
+                  <Box mt={1}>
+                    <img
+                      src={`${IMAGE_PREFIX}${opt.imageGuid}`}
+                      alt={`Option ${opt.answerLetterNumber}`}
+                      style={{
+                        maxWidth: "100%",
+                        height: "auto",
+                        borderRadius: "8px",
+                      }}
+                    />
+                  </Box>
+                )}
               </Box>
             );
           })}

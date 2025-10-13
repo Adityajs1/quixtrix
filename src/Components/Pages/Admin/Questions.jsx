@@ -1376,14 +1376,14 @@ const handleOptionImageUpload = async (questionId, option) => {
                 </TextField>
               </FormControl>
 
-              <Box mt={2}>
+              {/* <Box mt={2}>
                 <Typography>Upload Image:</Typography>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleImageChange(index, e.target.files[0])}
                 />
-              </Box>
+              </Box> */}
 
               <TextField
                 fullWidth
