@@ -16,9 +16,7 @@ import Swal from "sweetalert2";
 import SearchIcon from "@mui/icons-material/Search";
 import { BlockMath } from "react-katex";
 import { handleSessionExpired } from "../../../API/Auth";
-
-const IMAGE_PREFIX =
-  "https://dev-aws-quixtrix-storage.s3.us-east-2.amazonaws.com/%E2%81%A0";
+import { IMAGE_BASE_URL } from "../../../config";
 
 const ViewExamResults = () => {
   const navigate = useNavigate();
@@ -171,7 +169,7 @@ const ViewExamResults = () => {
             {q?.imageGuid && (
               <Box mb={2} textAlign="center">
                 <img
-                  src={`${IMAGE_PREFIX}${q.imageGuid}`}
+                  src={`${IMAGE_BASE_URL}${q.imageGuid}`}
                   alt="Question"
                   style={{
                     maxWidth: "100%",
@@ -216,7 +214,7 @@ const ViewExamResults = () => {
                     {opt.imageGuid && (
                       <Box mt={1}>
                         <img
-                          src={`${IMAGE_PREFIX}${opt.imageGuid}`}
+                          src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
                           alt={`Option ${opt.answerLetterNumber}`}
                           style={{
                             maxWidth: "100%",

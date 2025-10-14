@@ -14,9 +14,8 @@ import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 import { BlockMath } from "react-katex";
 import { handleSessionExpired } from "../../../API/Auth";
+import { IMAGE_BASE_URL } from "../../../config";
 
-const IMAGE_PREFIX =
-  "https://dev-aws-quixtrix-storage.s3.us-east-2.amazonaws.com/%E2%81%A0";
 
 const ViewQuestionResult = () => {
   const navigate = useNavigate();
@@ -125,7 +124,7 @@ const ViewQuestionResult = () => {
         {questionData?.imageGuid && (
           <Box mb={2} textAlign="center">
             <img
-              src={`${IMAGE_PREFIX}${questionData.imageGuid}`}
+              src={`${IMAGE_BASE_URL}${questionData.imageGuid}`}
               alt="Question"
               style={{
                 maxWidth: "100%",
@@ -174,7 +173,7 @@ const ViewQuestionResult = () => {
                 {opt.imageGuid && (
                   <Box mt={1}>
                     <img
-                      src={`${IMAGE_PREFIX}${opt.imageGuid}`}
+                      src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
                       alt={`Option ${opt.answerLetterNumber}`}
                       style={{
                         maxWidth: "100%",
