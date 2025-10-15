@@ -167,18 +167,30 @@ const ViewExamResults = () => {
             </Typography>
 
             {q?.imageGuid && (
-              <Box mb={2} textAlign="center">
-                <img
+              // <Box mb={2} textAlign="center">
+              //   <img
+              //     src={`${IMAGE_BASE_URL}${q.imageGuid}`}
+              //     alt="Question"
+              //     style={{
+              //       maxWidth: "100%",
+              //       height: "auto",
+              //       borderRadius: "10px",
+              //       marginTop: "10px",
+              //     }}
+              //   />
+              // </Box>
+              <Box
+                  component="img"
                   src={`${IMAGE_BASE_URL}${q.imageGuid}`}
                   alt="Question"
-                  style={{
-                    maxWidth: "100%",
-                    height: "auto",
-                    borderRadius: "10px",
-                    marginTop: "10px",
+                  sx={{
+                    maxWidth: 400,
+                    maxHeight: 300,
+                    width: "100%",
+                    objectFit: "contain",
+                    borderRadius: 2,
                   }}
                 />
-              </Box>
             )}
 
             <RadioGroup value={q.selectedOption || ""}>
@@ -212,17 +224,29 @@ const ViewExamResults = () => {
                       label={`${opt.answerLetterNumber}. ${opt.answerText}`}
                     />
                     {opt.imageGuid && (
-                      <Box mt={1}>
-                        <img
+                      // <Box mt={1}>
+                      //   <img
+                      //     src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+                      //     alt={`Option ${opt.answerLetterNumber}`}
+                      //     style={{
+                      //       maxWidth: "100%",
+                      //       height: "auto",
+                      //       borderRadius: "8px",
+                      //     }}
+                      //   />
+                      // </Box>
+                      <Box
+                          component="img"
                           src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
                           alt={`Option ${opt.answerLetterNumber}`}
-                          style={{
-                            maxWidth: "100%",
-                            height: "auto",
-                            borderRadius: "8px",
+                          sx={{
+                            maxWidth: 200,
+                            maxHeight: 180,
+                            width: "100%",
+                            objectFit: "contain",
+                            borderRadius: 2,
                           }}
                         />
-                      </Box>
                     )}
                   </Box>
                 );

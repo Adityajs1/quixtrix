@@ -417,10 +417,14 @@ const Questions = () => {
             return; 
         }
       if (!response.ok) throw new Error(`Failed: ${response.statusText}`);
-      const result = await response.json();
-      //setQuestions(prev => [...prev, ...formList]);
+      await response.json();
       handleClose();
+
       Swal.fire("Success", "Questions created successfully!", "success");
+      await fetchQuestions(); 
+      //setQuestions(prev => [...prev, ...formList]);
+      // handleClose();
+      // Swal.fire("Success", "Questions created successfully!", "success");
     } catch (error) {
       Swal.fire("Error", "Submission failed. Try again.", "error");
     } finally {

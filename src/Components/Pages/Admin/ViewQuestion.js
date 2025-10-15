@@ -130,18 +130,30 @@ const ViewQuestion = () => {
 
         {/* ✅ Question Image (if exists) */}
         {question?.imageGuid && (
-          <Box mb={2} textAlign="center">
-            <img
-              src={`${IMAGE_BASE_URL}${question.imageGuid}`}
-              alt="Question"
-              style={{
-                maxWidth: "100%",
-                height: "auto",
-                borderRadius: "10px",
-                marginTop: "10px",
-              }}
-            />
-          </Box>
+          // <Box mb={2} textAlign="center">
+          //   <img
+          //     src={`${IMAGE_BASE_URL}${question.imageGuid}`}
+          //     alt="Question"
+          //     style={{
+          //       maxWidth: "100%",
+          //       height: "auto",
+          //       borderRadius: "10px",
+          //       marginTop: "10px",
+          //     }}
+          //   />
+          // </Box>
+          <Box
+            component="img"
+            src={`${IMAGE_BASE_URL}${question.imageGuid}`}
+            alt="Question"
+            sx={{
+              maxWidth: 400,
+              maxHeight: 300,
+              width: "100%",
+              objectFit: "contain",
+              borderRadius: 2,
+            }}
+          />
         )}
 
         <RadioGroup
@@ -187,17 +199,29 @@ const ViewQuestion = () => {
                       )}
 
                       {opt.imageGuid && (
-                        <Box mt={1}>
-                          <img
-                            src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                            alt={`Option ${opt.answerLetterNumber}`}
-                            style={{
-                              maxWidth: "100%",
-                              height: "auto",
-                              borderRadius: "8px",
-                            }}
-                          />
-                        </Box>
+                        // <Box mt={1}>
+                        //   <img
+                        //     src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+                        //     alt={`Option ${opt.answerLetterNumber}`}
+                        //     style={{
+                        //       maxWidth: "100%",
+                        //       height: "auto",
+                        //       borderRadius: "8px",
+                        //     }}
+                        //   />
+                        // </Box>
+                        <Box
+                          component="img"
+                          src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+                          alt={`Option ${opt.answerLetterNumber}`}
+                          sx={{
+                            maxWidth: 200,
+                            maxHeight: 180,
+                            width: "100%",
+                            objectFit: "contain",
+                            borderRadius: 2,
+                          }}
+                        />
                       )}
                     </Box>
                   }
