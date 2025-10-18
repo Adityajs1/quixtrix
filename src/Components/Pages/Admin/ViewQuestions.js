@@ -126,7 +126,6 @@ const ViewQuestions = () => {
             },
           })
         }
-        disabled={examData?.status}
         sx={{ textTransform: "none", fontWeight: "bold" }}
       >
         Publish
