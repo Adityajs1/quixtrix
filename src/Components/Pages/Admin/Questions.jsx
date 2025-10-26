@@ -23,16 +23,12 @@ import 'flatpickr/dist/themes/material_blue.css';
 import { format } from "date-fns";
 import ChatIcon from '@mui/icons-material/Chat';
 import { renderQuestion } from "../../Utils/Mathjs";
+import { IMAGE_BASE_URL } from "../../../config";
 // import Latex from 'react-latex-next';
 // import { MathJax } from "better-react-mathjax";
 
 
 //import 'katex/dist/katex.min.css'; 
-
-
-
-
-
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
 const getFreshForm = () => ({
@@ -131,7 +127,8 @@ const Questions = () => {
   const [selectedQuestionForAssign, setSelectedQuestionForAssign] = useState(null);
   const [filters, setFilters] = useState({
     gradeLevel: "3",
-    subject: "Mathematics"
+    subject: "Mathematics",
+    status: "All"
   });
   const [isAssigning, setIsAssigning] = useState(false);
   useEffect(() => {
@@ -259,11 +256,12 @@ const Questions = () => {
     setLoading(true);
     const fullQuestion = await fetchQuestionById(question.questionId);
     if (!fullQuestion || !fullQuestion.answers) return;
-
     const mappedOptions = fullQuestion.answers.map((ans) => ({
       optionId: ans.answerId,
       label: ans.answerLetterNumber,
       text: ans.answerText,
+      imagePreview: ans.imageGuid ? `${IMAGE_BASE_URL}${ans.imageGuid}` : null,
+      imageGuid: ans.imageGuid,
     }));
     const correct = fullQuestion.answers.find(a => a.isCorrect);
 
@@ -278,6 +276,8 @@ const Questions = () => {
       description: fullQuestion.description || '',
       tag: fullQuestion.tag || '',
       image: null,
+      imagePreview: fullQuestion.imageGuid ? `${IMAGE_BASE_URL}${fullQuestion.imageGuid}` : null,
+
     });
     setLoading(false);
     setCurrentEditQuestion(fullQuestion);
@@ -441,6 +441,10 @@ const Questions = () => {
         pageNumber: 1,
         pageSize: 100,
       };
+      if (filters.status && filters.status !== "All") {
+        queryParams.questionStatus = filters.status;
+      }
+
 
       if (role === "TEACHER") {
         queryParams.questionStatus = "PUBLISHED";
@@ -791,6 +795,20 @@ const handleOptionImageUpload = async (questionId, option) => {
           <MenuItem value="">All Grades</MenuItem>
           {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
         </TextField>
+
+        <TextField
+          select
+          label="Select Status"
+          name="status"
+          value={filters.status}
+          onChange={handleFilterChange}
+          sx={{ width: "30%" }}
+        >
+          <MenuItem value="All">All</MenuItem>
+          <MenuItem value="PUBLISHED">Published</MenuItem>
+          <MenuItem value="DRAFT">Draft</MenuItem>
+        </TextField>
+
 
         {/* <Button variant="contained" onClick={handleSearch}>APPLY</Button> */}
       </Box>
@@ -1509,6 +1527,11 @@ const handleOptionImageUpload = async (questionId, option) => {
       >
         {!editForm.imagePreview ? (
           <>
+          <img
+            src={editForm.imagePreview}
+            alt="Question Preview"
+            style={{ width: "100%", maxHeight: 200, objectFit: "contain", borderRadius: 8 }}
+          />
             <Button variant="contained" component="label" sx={{ mb: 1 }}>
               Choose Image
               <input
@@ -1678,6 +1701,12 @@ const handleOptionImageUpload = async (questionId, option) => {
               }}
             >
               {!option.imagePreview ? (
+                <>
+                <img
+                  src={option.imagePreview}
+                  alt={`Option ${option.label}`}
+                  style={{ width: 100, maxHeight: 150, objectFit: "contain", borderRadius: 8 }}
+                />
                 <Button variant="contained" component="label">
                   Choose Image
                   <input
@@ -1705,6 +1734,7 @@ const handleOptionImageUpload = async (questionId, option) => {
                     }}
                   />
                 </Button>
+                </>
               ) : (
                 <>
                   <img
