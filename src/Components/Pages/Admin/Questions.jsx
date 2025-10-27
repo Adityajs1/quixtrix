@@ -28,6 +28,7 @@ import { IMAGE_BASE_URL } from "../../../config";
 // import { MathJax } from "better-react-mathjax";
 
 
+
 //import 'katex/dist/katex.min.css'; 
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const subjects = ["Mathematics", "Reading", "Writing", "Science", "Social Studies", "Algebra I", "English I", "English II", "Biology", "U.S. History"];
@@ -47,8 +48,6 @@ const Questions = () => {
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
   };
-
-
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [questions, setQuestions] = useState([]);
@@ -60,12 +59,15 @@ const Questions = () => {
   const [editForm, setEditForm] = useState(getFreshForm());
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [studentList, setStudentList] = useState([]);
-
+ const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [publishQuestion,setPublishQuestion]=useState(false);
   // console.log(publishQuestion,"publishQuestion")
+const [isUploading, setIsUploading] = useState(false);
+const [imageUploaded, setImageUploaded] = useState(false);
+const [uploadingOptions, setUploadingOptions] = useState({});
+const [uploadedOptions, setUploadedOptions] = useState({});
 
-  // // Update selectAll checkbox if selectedStudents changes
   useEffect(() => { 
     if (location.state) {
       setPublishQuestion(location.state.publishQuestion || "");
@@ -74,7 +76,25 @@ const Questions = () => {
     }
   }, [location.state]);
 
-  // Filtered list based on search term
+useEffect(() => {
+  if (location.state) {
+    const { selectedGrade, selectedSubject } = location.state;
+
+    setFilters((prev) => ({
+      ...prev,
+      gradeLevel: selectedGrade || prev.gradeLevel,
+      subject: selectedSubject || prev.subject,
+    }));
+
+
+    setTimeout(() => {
+      fetchQuestions();
+    }, 0);
+
+    navigate(location.pathname, { replace: true });
+  }
+}, [location.state]);
+
   const filteredStudents = useMemo(() => studentList.filter((student) => {
     const fullName = `${student.firstName} ${student.lastName}`.toLowerCase();
     return fullName.includes(searchTerm.toLowerCase());
@@ -125,11 +145,15 @@ const Questions = () => {
   };
   const [error, setError] = useState(null);
   const [selectedQuestionForAssign, setSelectedQuestionForAssign] = useState(null);
-  const [filters, setFilters] = useState({
-    gradeLevel: "3",
-    subject: "Mathematics",
-    status: "All"
-  });
+const [filters, setFilters] = useState(() => {
+  const { selectedGrade, selectedSubject } = location.state || {};
+  return {
+    gradeLevel: selectedGrade || "3",
+    subject: selectedSubject || "Mathematics",
+    status: "All",
+  };
+});
+
   const [isAssigning, setIsAssigning] = useState(false);
   useEffect(() => {
     if (location.state) {
@@ -310,7 +334,7 @@ const Questions = () => {
   const handleEditSave = async () => {
     const token = sessionStorage.getItem("accessToken");
     if (!token || !currentEditQuestion) return;
-
+  setIsUploading(true);
     const answers = editForm.options.map((opt, index) => ({
       questionId: currentEditQuestion.questionId,
       answerLetterNumber: opt.label,
@@ -365,6 +389,10 @@ const Questions = () => {
       console.error("Network error:", err);
       Swal.fire("Error", "Something went wrong", "error");
     }
+     finally {
+    // 🔹 Stop loader
+    setIsUploading(false);
+  }
   };
 
 
@@ -431,55 +459,70 @@ const Questions = () => {
       setLoading(false);
     }
   };
-  const fetchQuestions = async () => {
-    setLoading(true);
-    try {
-      const token = sessionStorage.getItem("accessToken");
-      const queryParams = {
-        gradeLevel: filters.gradeLevel,
-        subject: filters.subject,
-        pageNumber: 1,
-        pageSize: 100,
-      };
+const fetchQuestions = async () => {
+  setLoading(true);
+  try {
+    const token = sessionStorage.getItem("accessToken");
+    const queryParams = {
+      pageNumber: 1,
+      pageSize: 100,
+    };
+
+    // Include gradeLevel if selected
+    if (filters.gradeLevel) queryParams.gradeLevel = parseInt(filters.gradeLevel, 10);
+    // Include subject if selected
+    if (filters.subject) queryParams.subject = filters.subject;
+
+    // Status handling
+    if (role === "ADMIN") {
       if (filters.status && filters.status !== "All") {
-        queryParams.questionStatus = filters.status;
+        queryParams.questionStatus = filters.status; // can be DRAFT or PUBLISHED
       }
-
-
-      if (role === "TEACHER") {
-        queryParams.questionStatus = "PUBLISHED";
-      }
-      const query = new URLSearchParams(queryParams).toString();
-
-      const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-        if (response.status === 401) {
-          handleSessionExpired();
-            return; 
-        }
-        
-      if (!response.ok) throw new Error("Failed to fetch questions");
-
-      const data = await response.json();
-      console.log("API Response:", data);
-      setQuestions(data.questionResponse || []);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-      // Swal.fire("Error", "Could not fetch questions", "error");
-    } finally {
-      setLoading(false);
+    } else if (role === "TEACHER") {
+      queryParams.questionStatus = "PUBLISHED"; // teachers always see published
     }
-  };
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+
+    const query = new URLSearchParams(queryParams).toString();
+    const response = await fetch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+
+    if (!response.ok) throw new Error("Failed to fetch questions");
+
+    const data = await response.json();
+    setQuestions(data.questionResponse || []);
+  } catch (error) {
+    console.error("Fetch Error:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+const handleFilterChange = (e) => {
+  const { name, value } = e.target;
+
+  setFilters((prev) => ({
+    ...prev,
+    [name]: value === "" ? "" : value, // keep empty string for "All"
+  }));
+};
+
+useEffect(() => { 
+  fetchQuestions(); // always call
+}, [filters]);
+
+
+
+
   const handleSearch = () => {
     if (!filters.gradeLevel || !filters.subject) {
       alert("Please select both Grade Level and Subject.");
@@ -487,13 +530,9 @@ const Questions = () => {
     }
     fetchQuestions();
   };
-  useEffect(() => {
-    if (filters.gradeLevel && filters.subject) {
-      fetchQuestions();
-    }
-  }, [filters.gradeLevel, filters.subject]);
 
-  const navigate = useNavigate();
+
+ 
   const handleView = (question, editForm, currentEditQuestion) => {
     const query = new URLSearchParams({
       gradeLevel: question.gradeLevelId,
@@ -704,12 +743,21 @@ const Questions = () => {
   const formData = new FormData();
   formData.append("file", editForm.image);
   try {
+        setIsUploading(true); 
+    setImageUploaded(false); 
     await axios.patch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
     Swal.fire("Success", "Question image updated successfully!", "success");
+        setImageUploaded(true); 
+
   } catch (error) {
     Swal.fire("Error", "Failed to upload question image", "error");
+        setIsUploading(false);
+
+  }
+     finally {
+    setIsUploading(false); 
   }
 };
 
@@ -718,16 +766,22 @@ const handleOptionImageUpload = async (questionId, option) => {
   formData.append("file", option.image);
   console.log('option ',option);
   try {
+        setUploadingOptions((prev) => ({ ...prev, [option.optionId]: true }));
+    setUploadedOptions((prev) => ({ ...prev, [option.optionId]: false }));
     await axios.patch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${option.optionId}/image`, ///api/v1/questions/{questionId}/answers/{answerId}/image
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers/${option.optionId}/image`, 
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
       }
     );
     Swal.fire("Success", `Image for ${option.label} updated!`, "success");
+        setUploadedOptions((prev) => ({ ...prev, [option.optionId]: true }));
+
   } catch (error) {
     Swal.fire("Error", "Failed to upload option image", "error");
+        setUploadingOptions((prev) => ({ ...prev, [option.optionId]: false }));
+
   }
 };
 
@@ -772,29 +826,32 @@ const handleOptionImageUpload = async (questionId, option) => {
       </Box>
 
       <Box display="flex" gap={2} mb={3}>
-        <TextField
-          select
-          label="Select Subject"
-          name="subject"
-          value={filters.subject}
-          onChange={handleFilterChange}
-          sx={{ width: '30%' }}
-        >
-          <MenuItem value="">All Subjects</MenuItem>
-          {subjects.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-        </TextField>
+<TextField
+  select
+  label="Select Subject"
+  name="subject"
+  value={filters.subject}  // always a string
+  onChange={handleFilterChange}
+  sx={{ width: '30%' }}
+>
+  {/* <MenuItem value="">All Subjects</MenuItem> */}
+  {subjects.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+</TextField>
 
-        <TextField
-          select
-          label="Select Grade"
-          name="gradeLevel"
-          value={filters.gradeLevel}
-          onChange={handleFilterChange}
-          sx={{ width: '30%' }}
-        >
-          <MenuItem value="">All Grades</MenuItem>
-          {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
-        </TextField>
+<TextField
+  select
+  label="Select Grade"
+  name="gradeLevel"
+  value={filters.gradeLevel}  // always a string
+  onChange={handleFilterChange}
+  sx={{ width: '30%' }}
+>
+  {/* <MenuItem value="">All Grades</MenuItem> */}
+  {gradeLevels.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+</TextField>
+
+
+    {role === "ADMIN" && (
 
         <TextField
           select
@@ -808,7 +865,7 @@ const handleOptionImageUpload = async (questionId, option) => {
           <MenuItem value="PUBLISHED">Published</MenuItem>
           <MenuItem value="DRAFT">Draft</MenuItem>
         </TextField>
-
+    )}
 
         {/* <Button variant="contained" onClick={handleSearch}>APPLY</Button> */}
       </Box>
@@ -861,23 +918,25 @@ const handleOptionImageUpload = async (questionId, option) => {
                   </TableCell>
                   <TableCell justifyContent="center" align="center">{q.gradeLevelId}</TableCell>
                   {role === "ADMIN" && (
-                    <TableCell align="center">
-                      <Box
-                        sx={{
-                          borderRadius: "6px",
-                          px: 1.5,
-                          py: 0.5,
-                          width: "fit-content",
-                          color: "#fff",
-                          fontWeight: "500",
-                          mx: "auto",
-                          bgcolor: q?.status === "PUBLISHED" ? "#4CAF50" : "#9C27B0",
-                        }}
-                      >
-                        {q.status ? q?.status : "DRAFT"}
-                      </Box>
-                    </TableCell>
-                  )}
+  <TableCell align="center">
+    <Box
+      sx={{
+        borderRadius: "6px",
+        px: 1.5,
+        py: 0.5,
+        width: "fit-content",
+        color: "#fff",
+        fontWeight: "500",
+        mx: "auto",
+        bgcolor: q?.status === "PUBLISHED" ? "#4CAF50" : "#9C27B0",
+      }}
+    >
+      {q?.status}
+    </Box>
+  </TableCell>
+)}
+
+              
                   <TableCell align="center">{q.subject}</TableCell>
                   <TableCell align="center">{q.difficulty}</TableCell>
                   {role === "ADMIN" ? (
@@ -1614,17 +1673,23 @@ const handleOptionImageUpload = async (questionId, option) => {
         )}
       </Box>
 
-      {editForm.image && (
-        <Box mt={2} textAlign="center">
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={() => handleImageUpload(editForm.questionId)}
-          >
-            Save Image
-          </Button>
-        </Box>
-      )}
+    {editForm.image && !imageUploaded && (
+  <Box mt={2} textAlign="center">
+    {isUploading ? (
+      <CircularProgress size={28} color="primary" />
+    ) : (
+      <Button
+        variant="contained"
+        color="primary"
+        onClick={() => handleImageUpload(editForm.questionId)}
+        disabled={isUploading}
+      >
+        Save Image
+      </Button>
+    )}
+  </Box>
+)}
+
     </Box>
 
     {/* DESCRIPTION + TAG */}
@@ -1800,18 +1865,24 @@ const handleOptionImageUpload = async (questionId, option) => {
             </Box>
 
             {/* Save Option Image Button */}
-            {option.image && (
-              <Box mt={1} textAlign="center">
-                <Button
-                  size="small"
-                  variant="contained"
-                  color="primary"
-                  onClick={() => handleOptionImageUpload(editForm.questionId, option)}
-                >
-                  Save Option Image
-                </Button>
-              </Box>
-            )}
+    {option.image && !uploadedOptions[option.optionId] && (
+  <Box mt={1} textAlign="center">
+    {uploadingOptions[option.optionId] ? (
+      <CircularProgress size={24} color="primary" />
+    ) : (
+      <Button
+        size="small"
+        variant="contained"
+        color="primary"
+        onClick={() => handleOptionImageUpload(editForm.questionId, option)}
+        disabled={uploadingOptions[option.optionId]}
+      >
+        Save Option Image
+      </Button>
+    )}
+  </Box>
+)}
+
           </Box>
         </Box>
       ))}
@@ -1866,12 +1937,27 @@ const handleOptionImageUpload = async (questionId, option) => {
     <TextField fullWidth select label="Correct Answer" name="correctOption" value={editForm.correctOption} onChange={handleEditChange} margin="dense" >{console.log(editForm,"editForm")} {editForm.options .filter(opt => opt.label && opt.text) .map((opt, i) => ( <MenuItem key={i} value={opt.label}> {/* {opt.label} : <InlineMath math={opt.text.replace(/ ([A-Za-z])/g, ' \\ $1')} /> */} <span>{opt.label}</span> : <span style={{ fontSize: "16px", fontFamily: "Arial" }}> {renderQuestion(opt.text)} </span> </MenuItem> ))} </TextField>
   </DialogContent>
 
-  <DialogActions>
-    <Button onClick={() => setEditOpen(false)}>Cancel</Button>
-    <Button variant="contained" onClick={handleEditSave}>
+<DialogActions>
+  <Button onClick={() => setEditOpen(false)}>Cancel</Button>
+
+  {isUploading ? (
+    <Box display="flex" alignItems="center" gap={1}>
+      <CircularProgress size={24} color="primary" />
+      <Typography variant="body2" color="textSecondary">
+        Uploading image...
+      </Typography>
+    </Box>
+  ) : (
+    <Button
+      variant="contained"
+      onClick={handleEditSave}
+      disabled={isUploading}
+    >
       Save Changes
     </Button>
-  </DialogActions>
+  )}
+</DialogActions>
+
 </Dialog>
 
       <style>

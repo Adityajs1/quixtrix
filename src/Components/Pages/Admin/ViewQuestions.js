@@ -237,7 +237,16 @@ const ViewQuestions = () => {
                     <FormControlLabel
                       value={role === "ADMIN" || role === "TEACHER" ? opt.answerLetterNumber : null}
                       control={<Radio disabled />}
-                      label={`${opt.answerLetterNumber}. ${opt.answerText}`}
+label={
+  <Box display="flex" alignItems="center">
+    <Typography sx={{ mr: 1 }}>{`${opt.answerLetterNumber}.`}</Typography>
+    {isMathExpression(opt.answerText) ? (
+      <InlineMath math={opt.answerText} />
+    ) : (
+      <Typography>{opt.answerText}</Typography>
+    )}
+  </Box>
+}
                     />
                     {opt.imageGuid && (
                       // <Box mt={1}>
