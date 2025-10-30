@@ -95,9 +95,12 @@ const ViewQuestions = () => {
       </Box>
     );
   }
-  const isMathExpression = (text) => {
-      return /[\\^_={}\[\]]/.test(text); 
-    };
+function isMathExpression(text) {
+  // Detects LaTeX-like syntax, not just numbers or symbols.
+  const latexPatterns = [/\\frac/, /\\sqrt/, /\\sum/, /\\int/, /\^/, /_/, /\\pi/, /\\theta/];
+  return latexPatterns.some((pattern) => pattern.test(text));
+}
+
   
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
@@ -238,14 +241,20 @@ const ViewQuestions = () => {
                       value={role === "ADMIN" || role === "TEACHER" ? opt.answerLetterNumber : null}
                       control={<Radio disabled />}
 label={
-  <Box display="flex" alignItems="center">
-    <Typography sx={{ mr: 1 }}>{`${opt.answerLetterNumber}.`}</Typography>
-    {isMathExpression(opt.answerText) ? (
-      <InlineMath math={opt.answerText} />
-    ) : (
-      <Typography>{opt.answerText}</Typography>
-    )}
-  </Box>
+<Box display="flex" alignItems="center">
+  <Typography sx={{ mr: 1, color: "black" }}>
+    {`${opt.answerLetterNumber}.`}
+  </Typography>
+  {isMathExpression(opt.answerText) ? (
+    <InlineMath
+      math={`\\color{black}{${opt.answerText}}`}
+      errorColor="black"
+    />
+  ) : (
+    <Typography sx={{ color: "black" }}>{opt.answerText}</Typography>
+  )}
+</Box>
+
 }
                     />
                     {opt.imageGuid && (

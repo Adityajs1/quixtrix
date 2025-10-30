@@ -360,9 +360,12 @@ const [filters, setFilters] = useState(() => {
 
     const formData = new FormData();
     formData.append("metadata", new Blob([JSON.stringify(payload)], { type: "application/json" }));
-    if (editForm.image) {
-      formData.append("image", editForm.image);
-    }
+  if (editForm.image) {
+  formData.append("image", editForm.image);
+} else if (editForm.removeImage) {
+  formData.append("removeImage", "true");
+}
+
 
     try {
       const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${currentEditQuestion.questionId}`, {
@@ -779,9 +782,11 @@ const handleOptionImageUpload = async (questionId, option) => {
         setUploadedOptions((prev) => ({ ...prev, [option.optionId]: true }));
 
   } catch (error) {
+    console.error("Upload error:", error);
     Swal.fire("Error", "Failed to upload option image", "error");
-        setUploadingOptions((prev) => ({ ...prev, [option.optionId]: false }));
-
+  } finally {
+    // ✅ Always stop loader, even on error
+    setUploadingOptions((prev) => ({ ...prev, [option.optionId]: false }));
   }
 };
 
@@ -1586,32 +1591,37 @@ const handleOptionImageUpload = async (questionId, option) => {
       >
         {!editForm.imagePreview ? (
           <>
+            {editForm.imagePreview && (
           <img
             src={editForm.imagePreview}
             alt="Question Preview"
             style={{ width: "100%", maxHeight: 200, objectFit: "contain", borderRadius: 8 }}
           />
+          )}
             <Button variant="contained" component="label" sx={{ mb: 1 }}>
               Choose Image
               <input
                 type="file"
                 accept="image/*"
                 hidden
-                onChange={(e) => {
-                  const file = e.target.files[0];
-                  handleEditImageChange(file);
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      setEditForm((prev) => ({
-                        ...prev,
-                        imagePreview: reader.result,
-                        image: file,
-                      }));
-                    };
-                    reader.readAsDataURL(file);
-                  }
-                }}
+onChange={(e) => {
+  const file = e.target.files[0];
+  handleEditImageChange(file);
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      setEditForm((prev) => ({
+        ...prev,
+        imagePreview: reader.result,
+        image: file,
+      }));
+      setImageUploaded(false); // ✅ reset so Save button shows again
+    };
+    reader.readAsDataURL(file);
+  }
+}}
+
+
               />
             </Button>
             <Typography variant="body2" color="textSecondary">
@@ -1651,21 +1661,23 @@ const handleOptionImageUpload = async (questionId, option) => {
                   type="file"
                   accept="image/*"
                   hidden
-                  onChange={(e) => {
-                    const file = e.target.files[0];
-                    handleEditImageChange(file);
-                    if (file) {
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        setEditForm((prev) => ({
-                          ...prev,
-                          imagePreview: reader.result,
-                          image: file,
-                        }));
-                      };
-                      reader.readAsDataURL(file);
-                    }
-                  }}
+                onChange={(e) => {
+  const file = e.target.files[0];
+  handleEditImageChange(file);
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      setEditForm((prev) => ({
+        ...prev,
+        imagePreview: reader.result,
+        image: file,
+      }));
+      setImageUploaded(false); 
+    };
+    reader.readAsDataURL(file);
+  }
+}}
+
                 />
               </Button>
             </Box>
@@ -1765,103 +1777,106 @@ const handleOptionImageUpload = async (questionId, option) => {
                 mt: 1,
               }}
             >
-              {!option.imagePreview ? (
-                <>
-                <img
-                  src={option.imagePreview}
-                  alt={`Option ${option.label}`}
-                  style={{ width: 100, maxHeight: 150, objectFit: "contain", borderRadius: 8 }}
-                />
-                <Button variant="contained" component="label">
-                  Choose Image
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(e) => {
-                      const file = e.target.files[0];
-                      if (file) {
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          const updatedOptions = [...editForm.options];
-                          updatedOptions[idx] = {
-                            ...option,
-                            image: file,
-                            imagePreview: reader.result,
-                          };
-                          setEditForm((prev) => ({
-                            ...prev,
-                            options: updatedOptions,
-                          }));
-                        };
-                        reader.readAsDataURL(file);
-                      }
-                    }}
-                  />
-                </Button>
-                </>
-              ) : (
-                <>
-                  <img
-                    src={option.imagePreview}
-                    alt={`Option ${option.label}`}
-                    style={{
-                      width: "100%",
-                      maxHeight: 150,
-                      objectFit: "contain",
-                      borderRadius: 8,
-                    }}
-                  />
-                  <Box mt={1} display="flex" gap={1} justifyContent="center">
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      color="error"
-                      onClick={() => {
-                        const updatedOptions = [...editForm.options];
-                        updatedOptions[idx] = {
-                          ...option,
-                          imagePreview: null,
-                          image: null,
-                        };
-                        setEditForm((prev) => ({
-                          ...prev,
-                          options: updatedOptions,
-                        }));
-                      }}
-                    >
-                      Remove
-                    </Button>
-                    <Button size="small" variant="outlined" component="label">
-                      Change
-                      <input
-                        type="file"
-                        accept="image/*"
-                        hidden
-                        onChange={(e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              const updatedOptions = [...editForm.options];
-                              updatedOptions[idx] = {
-                                ...option,
-                                image: file,
-                                imagePreview: reader.result,
-                              };
-                              setEditForm((prev) => ({
-                                ...prev,
-                                options: updatedOptions,
-                              }));
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                      />
-                    </Button>
-                  </Box>
-                </>
-              )}
+        {option.imagePreview ? (
+  <>
+    <img
+      src={option.imagePreview}
+      alt={`Option ${option.label}`}
+      style={{ width: "100%", maxHeight: 150, objectFit: "contain", borderRadius: 8 }}
+    />
+    <Box mt={1} display="flex" gap={1} justifyContent="center">
+      <Button
+        size="small"
+        variant="outlined"
+        color="error"
+        onClick={() => {
+          const updatedOptions = [...editForm.options];
+          updatedOptions[idx] = {
+            ...option,
+            imagePreview: null,
+            image: null,
+          };
+          setEditForm((prev) => ({
+            ...prev,
+            options: updatedOptions,
+          }));
+          setUploadedOptions((prev) => ({
+            ...prev,
+            [option.optionId]: false, // ✅ show Save button again if needed
+          }));
+        }}
+      >
+        Remove
+      </Button>
+      <Button size="small" variant="outlined" component="label">
+        Change
+        <input
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files[0];
+            if (file) {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const updatedOptions = [...editForm.options];
+                updatedOptions[idx] = {
+                  ...option,
+                  image: file,
+                  imagePreview: reader.result,
+                };
+                setEditForm((prev) => ({
+                  ...prev,
+                  options: updatedOptions,
+                }));
+                setUploadedOptions((prev) => ({
+                  ...prev,
+                  [option.optionId]: false, // ✅ re-enable Save button
+                }));
+              };
+              reader.readAsDataURL(file);
+            }
+          }}
+        />
+      </Button>
+    </Box>
+  </>
+) : (
+  <>
+    <Button variant="contained" component="label">
+      Choose Image
+      <input
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const updatedOptions = [...editForm.options];
+              updatedOptions[idx] = {
+                ...option,
+                image: file,
+                imagePreview: reader.result,
+              };
+              setEditForm((prev) => ({
+                ...prev,
+                options: updatedOptions,
+              }));
+              setUploadedOptions((prev) => ({
+                ...prev,
+                [option.optionId]: false, // ✅ re-enable Save button
+              }));
+            };
+            reader.readAsDataURL(file);
+          }
+        }}
+      />
+    </Button>
+  </>
+)}
+
             </Box>
 
             {/* Save Option Image Button */}
