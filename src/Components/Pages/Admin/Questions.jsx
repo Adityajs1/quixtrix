@@ -365,8 +365,6 @@ const [filters, setFilters] = useState(() => {
 } else if (editForm.removeImage) {
   formData.append("removeImage", "true");
 }
-
-
     try {
       const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${currentEditQuestion.questionId}`, {
         method: "PUT",
