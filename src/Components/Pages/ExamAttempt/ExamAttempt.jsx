@@ -15,6 +15,7 @@ import {
 import Swal from "sweetalert2";
 import axios from "axios";
 import { renderQuestion } from "../../Utils/Mathjs";
+import { InlineMath, BlockMath } from "react-katex";
 
 const Transition = (props) => <Slide direction="up" {...props} />;
 
@@ -66,7 +67,7 @@ const ExamAttempt = ({
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [attemptedAnswers, setAttemptedAnswers] = useState({});
   const [checkedQuestions, setCheckedQuestions] = useState({});
-  const [correctAnswers, setCorrectAnswers] = useState({}); // will hold array of answerId(s) per question
+  const [correctAnswers, setCorrectAnswers] = useState({}); 
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const [timeLeft, setTimeLeft] = useState(0);
 
@@ -206,6 +207,10 @@ const ExamAttempt = ({
       });
   };
 
+
+
+  
+
   const handleNext = () => setCurrent((prev) => prev + 1);
   const handlePrev = () => setCurrent((prev) => prev - 1);
 
@@ -321,12 +326,15 @@ const ExamAttempt = ({
     }
   };
 
-  useEffect(() => {
-    if (activeQuiz.length > 0) {
-      const qId = activeQuiz[current]?.questionId;
-      if (qId) fetchAnswerForQuestion(qId, current);
-    }
-  }, [current, activeQuiz]);
+useEffect(() => {
+  if (activeQuiz.length > 0) {
+    const question = activeQuiz[current];
+    console.log(`🧩 QUESTION ${current + 1}`, question?.question);
+    console.log("📦 OPTIONS:", question?.options);
+    if (question?.questionId) fetchAnswerForQuestion(question.questionId, current);
+  }
+}, [current, activeQuiz]);
+
 
   return (
     <Dialog fullScreen open TransitionComponent={Transition}>
@@ -367,7 +375,7 @@ const ExamAttempt = ({
               <Box display="flex" alignItems="center" mb={2}>
                 <Box sx={styles.questionNumber}>{current + 1}</Box>
                 <Typography variant="h6">
-                  {renderQuestion(activeQuiz[current]?.question)}
+{renderQuestion(activeQuiz[current]?.question, activeQuiz[current]?.imageGuid)}
                 </Typography>
               </Box>
 
@@ -376,50 +384,51 @@ const ExamAttempt = ({
                 value={selectedAnswers[current] || ""}
                 onChange={(e) => handleOptionChange(Number(e.target.value))}
               >
-                {activeQuiz[current]?.options?.map((option) => {
-                  const isSelected = selectedAnswers[current] === option.answerId;
-                  const isAttempted = attemptedAnswers[current];
-                  const isChecked = checkedQuestions[current];
-                  const correctIds = correctAnswers[current] || []; // array of answerId(s)
-                  const isCorrect = correctIds.includes(option.answerId);
-                  const isWrongSelected = isChecked && isSelected && !isCorrect;
+              {activeQuiz[current]?.options?.map((option) => {
+  const isSelected = selectedAnswers[current] === option.answerId;
+  const isAttempted = attemptedAnswers[current];
+  const isChecked = checkedQuestions[current];
+  const correctIds = correctAnswers[current] || [];
+  const isCorrect = correctIds.includes(option.answerId);
+  const isWrongSelected = isChecked && isSelected && !isCorrect;
 
-                  // lock either if previously attempted OR after checking
-                  const locked = isAttempted || isChecked;
+  const locked = isAttempted || isChecked;
 
-                  let borderColor = "#ccc";
-                  if (isChecked) {
-                    if (isCorrect) borderColor = "green";
-                    else if (isWrongSelected) borderColor = "red";
-                  } else if (isSelected) {
-                    borderColor = "#4CAF50"; // pre-check highlight
-                  }
+  let borderColor = "#ccc";
+  if (isChecked) {
+    if (isCorrect) borderColor = "green";
+    else if (isWrongSelected) borderColor = "red";
+  } else if (isSelected) {
+    borderColor = "#4CAF50";
+  }
 
-                  return (
-                    <Box
-                      key={option.answerId}
-                      sx={{
-                        border: `2px solid ${borderColor}`,
-                        borderRadius: "6px",
-                        mb: 1,
-                        p: "4px 8px",
-                        pointerEvents: locked ? "none" : "auto",
-                      }}
-                    >
-                      <FormControlLabel
-                        value={option.answerId}
-                        control={
-                          <Radio
-                            sx={{ "&.Mui-checked": { color: "#4CAF50" }, p: 0.5 }}
-                            disabled={locked}
-                          />
-                        }
-                        label={option.answerText}
-                        sx={styles.optionLabel}
-                      />
-                    </Box>
-                  );
-                })}
+  return (
+    <Box
+      key={option.answerId}
+      sx={{
+        border: `2px solid ${borderColor}`,
+        borderRadius: "6px",
+        mb: 1,
+        p: "4px 8px",
+        pointerEvents: locked ? "none" : "auto",
+      }}
+    >
+      <FormControlLabel
+        value={option.answerId}
+        control={
+          <Radio
+            sx={{ "&.Mui-checked": { color: "#4CAF50" }, p: 0.5 }}
+            disabled={locked}
+          />
+        }
+        // ✅ render answer using MathJax-safe renderer
+label={renderQuestion(option.answerText)}
+        sx={styles.optionLabel}
+      />
+    </Box>
+  );
+})}
+
               </RadioGroup>
 
               <Box
