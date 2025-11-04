@@ -218,9 +218,11 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
         const transformedData = [
           {
             question: data.questionText,
+            imageGuid: data.imageGuid,
             options: data.answers.map((a) => ({
               answerId: a.answerId,
               answerText: a.answerText,
+              imageGuid: a.imageGuid,
               isCorrect: a.isCorrect,
             })),
             correctAnswerId: data.answers.find((a) => a.isCorrect)?.answerId || null,

@@ -56,6 +56,7 @@ const ViewExamResults = () => {
             ...q, // student attempt details
             questionText: questionData.questionText,
             answers: questionData.answers,
+            imageGuid: questionData.imageGuid,
           };
         });
 
@@ -177,7 +178,7 @@ const ViewExamResults = () => {
             <Typography variant="h6" mb={2}>
               <QuestionRenderer text={q.questionText} />
             </Typography>
-
+            {console.log('imageGuid',q)}
             {q?.imageGuid && (
               // <Box mb={2} textAlign="center">
               //   <img

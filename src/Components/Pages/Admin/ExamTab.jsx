@@ -201,11 +201,13 @@ const ExamTable = ({ selectedSubject, tabValue }) => {
         const transformedData = data.examQuestions.map((q) => ({
           question: q.questionText,
           questionId: q.questionId,
+          imageGuid: q.imageGuid,
           options: q.answers.map((a) => ({
             answerId: a.answerId,
             answerText: a.answerText,
             isCorrect: a.isCorrect,
-            answerLetterNumber:a.answerLetterNumber
+            answerLetterNumber:a.answerLetterNumber,
+            imageGuid:a.imageGuid
           })),
           correctAnswerId: q.answers.find((a) => a.isCorrect)?.answerId || null,
         }));

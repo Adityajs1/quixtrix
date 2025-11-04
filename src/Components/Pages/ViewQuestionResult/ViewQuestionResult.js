@@ -52,6 +52,7 @@ const ViewQuestionResult = () => {
           answers: data.answers || [],
           selectedOption: QuestionResult?.selectedOption,
           correctAnswerId: QuestionResult?.correctAnswerId,
+          imageGuid: questionData.imageGuid,
         });
       } catch (err) {
         Swal.fire("Error", "Failed to load question details.", "error");

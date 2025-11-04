@@ -16,7 +16,7 @@ import Swal from "sweetalert2";
 import axios from "axios";
 import { renderQuestion } from "../../Utils/Mathjs";
 import { InlineMath, BlockMath } from "react-katex";
-
+import { IMAGE_BASE_URL } from "../../../config";
 const Transition = (props) => <Slide direction="up" {...props} />;
 
 const styles = {
@@ -369,126 +369,200 @@ useEffect(() => {
       </AppBar>
 
       <Box p={3}>
-        <CardContent>
-          {activeQuiz.length > 0 ? (
-            <>
-              <Box display="flex" alignItems="center" mb={2}>
-                <Box sx={styles.questionNumber}>{current + 1}</Box>
-                <Typography variant="h6">
-{renderQuestion(activeQuiz[current]?.question, activeQuiz[current]?.imageGuid)}
-                </Typography>
-              </Box>
+    <CardContent
+  // sx={{
+  //   maxWidth: "90%",
+  //   mx: "auto",
+  //   backgroundColor: "#fafafa",
+  //   borderRadius: 2,
+  //   p: 3,
+  //   boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
+  // }}
+  
+>
+  {activeQuiz.length > 0 ? (
+    <>
+      {/* Question Block */}
+      <Box mb={4}>
+        <Box display="flex" alignItems="center" mb={2}>
+          <Box sx={styles.questionNumber}>{current + 1}</Box>
+          <Typography variant="h6" fontWeight="bold">
+            Question {current + 1}
+          </Typography>
+        </Box>
 
-              {/* RadioGroup with check-answer feedback */}
-              <RadioGroup
-                value={selectedAnswers[current] || ""}
-                onChange={(e) => handleOptionChange(Number(e.target.value))}
-              >
-              {activeQuiz[current]?.options?.map((option) => {
-  const isSelected = selectedAnswers[current] === option.answerId;
-  const isAttempted = attemptedAnswers[current];
-  const isChecked = checkedQuestions[current];
-  const correctIds = correctAnswers[current] || [];
-  const isCorrect = correctIds.includes(option.answerId);
-  const isWrongSelected = isChecked && isSelected && !isCorrect;
+        {/* Question Text */}
+        <Box
+          sx={{
+            backgroundColor: "#fff",
+            borderRadius: 2,
+            p: 2,
+            mb: 2,
+            border: "1px solid #e0e0e0",
+          }}
+        >
+          {renderQuestion(activeQuiz[current]?.question, null)}
+        </Box>
 
-  const locked = isAttempted || isChecked;
-
-  let borderColor = "#ccc";
-  if (isChecked) {
-    if (isCorrect) borderColor = "green";
-    else if (isWrongSelected) borderColor = "red";
-  } else if (isSelected) {
-    borderColor = "#4CAF50";
-  }
-
-  return (
-    <Box
-      key={option.answerId}
-      sx={{
-        border: `2px solid ${borderColor}`,
-        borderRadius: "6px",
-        mb: 1,
-        p: "4px 8px",
-        pointerEvents: locked ? "none" : "auto",
-      }}
-    >
-      <FormControlLabel
-        value={option.answerId}
-        control={
-          <Radio
-            sx={{ "&.Mui-checked": { color: "#4CAF50" }, p: 0.5 }}
-            disabled={locked}
+        {/* Question Image */}
+        {activeQuiz[current]?.imageGuid && (
+          <Box
+            component="img"
+            src={`${IMAGE_BASE_URL}${activeQuiz[current]?.imageGuid}`}
+            alt="Question"
+            sx={{
+              display: "block",
+              width: "100%",
+              maxWidth: 450,
+              maxHeight: 320,
+              objectFit: "contain",
+              borderRadius: 2,
+              mx: "auto",
+              my: 2,
+              boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+              backgroundColor: "#fff",
+              p: 1,
+            }}
           />
-        }
-        // ✅ render answer using MathJax-safe renderer
-label={renderQuestion(option.answerText)}
-        sx={styles.optionLabel}
-      />
-    </Box>
-  );
-})}
+        )}
+      </Box>
 
-              </RadioGroup>
+      {/* Options Section */}
+      <Box>
+        <RadioGroup
+          value={selectedAnswers[current] || ""}
+          onChange={(e) => handleOptionChange(Number(e.target.value))}
+        >
+          {activeQuiz[current]?.options?.map((option) => {
+            const isSelected = selectedAnswers[current] === option.answerId;
+            const isChecked = checkedQuestions[current];
+            const correctIds = correctAnswers[current] || [];
+            const isCorrect = correctIds.includes(option.answerId);
+            const isWrongSelected = isChecked && isSelected && !isCorrect;
+            const locked = isChecked;
 
+            let borderColor = "#ddd";
+            if (isChecked) {
+              if (isCorrect) borderColor = "#4CAF50";
+              else if (isWrongSelected) borderColor = "#F44336";
+            } else if (isSelected) {
+              borderColor = "#2196f3";
+            }
+
+            return (
               <Box
-                mt={2}
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
+                key={option.answerId}
+                sx={{
+                  border: `2px solid ${borderColor}`,
+                  borderRadius: 2,
+                  mb: 2,
+                  backgroundColor: "#fff",
+                  p: 1.5,
+                  transition: "all 0.2s ease",
+                  "&:hover": {
+                    borderColor: locked ? borderColor : "#1976d2",
+                    boxShadow: locked
+                      ? "none"
+                      : "0 0 6px rgba(25,118,210,0.2)",
+                  },
+                }}
               >
-                <Typography variant="body2">
-                  Question {current + 1} of {activeQuiz.length}
-                </Typography>
-                <Box display="flex" gap={2}>
-                  {current > 0 && (
-                    <Button
-                      variant="outlined"
-                      onClick={handlePrev}
-                      sx={styles.navButton}
-                    >
-                      Previous
-                    </Button>
-                  )}
-                  {current < activeQuiz.length - 1 && (
-                    <Button
-                      variant="contained"
-                      onClick={handleNext}
-                      disabled={!selectedAnswers[current]}
-                      sx={styles.navButton}
-                    >
-                      Next
-                    </Button>
-                  )}
-                  <Button
-                    variant="outlined"
-                    onClick={handleCheckAnswer}
-                    disabled={
-                      !selectedAnswers[current] || checkedQuestions[current]
-                    }
-                  >
-                    Check Answer
-                  </Button>
-                </Box>
+                <FormControlLabel
+                  value={option.answerId}
+                  control={
+                    <Radio
+                      sx={{
+                        "&.Mui-checked": { color: "#1976d2" },
+                        p: 0.5,
+                      }}
+                      disabled={locked}
+                    />
+                  }
+                  label={
+                    <Box display="flex" flexDirection="column" gap={1}>
+                      {/* Option Text */}
+                      <Box sx={{ pl: 1 }}>{renderQuestion(option.answerText, null)}</Box>
+
+                      {/* Option Image */}
+                      {option.imageGuid && (
+                        <Box
+                          component="img"
+                          src={`${IMAGE_BASE_URL}${option.imageGuid}`}
+                          alt={`Option ${option.answerLetterNumber}`}
+                          sx={{
+                            maxWidth: 220,
+                            maxHeight: 180,
+                            width: "100%",
+                            objectFit: "contain",
+                            borderRadius: 2,
+                            mx: "auto",
+                            mt: 1,
+                            backgroundColor: "#fff",
+                            boxShadow: "0 0 4px rgba(0,0,0,0.08)",
+                          }}
+                        />
+                      )}
+                    </Box>
+                  }
+                  sx={styles.optionLabel}
+                />
               </Box>
-            </>
-          ) : (
-            <Box
-              display="flex"
-              justifyContent="center"
-              alignItems="center"
-              height="60vh"
-              width="100%"
-            >
-              <Typography
-                variant="h4"
-                sx={{ fontWeight: "bold", color: "#000" }}
-              >
-                No Question Found
-              </Typography>
-            </Box>
+            );
+          })}
+        </RadioGroup>
+      </Box>
+
+      {/* Navigation Buttons */}
+      <Box
+        mt={4}
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+      >
+        <Typography variant="body2" color="textSecondary">
+          Question {current + 1} of {activeQuiz.length}
+        </Typography>
+        <Box display="flex" gap={2}>
+          {current > 0 && (
+            <Button variant="outlined" onClick={handlePrev} sx={styles.navButton}>
+              Previous
+            </Button>
           )}
-        </CardContent>
+          {current < activeQuiz.length - 1 && (
+            <Button
+              variant="contained"
+              onClick={handleNext}
+              disabled={!selectedAnswers[current]}
+              sx={styles.navButton}
+            >
+              Next
+            </Button>
+          )}
+          <Button
+            variant="outlined"
+            onClick={handleCheckAnswer}
+            disabled={!selectedAnswers[current] || checkedQuestions[current]}
+          >
+            Check Answer
+          </Button>
+        </Box>
+      </Box>
+    </>
+  ) : (
+    <Box
+      display="flex"
+      justifyContent="center"
+      alignItems="center"
+      height="60vh"
+      width="100%"
+    >
+      <Typography variant="h5" sx={{ fontWeight: "bold", color: "#555" }}>
+        No Questions Found
+      </Typography>
+    </Box>
+  )}
+</CardContent>
+
       </Box>
     </Dialog>
   );
