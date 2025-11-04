@@ -82,9 +82,20 @@ const ViewExamResults = () => {
     page * rowsPerPage
   );
 
-  const isMathExpression = (text) => {
-    return /[\\^_={}\[\]]/.test(text);
-  };
+ function isMathExpression(text) {
+    // Detects LaTeX-like syntax, not just numbers or symbols.
+    const latexPatterns = [
+      /\\frac/,
+      /\\sqrt/,
+      /\\sum/,
+      /\\int/,
+      /\^/,
+      /_/,
+      /\\pi/,
+      /\\theta/,
+    ];
+    return latexPatterns.some((pattern) => pattern.test(text));
+  }
 
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
@@ -92,6 +103,7 @@ const ViewExamResults = () => {
       <BlockMath math={text.replace(/ ([A-Za-z])/g, " \\ $1")} />
     ) : (
       <Typography variant="body1">{text}</Typography>
+      // <Typography variant="body1">i am here</Typography>
     );
   };
 
@@ -193,65 +205,85 @@ const ViewExamResults = () => {
                 />
             )}
 
-            <RadioGroup value={q.selectedOption || ""}>
-              {q.answers.map((opt) => {
-                const isCorrect = q.correctAnswerId === opt.answerLetterNumber;
-                const isSelected = q.selectedOption === opt.answerLetterNumber;
+          <RadioGroup value={q.selectedOption || ""}>
+  {q.answers.map((opt) => {
+    const isCorrect = q.correctAnswerId === opt.answerLetterNumber;
+    const isSelected = q.selectedOption === opt.answerLetterNumber;
 
-                return (
-                  <Box
-                    key={opt.answerId}
-                    sx={{
-                      border:
-                        isCorrect
-                          ? "2px solid green"
-                          : isSelected
-                          ? "2px solid red"
-                          : "1px solid #ccc",
-                      borderRadius: 2,
-                      backgroundColor: isCorrect
-                        ? "#e6f4ea"
-                        : isSelected
-                        ? "#fdecea"
-                        : "transparent",
-                      mb: 1,
-                      p: 1.5,
-                    }}
-                  >
-                    <FormControlLabel
-                      value={opt.answerLetterNumber}
-                      control={<Radio disabled />}
-                      label={`${opt.answerLetterNumber}. ${opt.answerText}`}
-                    />
-                    {opt.imageGuid && (
-                      // <Box mt={1}>
-                      //   <img
-                      //     src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                      //     alt={`Option ${opt.answerLetterNumber}`}
-                      //     style={{
-                      //       maxWidth: "100%",
-                      //       height: "auto",
-                      //       borderRadius: "8px",
-                      //     }}
-                      //   />
-                      // </Box>
-                      <Box
-                          component="img"
-                          src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                          alt={`Option ${opt.answerLetterNumber}`}
-                          sx={{
-                            maxWidth: 200,
-                            maxHeight: 180,
-                            width: "100%",
-                            objectFit: "contain",
-                            borderRadius: 2,
-                          }}
-                        />
-                    )}
-                  </Box>
-                );
-              })}
-            </RadioGroup>
+  const renderAnswerText = (opt) => {
+  let text = opt.answerText || "";
+
+  // Clean up extra escape slashes
+  text = text.replaceAll("\\\\", "\\");
+
+  // If wrapped in \( ... \), remove the delimiters for KaTeX
+  if (text.startsWith("\\(") && text.endsWith("\\)")) {
+    text = text.slice(2, -2);
+  }
+
+  const isLatex = isMathExpression(text) || /\\frac|\\sqrt|\\pi|\\theta/.test(text);
+
+  return (
+    <Box display="flex" alignItems="center">
+      <Typography sx={{ mr: 1, color: "black" }}>
+        {`${opt.answerLetterNumber}.`}
+      </Typography>
+
+      {isLatex ? (
+        <BlockMath math={text} errorColor="black" />
+      ) : (
+        <Typography sx={{ color: "black" }}>{text}</Typography>
+      )}
+    </Box>
+  );
+};
+
+
+    return (
+      <Box
+        key={opt.answerId}
+        sx={{
+          border: isCorrect
+            ? "2px solid green"
+            : isSelected
+            ? "2px solid red"
+            : "1px solid #ccc",
+          borderRadius: 2,
+          backgroundColor: isCorrect
+            ? "#e6f4ea"
+            : isSelected
+            ? "#fdecea"
+            : "transparent",
+          mb: 1,
+          p: 1.5,
+        }}
+      >
+      <FormControlLabel
+  value={opt.answerLetterNumber}
+  control={<Radio disabled />}
+  label={renderAnswerText(opt)}
+/>
+
+
+        {opt.imageGuid && (
+          <Box
+            component="img"
+            src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+            alt={`Option ${opt.answerLetterNumber}`}
+            sx={{
+              maxWidth: 200,
+              maxHeight: 180,
+              width: "100%",
+              objectFit: "contain",
+              borderRadius: 2,
+            }}
+          />
+        )}
+      </Box>
+    );
+  })}
+</RadioGroup>
+
 
             {!q.selectedOption && (
               <Typography color="error" variant="body2">
