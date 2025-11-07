@@ -770,9 +770,10 @@ const handleAssignToMeClick = async (examId) => {
                 <TableCell sx={{ fontWeight: "bold" }}>State</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Subject</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Grade</TableCell>
-                {role === "ADMIN" && <TableCell sx={{ fontWeight: "bold" }}>Status</TableCell>}
+                
                 <TableCell sx={{ fontWeight: "bold" }}>Year</TableCell>
                 <TableCell sx={{ fontWeight: "bold" }}>Created</TableCell>
+                {role === "ADMIN" && <TableCell sx={{ fontWeight: "bold" }} align="center">Status</TableCell>}
                 <TableCell sx={{ fontWeight: "bold" }} align="center">
                   Options
                 </TableCell>
@@ -786,8 +787,12 @@ const handleAssignToMeClick = async (examId) => {
                   <TableCell>{exam.examName}</TableCell>
                   <TableCell>{exam.state}</TableCell>
                   <TableCell>{exam.subject}</TableCell>
-                  <TableCell>{exam.gradeLevelId}</TableCell>
-                  {role === "ADMIN" &&<TableCell>{exam.status ? exam?.status : "DRAFT"}</TableCell>}
+                  <TableCell align="center">{exam.gradeLevelId}</TableCell>
+                  
+                  <TableCell>{exam.year}</TableCell>
+                  <TableCell>
+                    {new Date(exam.createdAt).toLocaleDateString()}
+                  </TableCell>
                   {role === "ADMIN" && (
                     <TableCell align="center">
                       <Box
@@ -806,10 +811,6 @@ const handleAssignToMeClick = async (examId) => {
                       </Box>
                     </TableCell>
                   )}
-                  <TableCell>{exam.year}</TableCell>
-                  <TableCell>
-                    {new Date(exam.createdAt).toLocaleDateString()}
-                  </TableCell>
                   {role === "ADMIN" ? (
                     <TableCell align="center">
                       <IconButton

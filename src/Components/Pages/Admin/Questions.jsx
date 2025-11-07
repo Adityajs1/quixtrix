@@ -13,8 +13,10 @@ import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/ico
 import axios from "axios";
 import Swal from 'sweetalert2';
 import { InlineMath, BlockMath } from 'react-katex';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+// import VisibilityIcon from '@mui/icons-material/Visibility';
+import EditNoteIcon from '@mui/icons-material/EditNote';
+// import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
+import PersonAddAltIcon from '@mui/icons-material/PersonAddAlt';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 import Flatpickr from 'react-flatpickr';
@@ -880,9 +882,10 @@ const handleOptionImageUpload = async (questionId, option) => {
               <TableCell align="center" sx={{ width: 50 }}><strong>S.No</strong></TableCell>
               <TableCell align="center" sx={{ width: 400 }}><strong>Questions</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Grade</strong></TableCell>
-              {role === "ADMIN" && <TableCell align="center" sx={{ width: 120 }}><strong>Status</strong></TableCell>}
+              
               <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
+              {role === "ADMIN" && <TableCell align="center" sx={{ width: 120 }}><strong>Status</strong></TableCell>}
               <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
             </TableRow>
           </TableHead>
@@ -920,6 +923,8 @@ const handleOptionImageUpload = async (questionId, option) => {
                     {/* {q.questionText} */}
                   </TableCell>
                   <TableCell justifyContent="center" align="center">{q.gradeLevelId}</TableCell>
+                  <TableCell align="center">{q.subject}</TableCell>
+                  <TableCell align="center">{q.difficulty}</TableCell>
                   {role === "ADMIN" && (
   <TableCell align="center">
     <Box
@@ -938,10 +943,6 @@ const handleOptionImageUpload = async (questionId, option) => {
     </Box>
   </TableCell>
 )}
-
-              
-                  <TableCell align="center">{q.subject}</TableCell>
-                  <TableCell align="center">{q.difficulty}</TableCell>
                   {role === "ADMIN" ? (
                   <TableCell align="center">
                     <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
@@ -974,14 +975,14 @@ const handleOptionImageUpload = async (questionId, option) => {
                         size="small"
                         onClick={() => handleView(q)}
                       >
-                        <VisibilityIcon />
+                        <EditNoteIcon />
                       </IconButton>
                       <IconButton
                         color="info"
                         size="small"
                         onClick={() => handleAssignQuestion(q)}
                       >
-                        <AssignmentIndIcon />
+                        <PersonAddAltIcon />
                       </IconButton>
                     </TableCell>
                   ) : (
