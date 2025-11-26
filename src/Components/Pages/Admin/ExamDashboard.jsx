@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Box,
   Modal,
@@ -23,35 +23,33 @@ import {
   Grid,
   Divider,
   TextField,
+  FormControl,
+  InputLabel,
 } from "@mui/material";
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemAvatar from '@mui/material/ListItemAvatar';
-import Avatar from '@mui/material/Avatar';
-import ListItemText from '@mui/material/ListItemText';
-import CheckCircle from '@mui/icons-material/CheckCircle';
-import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
-import { getAccessToken, handleSessionExpired } from '../../../API/Auth';
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import Avatar from "@mui/material/Avatar";
+import ListItemText from "@mui/material/ListItemText";
+import CheckCircle from "@mui/icons-material/CheckCircle";
+import RadioButtonUnchecked from "@mui/icons-material/RadioButtonUnchecked";
+import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
 import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import FolderOpenIcon from '@mui/icons-material/FolderOpen';
-import GavelIcon from '@mui/icons-material/Hardware';
-import { FormControl, InputLabel } from "@mui/material";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
+import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import FolderOpenIcon from "@mui/icons-material/FolderOpen";
+import GavelIcon from "@mui/icons-material/Hardware";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { useNavigate } from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
-import Flatpickr from 'react-flatpickr';
-import 'flatpickr/dist/flatpickr.min.css';
-import 'flatpickr/dist/themes/material_blue.css';
+import { useNavigate, useLocation } from "react-router-dom";
+import Flatpickr from "react-flatpickr";
+import "flatpickr/dist/flatpickr.min.css";
+import "flatpickr/dist/themes/material_blue.css";
 import { format } from "date-fns";
-import ChatIcon from '@mui/icons-material/Chat';
-
+import ChatIcon from "@mui/icons-material/Chat";
 
 const ExamDashboard = () => {
   const navigate = useNavigate();
@@ -64,7 +62,7 @@ const ExamDashboard = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectAll, setSelectAll] = useState(false);
   const [selectedExamForAssign, setSelectedExamForAssign] = useState(null);
-  const teacherId = sessionStorage.getItem('teacherAccountId');
+  const teacherId = sessionStorage.getItem("teacherAccountId");
   const [selectedGrade, setSelectedGrade] = useState("");
   const [exams, setExams] = useState([]);
   const [error, setError] = useState(null);
@@ -76,12 +74,12 @@ const ExamDashboard = () => {
   const [dueDate, setDueDate] = useState(null);
   const [isAssigning, setIsAssigning] = useState(false);
   const [applyFiter, setApplyFiter] = useState(false);
-  // const [selectedCount, setSelectedCount] = useState(0);
   const now = new Date();
   const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
-  const [publishExam,SetpublishExam]=useState(false)
+  const [publishExam, SetpublishExam] = useState(false);
   const role = sessionStorage.getItem("userRole");
-  useEffect(() => { 
+
+  useEffect(() => {
     if (location.state) {
       setSelectedGrade(location.state.selectedGrade || "");
       setSelectedSubject(location.state.selectedSubject || "");
@@ -91,27 +89,29 @@ const ExamDashboard = () => {
       SetpublishExam(location.state.publishExam || false);
     }
   }, [location.state]);
- 
- 
 
   // Memoize filteredStudents for performance
-  const filteredStudents = useMemo(() => studentList.filter((student) =>
-    `${student.firstName} ${student.lastName}`
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase())
-  ), [studentList, searchQuery]);
+  const filteredStudents = useMemo(
+    () =>
+      studentList.filter((student) =>
+        `${student.firstName} ${student.lastName}`
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase())
+      ),
+    [studentList, searchQuery]
+  );
 
   // Get count of selected students from filtered results
   const getSelectedCount = () => {
-    return selectedStudents.filter(id =>
-      filteredStudents.some(student => student.studentId === id)
+    return selectedStudents.filter((id) =>
+      filteredStudents.some((student) => student.studentId === id)
     ).length;
   };
 
   // Update selectAll when individual selections change
   useEffect(() => {
     if (filteredStudents.length > 0) {
-      const allFilteredSelected = filteredStudents.every(student =>
+      const allFilteredSelected = filteredStudents.every((student) =>
         selectedStudents.includes(student.studentId)
       );
       setSelectAll(allFilteredSelected);
@@ -119,14 +119,6 @@ const ExamDashboard = () => {
       setSelectAll(false);
     }
   }, [selectedStudents, filteredStudents]);
-
-  // Update selected count whenever selections or filtered students change
-  // useEffect(() => {
-  //   const count = selectedStudents.filter(id => 
-  //     filteredStudents.some(student => student.studentId === id)
-  //   ).length;
-  //   // setSelectedCount(count);
-  // }, [selectedStudents, filteredStudents]);
 
   const [newExam, setNewExam] = useState({
     examName: "",
@@ -195,10 +187,6 @@ const ExamDashboard = () => {
     }).then((result) => {
       if (result.isConfirmed) {
         const token = sessionStorage.getItem("accessToken");
-        // if (!token) {
-        //   console.error("No token found in sessionStorage");
-        //   return;
-        // }
 
         fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`,
@@ -210,15 +198,14 @@ const ExamDashboard = () => {
           }
         )
           .then((response) => {
-                    if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
+            if (response.status === 401) {
+              handleSessionExpired();
+              return;
+            }
             if (!response.ok) {
               throw new Error("Failed to delete exam");
             }
             Swal.fire("Deleted!", "The exam has been deleted.", "success");
-            // Optionally refetch data or remove item from state
             setExams((prevExams) =>
               prevExams.filter((exam) => exam.examId !== examId)
             );
@@ -231,64 +218,59 @@ const ExamDashboard = () => {
     });
   };
 
-  
-const handleAssignToMeClick = async (examId) => {
-  const result = await Swal.fire({
-    title: "Are you sure?",
-    text: "This action cannot be undone!",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#d33",
-    cancelButtonColor: "#3085d6",
-    confirmButtonText: "Yes, Assign it!",
-  });
+  const handleAssignToMeClick = async (examId) => {
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "This action cannot be undone!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, Assign it!",
+    });
 
-  if (!result.isConfirmed) return;
+    if (!result.isConfirmed) return;
 
-  const token = sessionStorage.getItem("accessToken");
-  const teacherId = sessionStorage.getItem("teacherAccountId");
-  const studentId = sessionStorage.getItem("studentAccountId");
+    const token = sessionStorage.getItem("accessToken");
+    const teacherId = sessionStorage.getItem("teacherAccountId");
+    const studentId = sessionStorage.getItem("studentAccountId");
 
-  const payload = {
-    assignmentType: "EXAM",
-    examIds: [examId], 
-    questionIds: [0],
-    dueDate: dueDate instanceof Date
-      ? dueDate.toISOString()
-      : oneHourLater.toISOString(),
+    const payload = {
+      assignmentType: "EXAM",
+      examIds: [examId],
+      questionIds: [0],
+      dueDate:
+        dueDate instanceof Date ? dueDate.toISOString() : oneHourLater.toISOString(),
+    };
+
+    try {
+      const response = await axios.post(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/self-assignments`,
+        payload,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        Swal.fire("Assigned!", "The exam has been Assigned.", "success");
+      }
+    } catch (error) {
+      if (error.response && error.response.status === 401) {
+        handleSessionExpired();
+      } else {
+        console.error(error);
+        Swal.fire("Error", "Something went wrong!", "error");
+      }
+    }
   };
 
-  try {
-    const response = await axios.post(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/self-assignments`,
-      payload,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-
-    if (response.status === 200 || response.status === 201) {
-      Swal.fire("Assigned!", "The exam has been Assigned.", "success");
-    }
-  } catch (error) {
-    if (error.response && error.response.status === 401) {
-      handleSessionExpired();
-    } else {
-      console.error(error);
-      Swal.fire("Error", "Something went wrong!", "error");
-    }
-  }
-};
-
-
   useEffect(() => {
-    if(applyFiter === true){
+    if (applyFiter === true) {
       fetchExams();
-      setApplyFiter(false)
+      setApplyFiter(false);
     }
-  },[applyFiter]);
-
-  // console.log(applyFiter,"selectedState, selectedSubject, selectedGrade")
+  }, [applyFiter]);
 
   const handleEditClick = (exam) => {
     setEditExam({ ...exam });
@@ -300,13 +282,13 @@ const handleAssignToMeClick = async (examId) => {
     setEditExam(null);
   };
 
-
-  useEffect(()=>{
-    if(publishExam === true){
+  useEffect(() => {
+    if (publishExam === true) {
       handleUpdate();
       SetpublishExam(false);
     }
-  },[publishExam])
+  }, [publishExam]);
+
   const handleUpdate = async () => {
     try {
       const { examName, year, state, subject, gradeLevelId } = editExam;
@@ -333,9 +315,9 @@ const handleAssignToMeClick = async (examId) => {
 
       setIsUpdating(true); // Show loader
       const payload = {
-          ...editExam,
-          status: publishExam ? "PUBLISHED" : "DRAFT",
-        };
+        ...editExam,
+        status: publishExam ? "PUBLISHED" : "DRAFT",
+      };
       await axios.put(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${editExam.examId}`,
         payload,
@@ -442,80 +424,42 @@ const handleAssignToMeClick = async (examId) => {
     }
   };
 
-
-
-
   const [open, setOpen] = useState(false);
   const [selectedExam, setSelectedExam] = useState(null);
-
-  // const handleassignquestion = async (exam) => {
-  //   setSelectedExam(exam);
-  //   setOpen(true);
-
-  //   const token = sessionStorage.getItem("accessToken");
-
-  //   const query = new URLSearchParams({
-  //     gradeLevel: exam.gradeLevelId,
-  //     subject: exam.subject,
-  //     pageNumber: 1,
-  //     pageSize: 8,
-  //   }).toString();
-
-  //   const response = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`, {
-  //     headers: {
-  //       Authorization: `Bearer ${token}`,
-  //     },
-  //   });
-
-  //   const result = await response.json();
-  //   console.log("Questions fetched:", result);
-
-  //   setQuestionList(result?.questionResponse || []); 
-  // };
 
   const handleassignquestion = (exam) => {
     const query = new URLSearchParams({
       gradeLevel: exam.gradeLevelId,
       subject: exam.subject,
-      // examName: exam.examName,
       examId: exam.examId,
     }).toString();
-
-    // navigate(`/dashboard/assign-questions?${query}`);
-    // navigate(`/dashboard/assign-questions/${exam.examId}`);
 
     navigate(`/dashboard/assign-questions/${exam.examId}`, {
       state: {
         selectedGrade: exam.gradeLevelId,
         selectedSubject: exam.subject,
         selectedState: exam.state,
-      }
+      },
     });
   };
 
   const handleView = (exam) => {
-    // console.log(exam,"exam")
-    const query = new URLSearchParams({
-      gradeLevel: exam.gradeLevelId,
-      subject: exam.subject,
-      // examName: exam.examName,
-      examId: exam.examId,
-    }).toString();
     navigate(`/dashboard/view-questions/${exam.examId}`, {
       state: {
         selectedGrade: selectedGrade,
         selectedSubject: selectedSubject,
         selectedState: selectedState,
-        applyFiter:true,
-        editExam:exam,
-        publishExam:true
-      }
+        applyFiter: true,
+        editExam: exam,
+        publishExam: true,
+      },
     });
   };
+
   const fetchStudentsByTeacher = async () => {
     const accessToken = getAccessToken();
     if (!teacherId) {
-      setError('Teacher ID is missing. Please log in again.');
+      setError("Teacher ID is missing. Please log in again.");
       setLoading(false);
       return;
     }
@@ -524,15 +468,15 @@ const handleAssignToMeClick = async (examId) => {
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`,
         {
           headers: {
-            accept: 'application/json',
+            accept: "application/json",
             Authorization: `Bearer ${accessToken}`,
           },
         }
       );
       if (response.ok) {
-                if (response.status === 401) {
+        if (response.status === 401) {
           handleSessionExpired();
-          return; 
+          return;
         }
         const data = await response.json();
         setStudentList(data);
@@ -551,7 +495,6 @@ const handleAssignToMeClick = async (examId) => {
     setSelectedStudents([]);
     setSelectAll(false);
     setSearchQuery("");
-    // setSelectedCount(0);
     await fetchStudentsByTeacher();
     setAssignDialogOpen(true);
   };
@@ -561,15 +504,17 @@ const handleAssignToMeClick = async (examId) => {
     setSelectedStudents([]);
     setSelectAll(false);
     setSearchQuery("");
-    // setSelectedCount(0);
-};
-
-// console.log(exams,"examsexamsexamsexamsexamsexamsexams")
+  };
 
   return (
-
-    <Box p={2}>
-         <style>{`
+    <Box
+      p={{ xs: 1, sm: 2, md: 2.5 }}
+      sx={{
+        width: "100%",
+        boxSizing: "border-box",
+      }}
+    >
+      <style>{`
         .katex-html { display: none; }
         .custom-flatpickr-input {
           width: 220px !important;
@@ -598,33 +543,57 @@ const handleAssignToMeClick = async (examId) => {
           font-weight: 600 !important;
         }
       `}</style>
+
+      {/* Header: Title + Create Button */}
       <Box
         display="flex"
         justifyContent="space-between"
         alignItems="center"
-        mb={4}
+        mb={2}
+        sx={{
+          flexDirection: { xs: "column", sm: "row" },
+          gap: { xs: 1, sm: 0 },
+        }}
       >
-        <Typography variant="h4" fontWeight="bold">
+        <Typography variant="h4" fontWeight="bold" sx={{ mr: { md: 2 } }}>
           Exam
         </Typography>
-        {role === "ADMIN" && (
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={() => setCreateDialogOpen(true)}
-          >
-            Create Exam
-          </Button>
-        )}
+
+        <Box sx={{ display: "flex", gap: 1, mt: { xs: 1, sm: 0 } }}>
+          {role === "ADMIN" && (
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => setCreateDialogOpen(true)}
+              sx={{
+                minWidth: { xs: "100%", sm: 140 },
+                px: 2,
+              }}
+            >
+              Create Exam
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {/* Filters */}
-      <Box display="flex" gap={2} mb={2}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: { xs: "column", md: "row" },
+          gap: 2,
+          mb: 2,
+          alignItems: { xs: "stretch", md: "center" },
+        }}
+      >
         <Select
           value={selectedState}
           onChange={(e) => setSelectedState(e.target.value)}
           displayEmpty
           fullWidth
+          sx={{
+            minWidth: { md: 220, xs: "100%" },
+          }}
         >
           <MenuItem value="">State</MenuItem>
           {[
@@ -690,6 +659,9 @@ const handleAssignToMeClick = async (examId) => {
           onChange={(e) => setSelectedSubject(e.target.value)}
           displayEmpty
           fullWidth
+          sx={{
+            minWidth: { md: 220, xs: "100%" },
+          }}
         >
           <MenuItem value="">Select Subject</MenuItem>
           {[
@@ -715,6 +687,9 @@ const handleAssignToMeClick = async (examId) => {
           onChange={(e) => setSelectedGrade(e.target.value)}
           displayEmpty
           fullWidth
+          sx={{
+            minWidth: { md: 220, xs: "100%" },
+          }}
         >
           <MenuItem value=""> Select Grade</MenuItem>
           {[...Array(11)].map((_, i) => (
@@ -730,27 +705,28 @@ const handleAssignToMeClick = async (examId) => {
           onClick={fetchExams}
           disabled={!selectedState && !selectedSubject && !selectedGrade}
           sx={{
-            minWidth: 120,
-            backgroundColor: (!selectedState && !selectedSubject && !selectedGrade)
-              ? 'grey.400'
-              : undefined,
-            color: (!selectedState && !selectedSubject && !selectedGrade)
-              ? 'white'
-              : undefined,
+            minWidth: { md: 120, xs: "100%" },
+            backgroundColor:
+              !selectedState && !selectedSubject && !selectedGrade
+                ? "grey.400"
+                : undefined,
+            color:
+              !selectedState && !selectedSubject && !selectedGrade
+                ? "white"
+                : undefined,
+            alignSelf: { xs: "stretch", md: "auto" },
           }}
         >
           Apply
         </Button>
-
-
       </Box>
 
-      {/* Loader and Table */}
+      {/* Loader and Table / Empty State */}
       {loading ? (
         <Box display="flex" justifyContent="center" mt={4}>
           <CircularProgress />
         </Box>
-      ) : (exams?.content?.length === 0 || exams?.length ===0) ? (
+      ) : exams?.content?.length === 0 || exams?.length === 0 ? (
         <Box textAlign="center" mt={8}>
           <SearchIcon style={{ fontSize: 80, color: "#ccc" }} />
           <Typography variant="h6" mt={2} fontWeight="bold">
@@ -761,153 +737,150 @@ const handleAssignToMeClick = async (examId) => {
           </Typography>
         </Box>
       ) : (
-        <TableContainer component={Paper} sx={{ mt: 2, borderRadius: 2 }}>
-          <Table>
-            {exams?.content?.length>0 &&<TableHead>
-              <TableRow>
-                <TableCell sx={{ fontWeight: "bold" }}>S.No</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Exam Name</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>State</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Subject</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Grade</TableCell>
-                
-                <TableCell sx={{ fontWeight: "bold" }}>Year</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Created</TableCell>
-                {role === "ADMIN" && <TableCell sx={{ fontWeight: "bold" }} align="center">Status</TableCell>}
-                <TableCell sx={{ fontWeight: "bold" }} align="center">
-                  Options
-                </TableCell>
-              </TableRow>
-            </TableHead>}
-            <TableBody>
-              
-              {exams?.content?.length>0 && exams?.content?.map((exam, index) => (
-                <TableRow key={exam.examId}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell>{exam.examName}</TableCell>
-                  <TableCell>{exam.state}</TableCell>
-                  <TableCell>{exam.subject}</TableCell>
-                  <TableCell align="center">{exam.gradeLevelId}</TableCell>
-                  
-                  <TableCell>{exam.year}</TableCell>
-                  <TableCell>
-                    {new Date(exam.createdAt).toLocaleDateString()}
-                  </TableCell>
-                  {role === "ADMIN" && (
-                    <TableCell align="center">
-                      <Box
-                        sx={{
-                          borderRadius: "6px",
-                          px: 1.5,
-                          py: 0.5,
-                          width: "fit-content",
-                          color: "#fff",
-                          fontWeight: "500",
-                          mx: "auto",
-                          bgcolor: exam?.status === "PUBLISHED" ? "#4CAF50" : "#9C27B0",
-                        }}
-                      >
-                        {exam.status ? exam?.status : "DRAFT"}
-                      </Box>
+        <Box sx={{ width: "100%", overflowX: "auto", mt: 2 }}>
+          <TableContainer component={Paper} sx={{ borderRadius: 2, minWidth: 650 }}>
+            <Table sx={{ minWidth: 650 }}>
+              {exams?.content?.length > 0 && (
+                <TableHead>
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: "bold" }}>S.No</TableCell>
+                    <TableCell sx={{ fontWeight: "bold" }}>Exam Name</TableCell>
+                    <TableCell sx={{ fontWeight: "bold" }}>State</TableCell>
+                    <TableCell sx={{ fontWeight: "bold" }}>Subject</TableCell>
+                    <TableCell sx={{ fontWeight: "bold" }} align="center">
+                      Grade
                     </TableCell>
-                  )}
-                  {role === "ADMIN" ? (
-                    <TableCell align="center">
-                      <IconButton
-                        size="small"
-                        color="secondary"
-                        onClick={() => handleassignquestion(exam)}
-                      >
-                        <GavelIcon />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        color="primary"
-                        onClick={() => handleEditClick(exam)}
-                      >
-                        <EditIcon />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        color="error"
-                        onClick={() => handleDeleteClick(exam.examId)}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                      <IconButton
-                        color="info"
-                        size="small"
-                        onClick={() => handleView(exam)}
-                      >
-                        <ChatIcon />
-                      </IconButton>
+
+                    <TableCell sx={{ fontWeight: "bold" }}>Year</TableCell>
+                    <TableCell sx={{ fontWeight: "bold" }}>Created</TableCell>
+                    {role === "ADMIN" && (
+                      <TableCell sx={{ fontWeight: "bold" }} align="center">
+                        Status
+                      </TableCell>
+                    )}
+                    <TableCell sx={{ fontWeight: "bold" }} align="center">
+                      Options
                     </TableCell>
-                  ) : role === "TEACHER" ? (
-                    <TableCell align="center">
-                      <IconButton
-                        color="info"
-                        size="small"
-                        onClick={() => handleView(exam)}
-                      >
-                        <VisibilityIcon />
-                      </IconButton>
-                      <IconButton
-                        color="info"
-                        size="small"
-                        onClick={() => handleAssignExamToStudents(exam)}
-                      >
-                        <AssignmentIndIcon />
-                      </IconButton>
-                    </TableCell>
-                  ) : (
-                  <TableCell align="center">
-                    {/* <Button
-                      variant="contained"
-                      color="info"
-                      size="small"
-                      sx={{
-                        maxWidth: 120,        
-                        whiteSpace: "nowrap",
-                        fontWeight: "semibold"
-                      }}
-                      // startIcon={<AssignmentIndIcon />}
-                      onClick={() => handleAssignToMeClick(exam.examId)}
-                    >
-                      Assign to me
-                    </Button> */}
-                    <IconButton
-                        color="info"
-                        size="small"
-                        onClick={() => handleView(exam)}
-                      >
-                        <FolderOpenIcon />
-                    </IconButton>
-                    <IconButton
-                        color="info"
-                        size="small"
-                        onClick={() => handleAssignToMeClick(exam.examId)}
-                    >
-                      <AddCircleOutlineIcon />
-                    </IconButton>                    
-                  </TableCell>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+                  </TableRow>
+                </TableHead>
+              )}
+              <TableBody>
+                {exams?.content?.length > 0 &&
+                  exams?.content?.map((exam, index) => (
+                    <TableRow key={exam.examId}>
+                      <TableCell>{index + 1}</TableCell>
+                      <TableCell>{exam.examName}</TableCell>
+                      <TableCell>{exam.state}</TableCell>
+                      <TableCell>{exam.subject}</TableCell>
+                      <TableCell align="center">{exam.gradeLevelId}</TableCell>
+
+                      <TableCell>{exam.year}</TableCell>
+                      <TableCell>
+                        {new Date(exam.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      {role === "ADMIN" && (
+                        <TableCell align="center">
+                          <Box
+                            sx={{
+                              borderRadius: "6px",
+                              px: 1.5,
+                              py: 0.5,
+                              width: "fit-content",
+                              color: "#fff",
+                              fontWeight: "500",
+                              mx: "auto",
+                              bgcolor: exam?.status === "PUBLISHED" ? "#4CAF50" : "#9C27B0",
+                            }}
+                          >
+                            {exam.status ? exam?.status : "DRAFT"}
+                          </Box>
+                        </TableCell>
+                      )}
+                      {role === "ADMIN" ? (
+                        <TableCell align="center">
+                          <IconButton
+                            size="small"
+                            color="secondary"
+                            onClick={() => handleassignquestion(exam)}
+                          >
+                            <GavelIcon />
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            color="primary"
+                            onClick={() => handleEditClick(exam)}
+                          >
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() => handleDeleteClick(exam.examId)}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                          <IconButton
+                            color="info"
+                            size="small"
+                            onClick={() => handleView(exam)}
+                          >
+                            <ChatIcon />
+                          </IconButton>
+                        </TableCell>
+                      ) : role === "TEACHER" ? (
+                        <TableCell align="center">
+                          <IconButton
+                            color="info"
+                            size="small"
+                            onClick={() => handleView(exam)}
+                          >
+                            <VisibilityIcon />
+                          </IconButton>
+                          <IconButton
+                            color="info"
+                            size="small"
+                            onClick={() => handleAssignExamToStudents(exam)}
+                          >
+                            <AssignmentIndIcon />
+                          </IconButton>
+                        </TableCell>
+                      ) : (
+                        <TableCell align="center">
+                          <IconButton
+                            color="info"
+                            size="small"
+                            onClick={() => handleView(exam)}
+                          >
+                            <FolderOpenIcon />
+                          </IconButton>
+                          <IconButton
+                            color="info"
+                            size="small"
+                            onClick={() => handleAssignToMeClick(exam.examId)}
+                          >
+                            <AddCircleOutlineIcon />
+                          </IconButton>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Box>
       )}
 
-             <Dialog open={assignDialogOpen} onClose={handleCloseAssignDialog} maxWidth="sm" fullWidth>
-        <DialogTitle sx={{ fontWeight: 'bold' }} >Assign Exam to Students</DialogTitle>
+      {/* Assign Dialog */}
+      <Dialog open={assignDialogOpen} onClose={handleCloseAssignDialog} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ fontWeight: "bold" }}>Assign Exam to Students</DialogTitle>
         <DialogContent>
           {studentList.length === 0 ? (
             <Typography>No students found.</Typography>
           ) : (
             <>
               {/* Search + Select All Row */}
-              <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-                <Box display="flex" alignItems="center">
+              <Box display="flex" alignItems="center" justifyContent="space-between" mb={2} flexDirection={{ xs: "column", sm: "row" }} gap={1}>
+                <Box display="flex" alignItems="center" gap={1}>
                   <Checkbox
                     checked={selectAll}
                     onChange={(e) => {
@@ -916,7 +889,7 @@ const handleAssignToMeClick = async (examId) => {
                       if (checked) {
                         // Add all filtered students to selection
                         const newSelection = [...selectedStudents];
-                        filteredStudents.forEach(student => {
+                        filteredStudents.forEach((student) => {
                           if (!newSelection.includes(student.studentId)) {
                             newSelection.push(student.studentId);
                           }
@@ -924,8 +897,8 @@ const handleAssignToMeClick = async (examId) => {
                         setSelectedStudents(newSelection);
                       } else {
                         // Remove only filtered students from selection
-                        const newSelection = selectedStudents.filter(id =>
-                          !filteredStudents.some(student => student.studentId === id)
+                        const newSelection = selectedStudents.filter(
+                          (id) => !filteredStudents.some((student) => student.studentId === id)
                         );
                         setSelectedStudents(newSelection);
                       }
@@ -933,22 +906,8 @@ const handleAssignToMeClick = async (examId) => {
                   />
                   <Typography>Select All</Typography>
                 </Box>
-                <Typography>
-                  Selected: {selectedStudents?.length || 0} / Total: {filteredStudents.length}
-                </Typography>
+                <Typography>Selected: {selectedStudents?.length || 0} / Total: {filteredStudents.length}</Typography>
               </Box>
-
-              {/* Search Field */}
-              {/* <TextField
-                variant="outlined"
-                size="small"
-                placeholder="Search students..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                fullWidth
-                sx={{ mb: 2 }}
-              /> */}
-
 
               <TextField
                 fullWidth
@@ -959,16 +918,11 @@ const handleAssignToMeClick = async (examId) => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 sx={{
                   flex: 1,
-                  "& .MuiInputBase-root": { height: 40 }
+                  "& .MuiInputBase-root": { height: 40 },
+                  mb: 2,
                 }}
               />
 
-
-
-
-
-
-              {/* Students List */}
               <List>
                 {filteredStudents.map((student, index) => {
                   const isSelected = selectedStudents.includes(student.studentId);
@@ -980,7 +934,8 @@ const handleAssignToMeClick = async (examId) => {
                         mb: 1,
                         bgcolor: "#fff",
                         boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
-                        "&:hover": { bgcolor: "#f9f9f9" }
+                        "&:hover": { bgcolor: "#f9f9f9" },
+                        alignItems: "center",
                       }}
                       secondaryAction={
                         <Checkbox
@@ -988,9 +943,9 @@ const handleAssignToMeClick = async (examId) => {
                           onChange={(e) => {
                             const checked = e.target.checked;
                             if (checked) {
-                              setSelectedStudents(prev => [...prev, student.studentId]);
+                              setSelectedStudents((prev) => [...prev, student.studentId]);
                             } else {
-                              setSelectedStudents(prev => prev.filter(id => id !== student.studentId));
+                              setSelectedStudents((prev) => prev.filter((id) => id !== student.studentId));
                             }
                           }}
                           sx={{
@@ -999,7 +954,7 @@ const handleAssignToMeClick = async (examId) => {
                               color: "#4caf50",
                             },
                             "& .MuiSvgIcon-root": {
-                              borderRadius: 0, // square instead of circle
+                              borderRadius: 0,
                               fontSize: 28,
                             },
                           }}
@@ -1010,17 +965,13 @@ const handleAssignToMeClick = async (examId) => {
                         <Avatar
                           sx={{
                             bgcolor: ["#d1c4e9", "#b3e5fc", "#c8e6c9", "#f8bbd0"][index % 4],
-                            color: "#555"
+                            color: "#555",
                           }}
                         >
                           {student.firstName[0]}
                         </Avatar>
                       </ListItemAvatar>
-                      <ListItemText
-                        primary={`${student.firstName} ${student.lastName}`}
-                        secondary="Description"
-                        primaryTypographyProps={{ fontWeight: "bold" }}
-                      />
+                      <ListItemText primary={`${student.firstName} ${student.lastName}`} secondary="Description" primaryTypographyProps={{ fontWeight: "bold" }} />
                     </ListItem>
                   );
                 })}
@@ -1028,112 +979,101 @@ const handleAssignToMeClick = async (examId) => {
             </>
           )}
         </DialogContent>
-        <Divider sx={{ my: 2, bgcolor: 'grey.300' }} />
-        <DialogActions sx={{ display: 'flex',px:4, alignItems: 'center', justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+
+        <Divider sx={{ my: 2, bgcolor: "grey.300" }} />
+        <DialogActions sx={{ display: "flex", px: 4, alignItems: "center", justifyContent: "space-between", flexDirection: { xs: "column", sm: "row" }, gap: 1 }}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1, width: { xs: "100%", sm: "auto" } }}>
             <Typography variant="body2" color="text.secondary" fontWeight={500}>
-              Due Date & Time 
-            </Typography> 
-                          <Flatpickr
-                value={dueDate ? dueDate : oneHourLater}
-                onClose={(dates) => {
-                  if (!dates?.length) return;
-
-                  const selectedDate = dates[0];
-                  const minAllowedTime = new Date(Date.now() + 60 * 60 * 1000);
-
-                  if (selectedDate < minAllowedTime) {
-                    Swal.fire({
-                      icon: "error",
-                      title: "Invalid Due Time",
-                      text: "Please select a date and time at least 1 hour from now.",
-                      confirmButtonText: "OK",
-                      target: document.body
-                    });
-                  } else {
-                    setDueDate(selectedDate);
-                  }
-                }}
-                options={{
-                  enableTime: true,
-                  minuteIncrement: 15,
-                  altInput: true,
-                  defaultDate: oneHourLater,
-                  defaultHour: new Date().getHours() + 1,
-                  altFormat: 'M j, Y h:i K',
-                  dateFormat: 'Y-m-d H:i',
-                  allowInput: true,
-                  closeOnSelect: false,
-                  placeholder: "Select date and time",
-                  appendTo: typeof document !== 'undefined' ? document.body : undefined,
-                  // minTime: new Date(Date.now() + 60 * 60 * 1000).toTimeString().slice(0, 5),
-                  // minDate: new Date()
-                }}
-                className="date-picker-input"
-              />
+              Due Date & Time
+            </Typography>
+            <Flatpickr
+              value={dueDate ? dueDate : oneHourLater}
+              onClose={(dates) => {
+                if (!dates?.length) return;
+                const selectedDate = dates[0];
+                const minAllowedTime = new Date(Date.now() + 60 * 60 * 1000);
+                if (selectedDate < minAllowedTime) {
+                  Swal.fire({
+                    icon: "error",
+                    title: "Invalid Due Time",
+                    text: "Please select a date and time at least 1 hour from now.",
+                    confirmButtonText: "OK",
+                    target: document.body,
+                  });
+                } else {
+                  setDueDate(selectedDate);
+                }
+              }}
+              options={{
+                enableTime: true,
+                minuteIncrement: 15,
+                altInput: true,
+                defaultDate: oneHourLater,
+                defaultHour: new Date().getHours() + 1,
+                altFormat: "M j, Y h:i K",
+                dateFormat: "Y-m-d H:i",
+                allowInput: true,
+                closeOnSelect: false,
+                placeholder: "Select date and time",
+                appendTo: typeof document !== "undefined" ? document.body : undefined,
+              }}
+              className="date-picker-input"
+            />
           </Box>
 
-          {/* Buttons container pushed to the right */}
-          <Box sx={{ marginLeft: 'auto', display: 'flex', gap: 1 }}>
-                         <Button onClick={handleCloseAssignDialog} color="secondary">
+          <Box sx={{ marginLeft: { xs: 0, sm: "auto" }, display: "flex", gap: 1, width: { xs: "100%", sm: "auto" }, justifyContent: { xs: "stretch", sm: "flex-end" } }}>
+            <Button onClick={handleCloseAssignDialog} color="secondary" fullWidth={false}>
               Cancel
             </Button>
-                          <Button
-                onClick={async () => {
-                  try {
-                    setIsAssigning(true);
-                    const token = sessionStorage.getItem("accessToken");
-                    const teacherId = sessionStorage.getItem("teacherAccountId");
+            <Button
+              onClick={async () => {
+                try {
+                  setIsAssigning(true);
+                  const token = sessionStorage.getItem("accessToken");
+                  const teacherId = sessionStorage.getItem("teacherAccountId");
 
-                    const payload = {
-                      assignmentType: "EXAM",
-                      studentIds: selectedStudents,
-                      examIds: [selectedExamForAssign.examId],
-                      questionIds: [],
-                      dueDate: dueDate? dueDate.toISOString() : oneHourLater.toISOString(),
-                    };
+                  const payload = {
+                    assignmentType: "EXAM",
+                    studentIds: selectedStudents,
+                    examIds: [selectedExamForAssign.examId],
+                    questionIds: [],
+                    dueDate: dueDate ? dueDate.toISOString() : oneHourLater.toISOString(),
+                  };
 
-                    await axios.post(
-                      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
-                      payload,
-                      {
-                        headers: {
-                          Authorization: `Bearer ${token}`,
-                        },
-                      }
-                    );
+                  await axios.post(
+                    `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/assignments`,
+                    payload,
+                    {
+                      headers: {
+                        Authorization: `Bearer ${token}`,
+                      },
+                    }
+                  );
 
-                                         Swal.fire("Success", "Exam assigned successfully!", "success");
-                     handleCloseAssignDialog();
-                  } catch (error) {
-                    console.error("Error assigning exam:", error);
-                    Swal.fire("Error", "Failed to assign exam", "error");
-                  } finally {
-                    setIsAssigning(false);
-                  }
-                }}
-                color="primary"
-                disabled={selectedStudents.length === 0 || isAssigning}
-                variant="contained"
-                startIcon={
-                  isAssigning ? <CircularProgress size={20} color="inherit" /> : null
+                  Swal.fire("Success", "Exam assigned successfully!", "success");
+                  handleCloseAssignDialog();
+                } catch (error) {
+                  console.error("Error assigning exam:", error);
+                  Swal.fire("Error", "Failed to assign exam", "error");
+                } finally {
+                  setIsAssigning(false);
                 }
-              >
-                {isAssigning ? "Assigning..." : "Assign"}
-              </Button>
+              }}
+              color="primary"
+              disabled={selectedStudents.length === 0 || isAssigning}
+              variant="contained"
+              startIcon={isAssigning ? <CircularProgress size={20} color="inherit" /> : null}
+              fullWidth={false}
+            >
+              {isAssigning ? "Assigning..." : "Assign"}
+            </Button>
           </Box>
         </DialogActions>
-
       </Dialog>
 
       {/* Edit Dialog */}
-      <Dialog
-        open={editDialogOpen}
-        onClose={handleDialogClose}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle className="form_DialogTitle"  >Edit Exam</DialogTitle>
+      <Dialog open={editDialogOpen} onClose={handleDialogClose} maxWidth="sm" fullWidth>
+        <DialogTitle className="form_DialogTitle">Edit Exam</DialogTitle>
         <DialogContent>
           <Box mt={1} sx={{ maxWidth: 600 }} className="edit_exam_box">
             <Grid container spacing={2}>
@@ -1141,14 +1081,12 @@ const handleAssignToMeClick = async (examId) => {
                 <TextField
                   label="Exam Name"
                   value={editExam?.examName || ""}
-                  onChange={(e) =>
-                    setEditExam({ ...editExam, examName: e.target.value })
-                  }
+                  onChange={(e) => setEditExam({ ...editExam, examName: e.target.value })}
                   fullWidth
                 />
               </Grid>
 
-              <Grid item xs={6} className="select-grid">
+              <Grid item xs={12} sm={6} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="state-label" fullWidth>
                     State
@@ -1158,11 +1096,8 @@ const handleAssignToMeClick = async (examId) => {
                     value={editExam?.state || ""}
                     label="State"
                     fullWidth
-                    onChange={(e) =>
-                      setEditExam({ ...editExam, state: e.target.value })
-                    }
+                    onChange={(e) => setEditExam({ ...editExam, state: e.target.value })}
                   >
-                    {/* <MenuItem value="">Select State</MenuItem> */}
                     {[
                       "Alabama",
                       "Alaska",
@@ -1223,18 +1158,15 @@ const handleAssignToMeClick = async (examId) => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={6} className="select-grid">
+              <Grid item xs={12} sm={6} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="subject-label">Subject</InputLabel>
                   <Select
                     labelId="subject-label"
                     value={editExam?.subject || ""}
                     label="Subject"
-                    onChange={(e) =>
-                      setEditExam({ ...editExam, subject: e.target.value })
-                    }
+                    onChange={(e) => setEditExam({ ...editExam, subject: e.target.value })}
                   >
-                    {/* <MenuItem value="">Select Subject</MenuItem> */}
                     {[
                       "Mathematics",
                       "Reading",
@@ -1262,11 +1194,8 @@ const handleAssignToMeClick = async (examId) => {
                     labelId="gradeLevel-label"
                     value={editExam?.gradeLevelId || ""}
                     label="Grade Level"
-                    onChange={(e) =>
-                      setEditExam({ ...editExam, gradeLevelId: e.target.value })
-                    }
+                    onChange={(e) => setEditExam({ ...editExam, gradeLevelId: e.target.value })}
                   >
-                    {/* <MenuItem value="">Select Grade</MenuItem> */}
                     {[...Array(11)].map((_, i) => (
                       <MenuItem key={i + 2} value={i + 2}>
                         {i + 2}
@@ -1282,9 +1211,7 @@ const handleAssignToMeClick = async (examId) => {
                     label="Year"
                     type="number"
                     value={editExam?.year || ""}
-                    onChange={(e) =>
-                      setEditExam({ ...editExam, year: e.target.value })
-                    }
+                    onChange={(e) => setEditExam({ ...editExam, year: e.target.value })}
                   >
                     {Array.from({ length: 21 }, (_, i) => 2012 + i).map((year) => (
                       <MenuItem key={year} value={year}>
@@ -1294,17 +1221,12 @@ const handleAssignToMeClick = async (examId) => {
                   </Select>
                 </FormControl>
               </Grid>
-
             </Grid>
           </Box>
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button
-            onClick={handleDialogClose}
-            color="secondary"
-            variant="outlined"
-          >
+          <Button onClick={handleDialogClose} color="secondary" variant="outlined">
             Cancel
           </Button>
           <Button
@@ -1312,9 +1234,7 @@ const handleAssignToMeClick = async (examId) => {
             color="primary"
             variant="contained"
             disabled={isUpdating}
-            startIcon={
-              isUpdating ? <CircularProgress size={20} color="inherit" /> : null
-            }
+            startIcon={isUpdating ? <CircularProgress size={20} color="inherit" /> : null}
           >
             {isUpdating ? "Updating..." : "Update"}
           </Button>
@@ -1322,38 +1242,27 @@ const handleAssignToMeClick = async (examId) => {
       </Dialog>
 
       {/* Create Exam Dialog */}
-      <Dialog
-        open={createDialogOpen}
-        onClose={() => setCreateDialogOpen(false)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle className="form_DialogTitle"  >Create New Exam</DialogTitle>
+      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle className="form_DialogTitle">Create New Exam</DialogTitle>
         <DialogContent>
-          <Box mt={1} sx={{ maxWidth: 600 }} className="create_exam_box" >
+          <Box mt={1} sx={{ maxWidth: 600 }} className="create_exam_box">
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TextField
                   label="Exam Name"
                   fullWidth
                   value={newExam.examName}
-                  onChange={(e) =>
-                    setNewExam({ ...newExam, examName: e.target.value })
-                  }
+                  onChange={(e) => setNewExam({ ...newExam, examName: e.target.value })}
                 />
               </Grid>
 
-              <Grid item xs={6} className="select-grid">
-                <FormControl fullWidth >
-                  <InputLabel id="state-label">
-                    State
-                  </InputLabel>
+              <Grid item xs={12} sm={6} className="select-grid">
+                <FormControl fullWidth>
+                  <InputLabel id="state-label">State</InputLabel>
                   <Select
                     label="State"
                     value={newExam.state || ""}
-                    onChange={(e) =>
-                      setNewExam({ ...newExam, state: e.target.value })
-                    }
+                    onChange={(e) => setNewExam({ ...newExam, state: e.target.value })}
                   >
                     {[
                       "Alabama",
@@ -1415,17 +1324,13 @@ const handleAssignToMeClick = async (examId) => {
                 </FormControl>
               </Grid>
 
-              <Grid item xs={6} className="select-grid">
+              <Grid item xs={12} sm={6} className="select-grid">
                 <FormControl fullWidth>
-                  <InputLabel id="subject-label">
-                    Subject
-                  </InputLabel>
+                  <InputLabel id="subject-label">Subject</InputLabel>
                   <Select
                     label="Subject"
                     value={newExam.subject || ""}
-                    onChange={(e) =>
-                      setNewExam({ ...newExam, subject: e.target.value })
-                    }
+                    onChange={(e) => setNewExam({ ...newExam, subject: e.target.value })}
                   >
                     {[
                       "Mathematics",
@@ -1447,7 +1352,6 @@ const handleAssignToMeClick = async (examId) => {
                 </FormControl>
               </Grid>
 
-
               <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
@@ -1455,9 +1359,7 @@ const handleAssignToMeClick = async (examId) => {
                     label="Grade Level"
                     fullWidth
                     value={newExam.gradeLevelId || ""}
-                    onChange={(e) =>
-                      setNewExam({ ...newExam, gradeLevelId: e.target.value })
-                    }
+                    onChange={(e) => setNewExam({ ...newExam, gradeLevelId: e.target.value })}
                   >
                     {[...Array(11)].map((_, i) => (
                       <MenuItem key={i + 2} value={i + 2}>
@@ -1468,19 +1370,10 @@ const handleAssignToMeClick = async (examId) => {
                 </FormControl>
               </Grid>
 
-
               <Grid item xs={12} className="select-grid">
                 <FormControl fullWidth>
                   <InputLabel id="gradeLevel-label">Year</InputLabel>
-                  <Select
-                    label="Year"
-                    type="number"
-                    fullWidth
-                    value={newExam.year}
-                    onChange={(e) =>
-                      setNewExam({ ...newExam, year: e.target.value })
-                    }
-                  >
+                  <Select label="Year" type="number" fullWidth value={newExam.year} onChange={(e) => setNewExam({ ...newExam, year: e.target.value })}>
                     {Array.from({ length: 21 }, (_, i) => 2012 + i).map((year) => (
                       <MenuItem key={year} value={year}>
                         {year}
@@ -1493,38 +1386,27 @@ const handleAssignToMeClick = async (examId) => {
           </Box>
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button
-            onClick={() => setCreateDialogOpen(false)}
-            color="secondary"
-            variant="outlined"
-          >
+        <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
+          <Button onClick={() => setCreateDialogOpen(false)} color="secondary" variant="outlined">
             Cancel
           </Button>
-          <Button
-            onClick={handleCreateExam}
-            color="primary"
-            variant="contained"
-            disabled={isCreating}
-          >
-            {isCreating ? (
-              <CircularProgress size={24} color="inherit" />
-            ) : (
-              "Create"
-            )}
+          <Button onClick={handleCreateExam} color="primary" variant="contained" disabled={isCreating}>
+            {isCreating ? <CircularProgress size={24} color="inherit" /> : "Create"}
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Modal: Questions selection */}
       <Modal open={open} onClose={() => setOpen(false)}>
         <Box
           sx={{
-            width: 500,
+            width: { xs: "92%", sm: 600 },
             bgcolor: "background.paper",
             boxShadow: 24,
             borderRadius: 2,
             p: 3,
             mx: "auto",
-            mt: 10,
+            mt: { xs: 6, sm: 10 },
             maxHeight: "80vh",
             overflowY: "auto",
           }}
@@ -1541,7 +1423,7 @@ const handleAssignToMeClick = async (examId) => {
                 <img
                   src="https://i.pinimg.com/564x/a6/25/88/a62588dc61ca87e10f1f0cd052123314.jpg"
                   alt={`Question ${index + 1}`}
-                  style={{ width: 40, height: 40, borderRadius: '50%', marginRight: 10 }}
+                  style={{ width: 40, height: 40, borderRadius: "50%", marginRight: 10 }}
                 />
                 <Box flexGrow={1}>
                   <Typography variant="body1">{question.questionText}</Typography>
@@ -1553,8 +1435,6 @@ const handleAssignToMeClick = async (examId) => {
               </Box>
             ))
           )}
-
-
         </Box>
       </Modal>
 
@@ -1728,7 +1608,6 @@ const handleAssignToMeClick = async (examId) => {
       </style>
     </Box>
   );
-
 };
 
-export default ExamDashboard;  
+export default ExamDashboard;
