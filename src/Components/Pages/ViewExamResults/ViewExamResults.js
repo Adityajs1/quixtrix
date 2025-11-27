@@ -32,13 +32,15 @@ const ViewExamResults = () => {
   const examInfo = selectedRow?.exam || {};
   const studentDetails = examResult?.details || [];
 
+  // ------------------------------
+  // Fetch Questions
+  // ------------------------------
   useEffect(() => {
     const fetchQuestions = async () => {
       setLoading(true);
       try {
         const token = sessionStorage.getItem("accessToken");
 
-        // Fetch each question detail from API
         const promises = studentDetails.map(async (q) => {
           const res = await fetch(
             `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${q.questionId}/answers`,
@@ -53,7 +55,7 @@ const ViewExamResults = () => {
           const questionData = await res.json();
 
           return {
-            ...q, // student attempt details
+            ...q,
             questionText: questionData.questionText,
             answers: questionData.answers,
             imageGuid: questionData.imageGuid,
@@ -61,7 +63,7 @@ const ViewExamResults = () => {
         });
 
         const results = await Promise.all(promises);
-        setMergedQuestions(results.filter(Boolean)); // filter out null
+        setMergedQuestions(results.filter(Boolean));
       } catch (error) {
         Swal.fire("Error", "Failed to load question details.", "error");
       } finally {
@@ -69,45 +71,61 @@ const ViewExamResults = () => {
       }
     };
 
-    if (studentDetails.length > 0) {
-      fetchQuestions();
-    }
+    if (studentDetails.length > 0) fetchQuestions();
   }, [studentDetails]);
 
-  const handleChangePage = (_, newPage) => {
-    setPage(newPage);
-  };
+  const handleChangePage = (_, newPage) => setPage(newPage);
 
   const paginatedQuestions = mergedQuestions.slice(
     (page - 1) * rowsPerPage,
     page * rowsPerPage
   );
 
- function isMathExpression(text) {
-    // Detects LaTeX-like syntax, not just numbers or symbols.
-    const latexPatterns = [
-      /\\frac/,
-      /\\sqrt/,
-      /\\sum/,
-      /\\int/,
-      /\^/,
-      /_/,
-      /\\pi/,
-      /\\theta/,
+  // ------------------------------
+  // Math Detection
+  // ------------------------------
+  function isMathExpression(text) {
+    const patterns = [
+      /\\frac/, /\\sqrt/, /\\sum/, /\\int/, /\^/, /_/, /\\pi/, /\\theta/
     ];
-    return latexPatterns.some((pattern) => pattern.test(text));
+    return patterns.some((p) => p.test(text));
   }
 
+  // ------------------------------
+  // Question Renderer (Wrapped)
+  // ------------------------------
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
+
     return isMathExpression(text) ? (
-      <BlockMath math={text.replace(/ ([A-Za-z])/g, " \\ $1")} />
+      <Box
+        sx={{
+          overflowX: "auto",
+          maxWidth: "100%",
+          whiteSpace: "normal",
+          wordBreak: "break-word",
+          overflowWrap: "break-word",
+        }}
+      >
+        <BlockMath math={text.replace(/ ([A-Za-z])/g, " \\ $1")} />
+      </Box>
     ) : (
-      <Typography variant="body1">{text}</Typography>
-      // <Typography variant="body1">i am here</Typography>
+      <Typography
+        variant="body1"
+        sx={{
+          whiteSpace: "normal",
+          wordBreak: "break-word",
+          overflowWrap: "break-word",
+        }}
+      >
+        {text}
+      </Typography>
     );
   };
 
+  // ------------------------------
+  // Loader
+  // ------------------------------
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
@@ -116,43 +134,67 @@ const ViewExamResults = () => {
     );
   }
 
+  // ------------------------------
+  // UI Rendering
+  // ------------------------------
   return (
-    <Box px={3}>
-      <style>{` .katex-html { display: none; } `}</style>
-
+    <Box px={{ xs: 1.5, sm: 3 }} py={{ xs: 2, sm: 3 }}>
       {/* Top Header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        flexDirection={{ xs: "column", md: "row" }}
+        textAlign={{ xs: "center", md: "left" }}
+        gap={2}
+        mb={3}
+      >
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
           onClick={() => navigate(-1)}
-          sx={{ textTransform: "none", fontWeight: "bold" }}
+          sx={{
+            textTransform: "none",
+            fontWeight: "bold",
+            alignSelf: { xs: "flex-start", md: "center" },
+          }}
         >
           Back
         </Button>
 
-        <Box textAlign="center" flex={1}>
+        <Box flex={1}>
           <Typography variant="h5" fontWeight="bold">
             {examInfo.examName}
           </Typography>
           <Typography variant="subtitle1" color="text.secondary">
-            Subject: {examInfo.subject} | Grade: {examInfo.gradeLevelId} | Year: {examInfo.year}
+            Subject: {examInfo.subject} | Grade: {examInfo.gradeLevelId} | Year:{" "}
+            {examInfo.year}
           </Typography>
         </Box>
-        <div>
-          <Typography variant="subtitle1" fontWeight="bold">
-            Total Questions: {examResult?.totalQuestions}
-          </Typography>
-        </div>
+
+        <Typography variant="subtitle1" fontWeight="bold">
+          Total: {examResult?.totalQuestions}
+        </Typography>
       </Box>
 
       {/* Student Info */}
       <Box mb={3}>
         <Typography variant="subtitle1">
-          Student: <b>{selectedRow?.firstName} {selectedRow?.lastName}</b>
+          Student:{" "}
+          <b>
+            {selectedRow?.firstName} {selectedRow?.lastName}
+          </b>
         </Typography>
+
         <Typography variant="subtitle2">
-          Score: <b>{examResult?.scorePercent !== undefined ? Number(examResult.scorePercent).toFixed(2) : "N/A"}%</b> ({examResult?.correctCount}/{examResult?.totalQuestions})
+          Score:{" "}
+          <b>
+            {examResult?.scorePercent
+              ? Number(examResult.scorePercent).toFixed(2)
+              : "N/A"}
+            %
+          </b>{" "}
+          ({examResult?.correctCount}/{examResult?.totalQuestions})
         </Typography>
       </Box>
 
@@ -169,122 +211,126 @@ const ViewExamResults = () => {
           <Paper
             key={q.questionId}
             elevation={3}
-            sx={{ p: 3, mb: 3, maxWidth: 900, mx: "auto" }}
+            sx={{
+              p: { xs: 2, sm: 3 },
+              mb: 3,
+              width: "100%",
+              maxWidth: 900,
+              mx: "auto",
+            }}
           >
             <Typography variant="subtitle1" gutterBottom fontWeight="bold">
               Question {(page - 1) * rowsPerPage + index + 1}
             </Typography>
 
-            <Typography variant="h6" mb={2}>
+            <Typography
+              variant="h6"
+              mb={2}
+              sx={{
+                whiteSpace: "normal",
+                wordBreak: "break-word",
+                overflowWrap: "break-word",
+              }}
+            >
               <QuestionRenderer text={q.questionText} />
             </Typography>
-            {console.log('imageGuid',q)}
+
             {q?.imageGuid && (
-              // <Box mb={2} textAlign="center">
-              //   <img
-              //     src={`${IMAGE_BASE_URL}${q.imageGuid}`}
-              //     alt="Question"
-              //     style={{
-              //       maxWidth: "100%",
-              //       height: "auto",
-              //       borderRadius: "10px",
-              //       marginTop: "10px",
-              //     }}
-              //   />
-              // </Box>
               <Box
-                  component="img"
-                  src={`${IMAGE_BASE_URL}${q.imageGuid}`}
-                  alt="Question"
-                  sx={{
-                    maxWidth: 400,
-                    maxHeight: 300,
-                    width: "100%",
-                    objectFit: "contain",
-                    borderRadius: 2,
-                  }}
-                />
+                component="img"
+                src={`${IMAGE_BASE_URL}${q.imageGuid}`}
+                alt="Question"
+                sx={{
+                  maxWidth: { xs: "100%", sm: 400 },
+                  maxHeight: { xs: 250, sm: 300 },
+                  objectFit: "contain",
+                  borderRadius: 2,
+                  mb: 2,
+                }}
+              />
             )}
 
-          <RadioGroup value={q.selectedOption || ""}>
-  {q.answers.map((opt) => {
-    const isCorrect = q.correctAnswerId === opt.answerLetterNumber;
-    const isSelected = q.selectedOption === opt.answerLetterNumber;
+            {/* Options */}
+            <RadioGroup value={q.selectedOption || ""}>
+              {q.answers.map((opt) => {
+                const isCorrect = q.correctAnswerId === opt.answerLetterNumber;
+                const isSelected = q.selectedOption === opt.answerLetterNumber;
 
-  const renderAnswerText = (opt) => {
-  let text = opt.answerText || "";
+                const renderAnswerText = (opt) => {
+                  let text = opt.answerText || "";
+                  text = text.replaceAll("\\\\", "\\");
 
-  // Clean up extra escape slashes
-  text = text.replaceAll("\\\\", "\\");
+                  if (text.startsWith("\\(") && text.endsWith("\\)")) {
+                    text = text.slice(2, -2);
+                  }
 
-  // If wrapped in \( ... \), remove the delimiters for KaTeX
-  if (text.startsWith("\\(") && text.endsWith("\\)")) {
-    text = text.slice(2, -2);
-  }
+                  const isLatex =
+                    isMathExpression(text) ||
+                    /\\frac|\\sqrt|\\pi|\\theta/.test(text);
 
-  const isLatex = isMathExpression(text) || /\\frac|\\sqrt|\\pi|\\theta/.test(text);
+                  return (
+                    <Box
+                      display="flex"
+                      alignItems="center"
+                      flexWrap="wrap"
+                      sx={{ whiteSpace: "normal", overflowWrap: "break-word" }}
+                    >
+                      <Typography sx={{ mr: 1 }}>
+                        {`${opt.answerLetterNumber}.`}
+                      </Typography>
 
-  return (
-    <Box display="flex" alignItems="center">
-      <Typography sx={{ mr: 1, color: "black" }}>
-        {`${opt.answerLetterNumber}.`}
-      </Typography>
+                      {isLatex ? (
+                        <BlockMath math={text} errorColor="black" />
+                      ) : (
+                        <Typography>{text}</Typography>
+                      )}
+                    </Box>
+                  );
+                };
 
-      {isLatex ? (
-        <BlockMath math={text} errorColor="black" />
-      ) : (
-        <Typography sx={{ color: "black" }}>{text}</Typography>
-      )}
-    </Box>
-  );
-};
+                return (
+                  <Box
+                    key={opt.answerId}
+                    sx={{
+                      border: isCorrect
+                        ? "2px solid green"
+                        : isSelected
+                        ? "2px solid red"
+                        : "1px solid #ccc",
+                      borderRadius: 2,
+                      backgroundColor: isCorrect
+                        ? "#e6f4ea"
+                        : isSelected
+                        ? "#fdecea"
+                        : "transparent",
+                      mb: 1,
+                      p: 1.5,
+                    }}
+                  >
+                    <FormControlLabel
+                      value={opt.answerLetterNumber}
+                      control={<Radio disabled />}
+                      label={renderAnswerText(opt)}
+                    />
 
-
-    return (
-      <Box
-        key={opt.answerId}
-        sx={{
-          border: isCorrect
-            ? "2px solid green"
-            : isSelected
-            ? "2px solid red"
-            : "1px solid #ccc",
-          borderRadius: 2,
-          backgroundColor: isCorrect
-            ? "#e6f4ea"
-            : isSelected
-            ? "#fdecea"
-            : "transparent",
-          mb: 1,
-          p: 1.5,
-        }}
-      >
-      <FormControlLabel
-  value={opt.answerLetterNumber}
-  control={<Radio disabled />}
-  label={renderAnswerText(opt)}
-/>
-
-
-        {opt.imageGuid && (
-          <Box
-            component="img"
-            src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-            alt={`Option ${opt.answerLetterNumber}`}
-            sx={{
-              maxWidth: 200,
-              maxHeight: 180,
-              width: "100%",
-              objectFit: "contain",
-              borderRadius: 2,
-            }}
-          />
-        )}
-      </Box>
-    );
-  })}
-</RadioGroup>
-
+                    {opt.imageGuid && (
+                      <Box
+                        component="img"
+                        src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+                        alt="Option"
+                        sx={{
+                          maxWidth: { xs: "100%", sm: 200 },
+                          maxHeight: { xs: 150, sm: 180 },
+                          objectFit: "contain",
+                          borderRadius: 2,
+                          mt: 1,
+                        }}
+                      />
+                    )}
+                  </Box>
+                );
+              })}
+            </RadioGroup>
 
             {!q.selectedOption && (
               <Typography color="error" variant="body2">

@@ -16,24 +16,27 @@ import { BlockMath } from "react-katex";
 import { handleSessionExpired } from "../../../API/Auth";
 import { IMAGE_BASE_URL } from "../../../config";
 
-
 const ViewQuestionResult = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
+
   const { QuestionResult, selectedRow } = state || {};
   const role = sessionStorage.getItem("userRole");
 
   const [loading, setLoading] = useState(false);
   const [questionData, setQuestionData] = useState(null);
 
-  const quesInfo = selectedRow?.questions[0] || {};
+  const quesInfo = selectedRow?.questions?.[0] || {};
 
   useEffect(() => {
     const fetchQuestion = async () => {
       if (!quesInfo?.questionId) return;
+
       setLoading(true);
+
       try {
         const token = sessionStorage.getItem("accessToken");
+
         const res = await fetch(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${quesInfo.questionId}/answers`,
           { headers: { Authorization: `Bearer ${token}` } }
@@ -45,6 +48,7 @@ const ViewQuestionResult = () => {
         }
 
         const data = await res.json();
+        console.log("QuestionResult", QuestionResult);
 
         setQuestionData({
           questionId: data.questionId,
@@ -52,7 +56,7 @@ const ViewQuestionResult = () => {
           answers: data.answers || [],
           selectedOption: QuestionResult?.selectedOption,
           correctAnswerId: QuestionResult?.correctAnswerId,
-          imageGuid: questionData.imageGuid,
+          imageGuid: data.imageGuid, 
         });
       } catch (err) {
         Swal.fire("Error", "Failed to load question details.", "error");
@@ -69,26 +73,50 @@ const ViewQuestionResult = () => {
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
     return isMathExpression(text) ? (
-      <BlockMath math={text.replace(/ ([A-Za-z])/g, " \\ $1")} />
+      <BlockMath
+        math={text.replace(/ ([A-Za-z])/g, " \\ $1")}
+        style={{ overflowX: "auto" }}
+      />
     ) : (
-      <Typography variant="body1">{text}</Typography>
+      <Typography variant="body1" sx={{ wordBreak: "break-word" }}>
+        {text}
+      </Typography>
     );
   };
 
   if (loading || !questionData) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        height="60vh"
+      >
         {loading ? <CircularProgress /> : <Typography>No Question Found</Typography>}
       </Box>
     );
   }
 
   return (
-    <Box px={3}>
+    <Box
+      px={{ xs: 2, md: 4 }}
+      py={2}
+      sx={{
+        maxWidth: "100%",
+        overflowX: "hidden",
+      }}
+    >
       <style>{` .katex-html { display: none; } `}</style>
 
       {/* Header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+      <Box
+        display="flex"
+        flexDirection={{ xs: "column", md: "row" }}
+        alignItems="center"
+        justifyContent="space-between"
+        gap={2}
+        mb={3}
+      >
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
@@ -98,7 +126,7 @@ const ViewQuestionResult = () => {
           Back
         </Button>
 
-        <Box textAlign="center" flex={1}>
+        <Box textAlign={{ xs: "left", md: "center" }} flex={1}>
           <Typography variant="subtitle1" color="text.secondary">
             Subject: {quesInfo?.subject} | Grade: {quesInfo?.gradeLevelId}
           </Typography>
@@ -108,53 +136,63 @@ const ViewQuestionResult = () => {
       {/* Student Info */}
       <Box mb={3}>
         <Typography variant="subtitle1">
-          Student: <b>{selectedRow?.firstName} {selectedRow?.lastName}</b>
+          Student:{" "}
+          <b>
+            {selectedRow?.firstName} {selectedRow?.lastName}
+          </b>
         </Typography>
       </Box>
 
-      {/* Question + Answers */}
-      <Paper elevation={3} sx={{ p: 3, mb: 3, maxWidth: 900, mx: "auto" }}>
+      {/* Question Card */}
+      <Paper
+        elevation={3}
+        sx={{
+          p: { xs: 2, md: 3 },
+          mb: 3,
+          maxWidth: 900,
+          mx: "auto",
+          width: "100%",
+        }}
+      >
         <Typography variant="subtitle1" gutterBottom fontWeight="bold">
           Question
         </Typography>
 
-        <Typography variant="h6" mb={2}>
+        <Box
+          sx={{
+            fontSize: { xs: "16px", md: "20px" },
+            mb: 2,
+            overflowX: "auto",
+          }}
+        >
           <QuestionRenderer text={questionData?.questionText} />
-        </Typography>
+        </Box>
 
         {questionData?.imageGuid && (
-          // <Box mb={2} textAlign="center">
-          //   <img
-          //     src={`${IMAGE_BASE_URL}${questionData.imageGuid}`}
-          //     alt="Question"
-          //     style={{
-          //       maxWidth: "100%",
-          //       height: "auto",
-          //       borderRadius: "10px",
-          //       marginTop: "10px",
-          //     }}
-          //   />
-          // </Box>
           <Box
             component="img"
             src={`${IMAGE_BASE_URL}${questionData.imageGuid}`}
             alt="Question"
             sx={{
-              maxWidth: 400,
+              maxWidth: { xs: "100%", md: 400 },
               maxHeight: 300,
               width: "100%",
               objectFit: "contain",
               borderRadius: 2,
+              display: "block",
+              mx: "auto",
+              mb: 2,
             }}
           />
         )}
 
         <RadioGroup value={questionData?.selectedOption || ""}>
           {questionData.answers.map((opt) => {
-            const isCorrect = questionData.correctAnswerId === opt.answerLetterNumber;
-            const isSelected = questionData.selectedOption === opt.answerLetterNumber;
+            const isCorrect =
+              questionData.correctAnswerId === opt.answerLetterNumber;
+            const isSelected =
+              questionData.selectedOption === opt.answerLetterNumber;
 
-            // ✅ Final highlight logic
             let borderColor = "1px solid #ccc";
             let bgColor = "transparent";
 
@@ -174,39 +212,35 @@ const ViewQuestionResult = () => {
                   border: borderColor,
                   borderRadius: 2,
                   backgroundColor: bgColor,
-                  mb: 1,
-                  p: 1.5,
+                  mb: 2,
+                  p: 2,
+                  width: "100%",
                 }}
               >
                 <FormControlLabel
                   value={opt.answerLetterNumber}
                   control={<Radio disabled />}
-                  label={`${opt.answerLetterNumber}. ${opt.answerText}`}
+                  label={
+                    <Typography sx={{ wordBreak: "break-word" }}>
+                      {opt.answerLetterNumber}. {opt.answerText}
+                    </Typography>
+                  }
                 />
+
                 {opt.imageGuid && (
-                  // <Box mt={1}>
-                  //   <img
-                  //     src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                  //     alt={`Option ${opt.answerLetterNumber}`}
-                  //     style={{
-                  //       maxWidth: "100%",
-                  //       height: "auto",
-                  //       borderRadius: "8px",
-                  //     }}
-                  //   />
-                  // </Box>
                   <Box
-                          component="img"
-                          src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                          alt={`Option ${opt.answerLetterNumber}`}
-                          sx={{
-                            maxWidth: 200,
-                            maxHeight: 180,
-                            width: "100%",
-                            objectFit: "contain",
-                            borderRadius: 2,
-                          }}
-                        />
+                    component="img"
+                    src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+                    alt={`Option ${opt.answerLetterNumber}`}
+                    sx={{
+                      maxWidth: { xs: "100%", md: 200 },
+                      maxHeight: 180,
+                      width: "100%",
+                      objectFit: "contain",
+                      borderRadius: 2,
+                      mt: 1,
+                    }}
+                  />
                 )}
               </Box>
             );

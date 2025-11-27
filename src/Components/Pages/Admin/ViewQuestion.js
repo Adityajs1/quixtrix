@@ -24,8 +24,14 @@ const ViewQuestion = () => {
   const [question, setQuestion] = useState([]);
   const [loading, setLoading] = useState(true);
   const role = sessionStorage.getItem("userRole");
-  const { selectedGrade, selectedSubject, publishQuestion, currentEditQuestion, editForm } =
-    location.state || {};
+
+  const {
+    selectedGrade,
+    selectedSubject,
+    publishQuestion,
+    currentEditQuestion,
+    editForm,
+  } = location.state || {};
 
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
@@ -42,7 +48,6 @@ const ViewQuestion = () => {
         }
 
         const data = await response.json();
-        console.log("question data ", data);
         setQuestion(data);
       } catch (error) {
         Swal.fire("Error", "Failed to load question.", "error");
@@ -68,15 +73,32 @@ const ViewQuestion = () => {
     return isMathExpression(text) ? (
       <BlockMath math={text.replace(/ ([A-Za-z])/g, " \\ $1")} />
     ) : (
-      <Typography variant="body1">{text}</Typography>
+      <Typography
+        variant="body1"
+        sx={{
+          wordBreak: "break-word",
+          whiteSpace: "normal",
+          overflowWrap: "break-word",
+        }}
+      >
+        {text}
+      </Typography>
     );
   };
 
   return (
-    <Box p={3}>
+    <Box p={{ xs: 2, sm: 3 }}>
       <style>{`.katex-html { display: none; }`}</style>
 
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={2} position="relative">
+      {/* ---------- TOP BAR ---------- */}
+      <Box
+        display="flex"
+        flexDirection={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        justifyContent="space-between"
+        mb={2}
+        gap={2}
+      >
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
@@ -85,17 +107,19 @@ const ViewQuestion = () => {
               state: { selectedGrade, selectedSubject },
             })
           }
-          sx={{ textTransform: "none", fontWeight: "bold" }}
+          sx={{ textTransform: "none", fontWeight: "bold", width: { xs: "100%", sm: "auto" }}}
         >
           Back
         </Button>
 
-        <Typography variant="h6" fontWeight="bold" sx={{
-              position: "absolute",
-              left: "50%",
-              transform: "translateX(-50%)",
-              textAlign: "center",
-            }}
+        <Typography
+          variant="h6"
+          fontWeight="bold"
+          sx={{
+            textAlign: "center",
+            width: "100%",
+            fontSize: { xs: "15px", sm: "18px" },
+          }}
         >
           Subject: {question.subject} | Grade: {question.gradeLevelId}
         </Typography>
@@ -114,7 +138,11 @@ const ViewQuestion = () => {
                 },
               })
             }
-            sx={{ textTransform: "none", fontWeight: "bold" }}
+            sx={{
+              textTransform: "none",
+              fontWeight: "bold",
+              width: { xs: "100%", sm: "auto" },
+            }}
             disabled={question?.status}
           >
             Publish
@@ -122,113 +150,112 @@ const ViewQuestion = () => {
         )}
       </Box>
 
-      <Paper sx={{ p: 3, mb: 3, maxWidth: 900, mx: "auto" }}>
-        {/* ✅ Question Text */}
-        <Typography variant="h6" mb={2}>
+      {/* ---------- QUESTION CARD ---------- */}
+      <Paper
+        sx={{
+          p: { xs: 2, sm: 3 },
+          mb: 3,
+          maxWidth: 900,
+          mx: "auto",
+          width: "100%",
+        }}
+      >
+        {/* QUESTION TEXT */}
+        <Typography
+          variant="h6"
+          mb={2}
+          sx={{
+            overflowWrap: "anywhere",
+            wordBreak: "break-word",
+          }}
+        >
           <QuestionRenderer text={question.questionText} />
         </Typography>
 
-        {/* ✅ Question Image (if exists) */}
+        {/* QUESTION IMAGE */}
         {question?.imageGuid && (
-          // <Box mb={2} textAlign="center">
-          //   <img
-          //     src={`${IMAGE_BASE_URL}${question.imageGuid}`}
-          //     alt="Question"
-          //     style={{
-          //       maxWidth: "100%",
-          //       height: "auto",
-          //       borderRadius: "10px",
-          //       marginTop: "10px",
-          //     }}
-          //   />
-          // </Box>
           <Box
             component="img"
             src={`${IMAGE_BASE_URL}${question.imageGuid}`}
             alt="Question"
             sx={{
-              maxWidth: 400,
-              maxHeight: 300,
               width: "100%",
+              maxWidth: { xs: "100%", sm: 400 },
+              maxHeight: 300,
               objectFit: "contain",
               borderRadius: 2,
+              mb: 2,
             }}
           />
         )}
 
+        {/* ---------- OPTIONS ---------- */}
         <RadioGroup
           value={question?.answers?.find((a) => a.isCorrect)?.answerLetterNumber}
         >
           {[...(question?.answers || [])]
-          .sort((a, b) =>
-            a.answerLetterNumber.localeCompare(b.answerLetterNumber)
-          ).map((opt, idx) => {
-            const isCorrect = opt.isCorrect;
-            return (
-              <Box
-                key={idx}
-                sx={{
-                  border:
-                    role === "ADMIN" || role === "TEACHER"
-                      ? isCorrect
-                        ? "2px solid green"
-                        : "1px solid #ccc"
-                      : "1px solid #ccc",
-                  borderRadius: 2,
-                  backgroundColor:
-                    role === "ADMIN" || role === "TEACHER"
-                      ? isCorrect
-                        ? "#e6f4ea"
-                        : "transparent"
-                      : "none",
-                  mb: 1.5,
-                  p: 1.5,
-                }}
-              >
-                <FormControlLabel
-                  value={opt.answerLetterNumber}
-                  control={<Radio disabled />}
-                  label={
-                    <Box>
-                      <Typography variant="body1" fontWeight="bold">
-                        {opt.answerLetterNumber}.
-                      </Typography>
+            .sort((a, b) => a.answerLetterNumber.localeCompare(b.answerLetterNumber))
+            .map((opt, idx) => {
+              const isCorrect = opt.isCorrect;
+              return (
+                <Box
+                  key={idx}
+                  sx={{
+                    border:
+                      role === "ADMIN" || role === "TEACHER"
+                        ? isCorrect
+                          ? "2px solid green"
+                          : "1px solid #ccc"
+                        : "1px solid #ccc",
+                    borderRadius: 2,
+                    backgroundColor:
+                      role === "ADMIN" || role === "TEACHER"
+                        ? isCorrect
+                          ? "#e6f4ea"
+                          : "transparent"
+                        : "none",
+                    mb: 1.5,
+                    p: 2,
+                  }}
+                >
+                  <FormControlLabel
+                    value={opt.answerLetterNumber}
+                    control={<Radio disabled />}
+                    label={
+                      <Box width="100%">
+                        <Typography
+                          variant="body1"
+                          fontWeight="bold"
+                          sx={{ wordBreak: "break-word" }}
+                        >
+                          {opt.answerLetterNumber}.
+                        </Typography>
 
-                      {opt.answerText && (
-                        <QuestionRenderer text={opt.answerText} />
-                      )}
+                        {opt.answerText && (
+                          <QuestionRenderer text={opt.answerText} />
+                        )}
 
-                      {opt.imageGuid && (
-                        // <Box mt={1}>
-                        //   <img
-                        //     src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                        //     alt={`Option ${opt.answerLetterNumber}`}
-                        //     style={{
-                        //       maxWidth: "100%",
-                        //       height: "auto",
-                        //       borderRadius: "8px",
-                        //     }}
-                        //   />
-                        // </Box>
-                        <Box
-                          component="img"
-                          src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                          alt={`Option ${opt.answerLetterNumber}`}
-                          sx={{
-                            maxWidth: 200,
-                            maxHeight: 180,
-                            width: "100%",
-                            objectFit: "contain",
-                            borderRadius: 2,
-                          }}
-                        />
-                      )}
-                    </Box>
-                  }
-                />
-              </Box>
-            );
-          })}
+                        {opt.imageGuid && (
+                          <Box
+                            component="img"
+                            src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+                            alt={`Option ${opt.answerLetterNumber}`}
+                            sx={{
+                              width: "100%",
+                              maxWidth: { xs: "100%", sm: 200 },
+                              maxHeight: 180,
+                              objectFit: "contain",
+                              borderRadius: 2,
+                              mt: 1,
+                            }}
+                          />
+                        )}
+                      </Box>
+                    }
+                  />
+                </Box>
+              );
+            })}
         </RadioGroup>
       </Paper>
     </Box>

@@ -8,6 +8,7 @@ import {
   Paper,
   Pagination,
   CircularProgress,
+  useMediaQuery,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
@@ -22,6 +23,8 @@ const ViewQuestions = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const isMobile = useMediaQuery("(max-width: 768px)");
 
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -43,7 +46,7 @@ const ViewQuestions = () => {
     editExam,
     publishExam,
   } = location.state || {};
-  // console.log( {applyFiter, editExam ,publishExam})
+
   useEffect(() => {
     const fetchAssignedQuestions = async () => {
       setLoading(true);
@@ -70,10 +73,12 @@ const ViewQuestions = () => {
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
+
         if (response.status === 401) {
           handleSessionExpired();
           return;
         }
+
         const data = await response.json();
         setQuestions(data.examQuestions);
       } catch (error) {
@@ -82,10 +87,9 @@ const ViewQuestions = () => {
         setLoading(false);
       }
     };
+
     fetchAssignedQuestions();
   }, [examId]);
-
-  console.log(examData, "examexamexam");
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
@@ -95,87 +99,80 @@ const ViewQuestions = () => {
     (page - 1) * rowsPerPage,
     page * rowsPerPage
   );
-  if (loading) {
-    return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        height="60vh"
-      >
-        <CircularProgress />
-      </Box>
-    );
-  }
+
   function isMathExpression(text) {
-    // Detects LaTeX-like syntax, not just numbers or symbols.
     const latexPatterns = [
-      /\\frac/,
-      /\\sqrt/,
-      /\\sum/,
-      /\\int/,
-      /\^/,
-      /_/,
-      /\\pi/,
-      /\\theta/,
+      /\\frac/, /\\sqrt/, /\\sum/, /\\int/, /\^/, /_/, /\\pi/, /\\theta/
     ];
     return latexPatterns.some((pattern) => pattern.test(text));
   }
 
   const QuestionRenderer = ({ text }) => {
     if (!text) return null;
+
     return isMathExpression(text) ? (
-      <BlockMath math={text.replace(/ ([A-Za-z])/g, " \\ $1")} />
+      <BlockMath math={text} />
     ) : (
-      <Typography variant="body1">{text}</Typography>
-      // <Typography variant="body1">i am here</Typography>
+      <Typography
+        variant="body1"
+        sx={{
+          whiteSpace: "normal",
+          wordBreak: "break-word",
+        }}
+      >
+        {text}
+      </Typography>
     );
   };
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   return (
-    <Box px={3}>
+    <Box px={isMobile ? 1 : 3} width="100%">
       <style>{` .katex-html { display: none; } `}</style>
 
+      {/* Publish Button (Admin Only) */}
       {role === "ADMIN" && (
-        <Box
-          sx={{ display: "flex", justifyContent: "end", justifyItems: "end" }}
-        >
+        <Box display="flex" justifyContent="flex-end" mb={2}>
           <Button
             variant="contained"
             onClick={() =>
               navigate("/dashboard/exams", {
-                state: {
-                  selectedGrade,
-                  selectedSubject,
-                  editExam,
-                  selectedState,
-                  publishExam,
-                },
+                state: { selectedGrade, selectedSubject, editExam, selectedState, publishExam },
               })
             }
-            sx={{ textTransform: "none", fontWeight: "bold" }}
+            sx={{
+              textTransform: "none",
+              fontWeight: "bold",
+              fontSize: isMobile ? "0.8rem" : "1rem",
+            }}
           >
             Publish
           </Button>
         </Box>
       )}
 
+      {/* Header Section */}
       <Box
         display="flex"
-        alignItems="center"
+        flexDirection={isMobile ? "column" : "row"}
+        alignItems={isMobile ? "flex-start" : "center"}
         justifyContent="space-between"
         mb={3}
+        gap={2}
       >
         <Button
           variant="outlined"
           startIcon={<ArrowBackIcon />}
           onClick={() =>
             navigate("/dashboard/exams", {
-              state: {
-                selectedGrade,
-                selectedSubject,
-                selectedState,
-                applyFiter,
-              },
+              state: { selectedGrade, selectedSubject, selectedState, applyFiter },
             })
           }
           sx={{ textTransform: "none", fontWeight: "bold" }}
@@ -183,158 +180,148 @@ const ViewQuestions = () => {
           Back
         </Button>
 
+        {/* Exam Title */}
         <Box textAlign="center" flex={1}>
-          <Typography variant="h5" fontWeight="bold">
+          <Typography
+            variant={isMobile ? "h6" : "h5"}
+            fontWeight="bold"
+            sx={{ wordBreak: "break-word" }}
+          >
             {examName}
           </Typography>
-          <Typography variant="subtitle1" color="text.secondary">
+          <Typography variant="subtitle2" color="text.secondary">
             Subject: {subject} | Grade: {gradeLevelId} | Year: {year}
           </Typography>
         </Box>
-        <div>
-          <Typography variant="subtitle1" fontWeight="bold">
-            Total Questions: {questions.length}
-          </Typography>
-        </div>
+
+        {/* Total Questions */}
+        <Typography variant="subtitle1" fontWeight="bold">
+          Total Questions: {questions.length}
+        </Typography>
       </Box>
 
-      {!loading &&
-        paginatedQuestions.map((q, index) => (
-          <Paper
-            key={index}
-            elevation={3}
-            sx={{ p: 3, mb: 3, maxWidth: 900, mx: "auto" }}
+      {/* Questions List */}
+      {paginatedQuestions.map((q, index) => (
+        <Paper
+          key={index}
+          elevation={3}
+          sx={{
+            p: isMobile ? 2 : 3,
+            mb: 3,
+            width: "100%",
+            maxWidth: "100%",
+            overflow: "hidden",
+          }}
+        >
+          <Typography variant="subtitle1" gutterBottom fontWeight="bold">
+            Question {(page - 1) * rowsPerPage + index + 1}
+          </Typography>
+
+          {/* Question Text */}
+          <Typography
+            variant="h6"
+            mb={2}
+            sx={{ wordBreak: "break-word", whiteSpace: "normal" }}
           >
-            <Typography variant="subtitle1" gutterBottom fontWeight="bold">
-              Question {(page - 1) * rowsPerPage + index + 1}
-            </Typography>
+            <QuestionRenderer text={q.questionText} />
+          </Typography>
 
-            <Typography variant="h6" mb={2}>
-              {/* {q.questionText} */}
-              <QuestionRenderer text={q.questionText} />
-            </Typography>
+          {/* Question Image */}
+          {q?.imageGuid && (
+            <Box
+              component="img"
+              src={`${IMAGE_BASE_URL}${q.imageGuid}`}
+              alt="Question"
+              sx={{
+                width: "100%",
+                maxHeight: isMobile ? 250 : 350,
+                objectFit: "contain",
+                borderRadius: 2,
+                mt: 1,
+              }}
+            />
+          )}
 
-            {q?.imageGuid && (
-              // <Box mb={2} textAlign="center">
-              //   <img
-              //     src={`${IMAGE_BASE_URL}${q.imageGuid}`}
-              //     alt="Question"
-              //     style={{
-              //       maxWidth: "100%",
-              //       height: "auto",
-              //       borderRadius: "10px",
-              //       marginTop: "10px",
-              //     }}
-              //   />
-              // </Box>
-              <Box
-                component="img"
-                src={`${IMAGE_BASE_URL}${q.imageGuid}`}
-                alt="Question"
-                sx={{
-                  maxWidth: 400,
-                  maxHeight: 300,
-                  width: "100%",
-                  objectFit: "contain",
-                  borderRadius: 2,
-                }}
-              />
-            )}
+          {/* Options */}
+          <RadioGroup value={q.answers.find((a) => a.isCorrect)?.answerLetterNumber}>
+            {q.answers.map((opt, idx) => {
+              const isCorrect = opt.isCorrect;
 
-            <RadioGroup
-              value={q.answers.find((a) => a.isCorrect)?.answerLetterNumber}
-            >
-              {q.answers.map((opt, idx) => {
-                const isCorrect = opt.isCorrect;
-                return (
-                  <Box
-                    key={idx}
-                    sx={{
-                      border:
-                        role === "ADMIN" || role === "TEACHER"
-                          ? isCorrect
-                            ? "2px solid green"
-                            : "1px solid #ccc"
-                          : "none",
-                      borderRadius: 2,
-                      backgroundColor:
-                        role === "ADMIN" || role === "TEACHER"
-                          ? isCorrect
-                            ? "#e6f4ea"
-                            : "transparent"
-                          : "none",
-                      mb: 1,
-                      p: 1.5,
-                    }}
-                  >
-                    <FormControlLabel
-                      value={
-                        role === "ADMIN" || role === "TEACHER"
-                          ? opt.answerLetterNumber
-                          : null
-                      }
-                      control={<Radio disabled />}
-                      label={
-                        <Box display="flex" alignItems="center">
-                          <Typography sx={{ mr: 1, color: "black" }}>
-                            {`${opt.answerLetterNumber}.`}
-                          </Typography>
-                          {isMathExpression(opt.answerText) ? (
-                            <InlineMath
-                              math={`\\color{black}{${opt.answerText}}`}
-                              errorColor="black"
-                            />
-                          ) : (
-                            <Typography sx={{ color: "black" }}>
-                              {opt.answerText}
-                            </Typography>
-                          )}
-                        </Box>
-                      }
+              return (
+                <Box
+                  key={idx}
+                  sx={{
+                    border:
+                      role === "ADMIN" || role === "TEACHER"
+                        ? isCorrect
+                          ? "2px solid green"
+                          : "1px solid #ccc"
+                        : "none",
+                    borderRadius: 2,
+                    backgroundColor:
+                      role === "ADMIN" || role === "TEACHER"
+                        ? isCorrect
+                          ? "#e6f4ea"
+                          : "transparent"
+                        : "none",
+                    mb: 1.5,
+                    p: 1.5,
+                  }}
+                >
+                  <FormControlLabel
+                    value={opt.answerLetterNumber}
+                    control={<Radio disabled />}
+                    label={
+                      <Box display="flex" alignItems="center" flexWrap="wrap">
+                        <Typography sx={{ mr: 1, color: "black" }}>
+                          {opt.answerLetterNumber}.
+                        </Typography>
+
+                        {isMathExpression(opt.answerText) ? (
+                          <InlineMath
+                            math={`\\color{black}{${opt.answerText}}`}
+                            errorColor="black"
+                          />
+                        ) : (
+                          <Typography sx={{ color: "black" }}>{opt.answerText}</Typography>
+                        )}
+                      </Box>
+                    }
+                  />
+
+                  {/* Option Image */}
+                  {opt.imageGuid && (
+                    <Box
+                      component="img"
+                      src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
+                      alt={`Option ${opt.answerLetterNumber}`}
+                      sx={{
+                        width: "100%",
+                        maxHeight: isMobile ? 180 : 220,
+                        objectFit: "contain",
+                        borderRadius: 2,
+                        mt: 1,
+                      }}
                     />
-                    {opt.imageGuid && (
-                      // <Box mt={1}>
-                      //   <img
-                      //     src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                      //     alt={`Option ${opt.answerLetterNumber}`}
-                      //     style={{
-                      //       maxWidth: "100%",
-                      //       height: "auto",
-                      //       borderRadius: "8px",
-                      //     }}
-                      //   />
-                      // </Box>
-                      <Box
-                        component="img"
-                        src={`${IMAGE_BASE_URL}${opt.imageGuid}`}
-                        alt={`Option ${opt.answerLetterNumber}`}
-                        sx={{
-                          maxWidth: 200,
-                          maxHeight: 180,
-                          width: "100%",
-                          objectFit: "contain",
-                          borderRadius: 2,
-                        }}
-                      />
-                    )}
-                  </Box>
-                );
-              })}
-            </RadioGroup>
-          </Paper>
-        ))}
-      {loading ? (
-        <Box display="flex" justifyContent="center" mt={4}>
-          <CircularProgress />
-        </Box>
-      ) : questions.length === 0 ? (
+                  )}
+                </Box>
+              );
+            })}
+          </RadioGroup>
+        </Paper>
+      ))}
+
+      {/* No Questions */}
+      {!loading && questions.length === 0 && (
         <Box textAlign="center" mt={8}>
-          <SearchIcon style={{ fontSize: 80, color: "#ccc" }} />
+          <SearchIcon style={{ fontSize: 70, color: "#aaa" }} />
           <Typography variant="h6" mt={2} fontWeight="bold">
             No Question Found
           </Typography>
         </Box>
-      ) : null}
+      )}
+
+      {/* Pagination */}
       {questions.length > rowsPerPage && (
         <Box display="flex" justifyContent="center" mt={4}>
           <Pagination

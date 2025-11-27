@@ -10,21 +10,21 @@ import {
 } from "@mui/material";
 import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
 
-// Dynamic imports for edit profile components
+// Dynamic imports
 const EditProfileTeacher = lazy(() => import("../Teacher/editprofile"));
 const EditProfileAdmin = lazy(() => import("../Admin/editprofile"));
 const EditProfileStudent = lazy(() => import("../Student/editprofile"));
 
-const style = {
+const modalStyle = {
   position: "absolute",
   top: "50%",
   left: "50%",
   transform: "translate(-50%, -50%)",
-  width: 400,
   bgcolor: "background.paper",
   borderRadius: 2,
   boxShadow: 24,
-  p: 4,
+  p: { xs: 2, sm: 3, md: 4 },
+  width: { xs: "90%", sm: 400 },
 };
 
 function Profile() {
@@ -34,7 +34,9 @@ function Profile() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
+
   const teacherId = sessionStorage.getItem("teacherAccountId");
+
   useEffect(() => {
     const fetchProfileData = async () => {
       const accessToken = getAccessToken();
@@ -47,8 +49,8 @@ function Profile() {
 
         let response;
         let data;
-        if(sessionStorage.getItem("userRole") === 'TEACHER')
-        {
+
+        if (sessionStorage.getItem("userRole") === "TEACHER") {
           response = await fetch(
             `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
             {
@@ -59,15 +61,19 @@ function Profile() {
               },
             }
           );
-                  if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
+
+          if (response.status === 401) {
+            handleSessionExpired();
+            return;
+          }
+
           data = await response.json();
           setUserData(data);
-          sessionStorage.setItem("userData", JSON.stringify({ principal: { claims: data } }));
-        }
-        else{
+          sessionStorage.setItem(
+            "userData",
+            JSON.stringify({ principal: { claims: data } })
+          );
+        } else {
           response = await fetch(
             `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
             {
@@ -79,28 +85,29 @@ function Profile() {
               body: JSON.stringify({ token: accessToken }),
             }
           );
-                  if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
+
+          if (response.status === 401) {
+            handleSessionExpired();
+            return;
+          }
+
           data = await response.json();
           if (data?.principal?.claims) {
             setUserData(data.principal.claims);
           }
         }
-        
+
         if (!response.ok) {
           const errorData = await response.json();
           setError(errorData.detail || "Failed to fetch user data");
-          return;
         }
-        //sessionStorage.setItem("userData", JSON.stringify(data));
       } catch (error) {
         setError("An error occurred while fetching user data.");
       }
     };
 
     fetchProfileData();
+
     const handleUserDataUpdated = (event) => {
       if (event.detail?.type === "PROFILE_UPDATED") {
         fetchProfileData();
@@ -108,9 +115,10 @@ function Profile() {
     };
 
     window.addEventListener("userDataUpdated", handleUserDataUpdated);
-    return () => window.removeEventListener("userDataUpdated", handleUserDataUpdated);
+    return () =>
+      window.removeEventListener("userDataUpdated", handleUserDataUpdated);
   }, []);
-  
+
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
       alert("Passwords do not match!");
@@ -119,10 +127,6 @@ function Profile() {
 
     try {
       const accessToken = getAccessToken();
-      // if (!accessToken) {
-      //   alert("User not authenticated!");
-      //   return;
-      // }
 
       const response = await fetch(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/update-password",
@@ -135,10 +139,12 @@ function Profile() {
           body: JSON.stringify({ password: newPassword }),
         }
       );
-        if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
+
+      if (response.status === 401) {
+        handleSessionExpired();
+        return;
+      }
+
       if (response.ok) {
         alert("Password updated successfully!");
         setOpenPasswordModal(false);
@@ -146,7 +152,10 @@ function Profile() {
         setConfirmPassword("");
       } else {
         const errorData = await response.json();
-        alert("Failed to update password: " + (errorData.message || "Unknown error"));
+        alert(
+          "Failed to update password: " +
+            (errorData.message || "Unknown error")
+        );
       }
     } catch (error) {
       alert("An error occurred while updating the password.");
@@ -156,12 +165,14 @@ function Profile() {
   const renderEditProfileComponent = () => {
     switch (userData.personType) {
       case "teacher":
-        return <EditProfileTeacher
-          userData={userData}
-          accessToken={getAccessToken()}
-          teacherId={userData.teacherId}
-          onClose={() => setOpenEditModal(false)}
-        />;
+        return (
+          <EditProfileTeacher
+            userData={userData}
+            accessToken={getAccessToken()}
+            teacherId={userData.teacherId}
+            onClose={() => setOpenEditModal(false)}
+          />
+        );
       case "ADMIN":
         return <EditProfileAdmin userData={userData} />;
       case "STUDENT":
@@ -172,29 +183,76 @@ function Profile() {
   };
 
   return (
-    <Box sx={{ p: 4 }}>
-      <Paper elevation={3} sx={{ p: 4, display: "flex", alignItems: "center", gap: 2 }}>
+    <Box sx={{ p: { xs: 2, sm: 4 }, maxWidth: 900, mx: "auto" }}>
+      <Paper
+        elevation={3}
+        sx={{
+          p: { xs: 2, sm: 4 },
+          display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
+          alignItems: { xs: "flex-start", sm: "center" },
+          gap: 3,
+        }}
+      >
         <Avatar
           alt="Profile Picture"
           src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
-          sx={{ width: 80, height: 80 }}
+          sx={{
+            width: { xs: 70, sm: 80 },
+            height: { xs: 70, sm: 80 },
+            alignSelf: { xs: "center", sm: "flex-start" },
+          }}
         />
 
-        <Box>
-          <Typography variant="h4" gutterBottom>My Profile</Typography>
+        <Box sx={{ width: "100%" }}>
+          <Typography
+            variant="h4"
+            gutterBottom
+            sx={{ fontSize: { xs: "1.5rem", sm: "2rem" } }}
+          >
+            My Profile
+          </Typography>
+
           {error && <Typography color="error">{error}</Typography>}
 
-          <Typography><strong>Name:</strong> {userData.firstName ? `${userData.firstName} ${userData.lastName}` : "-"}</Typography>
-          <Typography><strong>Email:</strong> {userData.emailAddress}</Typography>
-          <Typography><strong>Phone Number:</strong> {userData.phoneNumber || "-"}</Typography>
+          <Typography>
+            <strong>Name:</strong>{" "}
+            {userData.firstName
+              ? `${userData.firstName} ${userData.lastName}`
+              : "-"}
+          </Typography>
+          <Typography>
+            <strong>Email:</strong> {userData.emailAddress}
+          </Typography>
+          <Typography>
+            <strong>Phone Number:</strong> {userData.phoneNumber || "-"}
+          </Typography>
 
-          <Box sx={{ display: "flex", gap: 2, mt: 4 }}>
-            <Button variant="contained" color="primary" onClick={() => setOpenPasswordModal(true)}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
+              gap: 2,
+              mt: 4,
+            }}
+          >
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => setOpenPasswordModal(true)}
+              fullWidth={!!true}
+            >
               Change Password
             </Button>
 
-            {userData.accountType === "TEACHER" || userData.personType === "teacher" && (
-              <Button variant="outlined" color="secondary" onClick={() => setOpenEditModal(true)}>
+            {(userData.accountType === "TEACHER" ||
+              userData.personType === "teacher") && (
+              <Button
+                variant="outlined"
+                color="secondary"
+                onClick={() => setOpenEditModal(true)}
+                fullWidth={!!true}
+              >
                 Edit Profile
               </Button>
             )}
@@ -204,8 +262,11 @@ function Profile() {
 
       {/* Change Password Modal */}
       <Modal open={openPasswordModal} onClose={() => setOpenPasswordModal(false)}>
-        <Box sx={style}>
-          <Typography variant="h6">Change Password</Typography>
+        <Box sx={modalStyle}>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            Change Password
+          </Typography>
+
           <TextField
             label="New Password"
             type="password"
@@ -222,16 +283,27 @@ function Profile() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
           />
-          <Button fullWidth sx={{ mt: 2 }} variant="contained" onClick={handleChangePassword}>
+          <Button
+            fullWidth
+            sx={{ mt: 2 }}
+            variant="contained"
+            onClick={handleChangePassword}
+          >
             Update Password
           </Button>
         </Box>
       </Modal>
 
       {/* Edit Profile Modal */}
-      
       <Modal open={openEditModal} onClose={() => setOpenEditModal(false)}>
-        <Box sx={{ ...style, width: 600, maxHeight: "90vh", overflowY: "auto" }}>
+        <Box
+          sx={{
+            ...modalStyle,
+            width: { xs: "95%", sm: "80%", md: 600 },
+            maxHeight: "90vh",
+            overflowY: "auto",
+          }}
+        >
           <Suspense fallback={<Typography>Loading...</Typography>}>
             {renderEditProfileComponent()}
           </Suspense>
