@@ -32,6 +32,7 @@ import ExamDashboard from "./Components/Pages/Admin/ExamDashboard";
 import Assignments from "./Components/Pages/Admin/Assignments";
 import ViewExamResults from "./Components/Pages/ViewExamResults/ViewExamResults";
 import ViewQuestionResult from "./Components/Pages/ViewQuestionResult/ViewQuestionResult";
+import PricingPlans from "./Components/Pages/Pricing/PricingPlans";
 
 const isAuthenticated = () => {
   const token = sessionStorage.getItem("accessToken");
@@ -108,6 +109,7 @@ function App() {
             />
             <Route path="/signup" element={<Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/pricing" element={<PricingPlans />} />
 
             <Route path="/redirect" element={<RedirectToRoleDashboard />} />
 

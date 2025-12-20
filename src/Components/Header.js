@@ -1,16 +1,61 @@
-import React from 'react';
-import { AppBar, Toolbar, Typography, Box } from '@mui/material';
+import React from "react";
+import { AppBar, Toolbar, Typography, Box, Button } from "@mui/material";
+import { Link, useNavigate } from "react-router-dom";
 
 function Header() {
+  const navigate = useNavigate();
+
+  // Check login and role
+const token = localStorage.getItem("accessToken");
+
+const isLoggedIn = token !== null && token !== "" && token !== "null" && token !== "undefined";
+const userRole = localStorage.getItem("userRole");
+
+  // Logo click handler
+  const handleLogoClick = () => {
+    console.log('isLoggedIn',isLoggedIn);
+    console.log('token',localStorage.getItem("accessToken"));
+    if (!isLoggedIn) {
+      navigate("/");
+      return;
+    }
+
+    if (userRole === "STUDENT") {
+      navigate("/student-dashboard");
+      return;
+    }
+
+    if (userRole === "TEACHER") {
+      navigate("/teacher-dashboard");
+      return;
+    }
+
+    // fallback (if some other role exists)
+    navigate("/dashboard");
+  };
+
   return (
-    <AppBar position="static">
-      <Toolbar>
-        {/* Box to align text and logo */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {/* SVG Logo */}
+    <AppBar
+      position="static"
+      sx={{
+        backgroundColor: "#1976d2",
+        px: { xs: 1, sm: 3 },
+      }}
+    >
+      <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
+        {/* Left Section (Logo + Text) */}
+        <Box
+          onClick={handleLogoClick}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+            cursor: "pointer",
+          }}
+        >
           <svg
-            width="42"
-            height="52"
+            width="38"
+            height="48"
             viewBox="0 0 42 52"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -29,15 +74,42 @@ function Header() {
               fill="#C70707"
             />
           </svg>
-          {/* Quixtrix Text */}
-          <Typography variant="h4" sx={{ color: 'white', fontSize: 'bold' }}>
+
+          <Typography
+            variant="h6"
+            sx={{
+              color: "white",
+              fontWeight: "bold",
+              fontSize: { xs: "1.1rem", sm: "1.4rem", md: "1.7rem" },
+            }}
+          >
             Quixtrix
           </Typography>
         </Box>
+
+        {/* Pricing Button */}
+        <Button
+          component={Link}
+          to="/pricing"
+          variant="contained"
+          sx={{
+            background: "white",
+            color: "#1976d2",
+            fontWeight: "bold",
+            px: { xs: 1, sm: 2 },
+            py: { xs: 0.5, sm: 1 },
+            borderRadius: "20px",
+            textTransform: "none",
+            "&:hover": {
+              background: "#e3e3e3",
+            },
+          }}
+        >
+          Pricing
+        </Button>
       </Toolbar>
     </AppBar>
   );
 }
 
 export default Header;
-
