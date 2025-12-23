@@ -21,8 +21,9 @@ function TeacherLogin() {
   const [passwordError, setPasswordError] = useState("");
   const [loginError, setLoginError] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
-  const [loginStatus, setLoginStatus] = useState("idle"); // idle | success | error
+  const [loginStatus, setLoginStatus] = useState("idle");
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -34,33 +35,54 @@ function TeacherLogin() {
     }
   }, []);
 
+  // 🔹 SUBSCRIPTION CHECK
+  const checkSubscription = async (accountId) => {
+    try {
+      const token = sessionStorage.getItem("accessToken");
+
+      const res = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${accountId}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!res.ok) return false;
+
+      const data = await res.json();
+
+      return data && data.status === "ACTIVE";
+    } catch (error) {
+      console.error("Subscription check failed:", error);
+      return false;
+    }
+  };
+
   const handleLogin = async () => {
     setLoginError("");
     setLoginStatus("idle");
-    let hasError = false;
 
-    // Validation
+    let hasError = false;
     if (!email) {
       setEmailError("Email is required");
       hasError = true;
-    } else {
-      setEmailError("");
-    }
+    } else setEmailError("");
 
     if (!password) {
       setPasswordError("Password is required");
       hasError = true;
-    } else {
-      setPasswordError("");
-    }
+    } else setPasswordError("");
 
-    if (hasError) {
-      setLoginStatus("error");
-      return;
-    }
+    if (hasError) return;
+
     setLoading(true);
 
     try {
+      // 🔹 LOGIN
       const res = await fetch(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/login",
         {
@@ -77,95 +99,78 @@ function TeacherLogin() {
       const data = await res.json();
 
       if (!res.ok) {
-        setLoginStatus("error");
-        Swal.fire({
-          title: "Unauthorized",
-          text: "Incorrect username or password",
-          icon: "error",
-          confirmButtonText: "Try Again",
-        });
+        Swal.fire("Unauthorized", "Incorrect username or password", "error");
+        setLoading(false);
         return;
       }
+
+      sessionStorage.setItem("accessToken", data.accessToken);
 
       if (rememberMe) {
         sessionStorage.setItem("rememberedEmail", email);
         sessionStorage.setItem("rememberMe", "true");
-        sessionStorage.setItem("accessToken", data.accessToken);
       } else {
         sessionStorage.removeItem("rememberedEmail");
         sessionStorage.removeItem("rememberMe");
-        sessionStorage.setItem("accessToken", data.accessToken);
       }
+
+      // 🔹 AUTHENTICATE
       const authRes = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        }
+        { method: "POST", headers: { "Content-Type": "application/json" } }
       );
 
-      if (authRes.ok) {
-        const result = await authRes.json();
+      if (!authRes.ok) {
+        Swal.fire("Unauthorized", "Access denied", "error");
+        setLoading(false);
+        return;
+      }
 
-        const authority = result.authorities?.[0]?.authority;
-        const claims = result.principal?.claims || {};
-        const accountId = claims?.accountId || "";
-        const username = result.username || email;
+      const result = await authRes.json();
+      const authority = result.authorities?.[0]?.authority;
+      const claims = result.principal?.claims || {};
+      const accountId = claims?.accountId || "";
 
-        sessionStorage.setItem("userRole", authority);
-        sessionStorage.setItem("username", username);
-        sessionStorage.setItem("emailAddress", claims?.emailAddress || email); // fallback to login email
-        sessionStorage.setItem("firstName", claims?.firstName || "");
-        sessionStorage.setItem("lastName", claims?.lastName || "");
-        sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
-        if (authority === "TEACHER") {
-          if (accountId) {
-            sessionStorage.setItem("teacherAccountId", accountId);
-          } else {
-            sessionStorage.setItem("teacherAccountId", null);
-          }
-        }
+      sessionStorage.setItem("userRole", authority);
+      sessionStorage.setItem("username", result.username || email);
+      sessionStorage.setItem("emailAddress", claims?.emailAddress || email);
+      sessionStorage.setItem("firstName", claims?.firstName || "");
+      sessionStorage.setItem("lastName", claims?.lastName || "");
+      sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
 
-        setLoginStatus("success");
+      if (authority === "TEACHER" && accountId) {
+        sessionStorage.setItem("teacherAccountId", accountId);
 
-        // setTimeout(() => {
+        // 🔴 SUBSCRIPTION CHECK
+        const hasSubscription = await checkSubscription(accountId);
+
+        if (!hasSubscription) {
           Swal.fire({
-            title: "Login Successful!",
-            text: "You have successfully logged in.",
-            icon: "success",
-            // confirmButtonText: "OK",
-            showConfirmButton: false,
-            timer: 2000,
-            timerProgressBar: true,
-            customClass: {popup: "swal-custom"},
-            didOpen: (popup) => {
-              popup.style.minHeight = "350px";
-              popup.style.padding = "2rem";
-            }
-          }).then(() => {
+            title: "Subscription Required",
+            text: "You need to buy a subscription to continue.",
+            icon: "warning",
+            confirmButtonText: "Buy Subscription",
+            allowOutsideClick: false,
+          }).then(() => navigate("/pricing"));
+
+          setLoading(false);
+          return;
+        }
+      }
+
+      // ✅ SUCCESS
+      Swal.fire({
+        title: "Login Successful!",
+        text: "You have successfully logged in.",
+        icon: "success",
+        timer: 2000,
+        showConfirmButton: false,
+      }).then(() => {
             navigate("/teacher-dashboard");
             window.location.reload();
           });
-        // }, 500);
-      } else {
-        setLoginStatus("error");
-        Swal.fire({
-          title: "Unauthorized",
-          text: "You are not authorized to access this resource.",
-          icon: "error",
-          confirmButtonText: "Try Again",
-        });
-        navigate("/unauthorized");
-      }
     } catch (err) {
-      setLoginError(err.message);
-      setLoginStatus("error");
-      Swal.fire({
-        title: "Error",
-        text: err.message,
-        icon: "error",
-        confirmButtonText: "Close",
-      });
+      Swal.fire("Error", err.message, "error");
     } finally {
       setLoading(false);
     }
@@ -177,133 +182,63 @@ function TeacherLogin() {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        minHeight: "82.3vh",
-        overflow: "hidden",
+        minHeight: "82vh",
         backgroundColor: "#f5f5f5",
       }}
     >
-      <Paper elevation={3} sx={{ p: 4, width: 400, border: "1px solid #ccc" }}>
-        {loginError && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {loginError}
-          </Alert>
-        )}
+      <Paper elevation={3} sx={{ p: 4, width: 400 }}>
+        {loginError && <Alert severity="error">{loginError}</Alert>}
 
         <Typography variant="h5" align="center" gutterBottom>
           Login to Quixtrix
         </Typography>
 
-        <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: "bold" }}>
-          Email
-        </Typography>
+        <Typography>Email</Typography>
         <TextField
-          placeholder="Enter your email"
           fullWidth
-          margin="dense"
           value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setEmailError("");
-            setLoginError("");
-            setLoginStatus("idle");
-          }}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              "& fieldset": {
-                borderColor:
-                  loginStatus === "error"
-                    ? "red"
-                    : loginStatus === "success"
-                      ? "green"
-                      : undefined,
-              },
-            },
-          }}
+          onChange={(e) => setEmail(e.target.value)}
         />
-        {emailError && (
-          <Typography variant="body2" color="error">
-            {emailError}
-          </Typography>
-        )}
 
-        <Typography variant="subtitle1" sx={{ mt: 2, fontWeight: "bold" }}>
-          Password
-        </Typography>
+        <Typography sx={{ mt: 2 }}>Password</Typography>
         <TextField
-          type="password"
-          placeholder="Enter your password"
           fullWidth
-          margin="dense"
+          type="password"
           value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setPasswordError("");
-            setLoginError("");
-            setLoginStatus("idle");
-          }}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              "& fieldset": {
-                borderColor:
-                  loginStatus === "error"
-                    ? "red"
-                    : loginStatus === "success"
-                      ? "green"
-                      : undefined,
-              },
-            },
-          }}
+          onChange={(e) => setPassword(e.target.value)}
         />
-        {passwordError && (
-          <Typography variant="body2" color="error">
-            {passwordError}
-          </Typography>
-        )}
 
-        <Box sx={{ display: "flex", justifyContent: "flex-start", mt: 2 }}>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-              />
-            }
-            label="Remember Me"
-          />
-        </Box>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+            />
+          }
+          label="Remember Me"
+        />
 
         <Button
-          variant="contained"
-          color="primary"
           fullWidth
+          variant="contained"
           sx={{ mt: 3 }}
           onClick={handleLogin}
         >
-          {loading ? <CircularProgress size={24} color="inherit" /> : "Login"}
+          {loading ? <CircularProgress size={24} /> : "Login"}
         </Button>
 
-        <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
+        <Box sx={{ textAlign: "center", mt: 2 }}>
           <Link
             component="button"
-            variant="body2"
             onClick={() =>
-              navigate("/forgot-password", { state: { from: location.pathname } })
+              navigate("/forgot-password", {
+                state: { from: location.pathname },
+              })
             }
           >
             Forgot Password?
           </Link>
         </Box>
-
-        {location.pathname === "/teacher-login" && (
-          <Box sx={{ mt: 2, textAlign: "center" }}>
-            <Typography variant="body2">
-              Don’t have an account?{" "}
-              <Link component="button" onClick={() => navigate("/signup")}>
-                Sign Up for Quixtrix
-              </Link>
-            </Typography>
-          </Box>
-        )}
       </Paper>
     </Box>
   );
