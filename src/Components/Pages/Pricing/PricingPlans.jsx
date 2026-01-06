@@ -17,6 +17,16 @@ import {
   CircularProgress,
 } from "@mui/material";
 import axios from "axios";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements } from "@stripe/react-stripe-js";
+import StripeSetupForm from "../stripe/StripeSetupForm";
+
+const stripePromise = loadStripe(
+  process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY
+);
+
+const API_BASE =
+  "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing";
 
 const PricingPlans = () => {
   const [isYearly, setIsYearly] = useState(false);
@@ -24,29 +34,32 @@ const PricingPlans = () => {
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [subscribing, setSubscribing] = useState(false);
+  const [clientSecret, setClientSecret] = useState(null);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTablet = useMediaQuery(theme.breakpoints.between("sm", "md"));
 
-  /* ---------------- FETCH PRICING ---------------- */
+  const accountId = Number(sessionStorage.getItem("teacherAccountId"));
+  const email = sessionStorage.getItem("emailAddress");
+
+  /* ================= FETCH PRICING ================= */
   useEffect(() => {
     fetchPricing();
   }, []);
 
   const fetchPricing = async () => {
     try {
-      const res = await axios.get(
-        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/prices"
+      const res = await axios.get(`${API_BASE}/prices`);
+
+      const activePrices = res.data.filter(
+        (item) => item.active && item.interval
       );
 
-      // Only active prices
-      const activePrices = res.data.filter(item => item.active);
-
-      // Group by planName
       const groupedPlans = {};
 
-      activePrices.forEach(item => {
+      activePrices.forEach((item) => {
         if (!groupedPlans[item.planName]) {
           groupedPlans[item.planName] = {
             title: item.planName,
@@ -57,18 +70,21 @@ const PricingPlans = () => {
 
         const price = item.unitAmount / 100;
 
+        const priceData = {
+          price,
+          priceId: item.priceId,
+          maxPerPlan: Number(item.metadata?.maxPerPlan || 0),
+          extraStudentPrice: item.metadata?.newAccount
+            ? Number(item.metadata.newAccount)
+            : null,
+        };
+
         if (item.interval === "month") {
-          groupedPlans[item.planName].monthly = {
-            price,
-            priceId: item.priceId,
-          };
+          groupedPlans[item.planName].monthly = priceData;
         }
 
         if (item.interval === "year") {
-          groupedPlans[item.planName].yearly = {
-            price,
-            priceId: item.priceId,
-          };
+          groupedPlans[item.planName].yearly = priceData;
         }
       });
 
@@ -80,9 +96,10 @@ const PricingPlans = () => {
     }
   };
 
-  /* ---------------- SUBSCRIBE HANDLER ---------------- */
+  /* ================= SUBSCRIBE CLICK ================= */
   const handleSubscribe = (plan) => {
     const selectedPrice = isYearly ? plan.yearly : plan.monthly;
+    if (!selectedPrice) return;
 
     setSelectedPlan({
       ...plan,
@@ -93,47 +110,81 @@ const PricingPlans = () => {
     setOpenModal(true);
   };
 
-  /* ---------------- UI ---------------- */
+  /* ================= CREATE SUBSCRIPTION + SETUP INTENT ================= */
+  const handleCreateSubscription = async () => {
+    if (!selectedPlan) return;
+
+    try {
+      setSubscribing(true);
+
+      // Create / Get Stripe Customer
+      await axios.post(`${API_BASE}/accounts`, {
+        accountId,
+        email,
+      });
+
+      // Create Subscription
+      const subscriptionRes = await axios.post(
+        `${API_BASE}/subscriptions`,
+        {
+          accountId,
+          priceId: selectedPlan.selectedPrice.priceId,
+          cancelAtPeriodEnd: false,
+          trialPeriodDays: 7,
+        }
+      );
+
+      const stripeSubscriptionId =
+        subscriptionRes.data?.stripeSubscriptionId;
+
+      if (!stripeSubscriptionId) {
+        throw new Error("Subscription ID missing");
+      }
+
+      // Create Setup Intent
+      const setupIntentRes = await axios.get(
+        `${API_BASE}/subscriptions/${stripeSubscriptionId}/setup-intent`
+      );
+
+      setClientSecret(setupIntentRes.data.setupIntentClientSecret);
+      setOpenModal(false);
+    } catch (error) {
+      console.error("Subscription failed", error);
+      alert("Something went wrong. Please try again.");
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
+  /* ================= UI ================= */
   return (
     <Box
       sx={{
         width: "100%",
-        maxWidth: "1300px",
+        maxWidth: 1300,
         mx: "auto",
         px: { xs: 2, sm: 3, md: 4 },
-        py: { xs: 2, sm: 4, md: 6 },
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
+        py: { xs: 3, md: 6 },
+        textAlign: "center",
       }}
     >
-      {/* Heading */}
       <Typography
         variant={isMobile ? "h6" : isTablet ? "h5" : "h4"}
-        textAlign="center"
         fontWeight="bold"
-        mb={{ xs: 2, sm: 3, md: 4 }}
+        mb={3}
       >
         Choose Your Plan
       </Typography>
 
-      {/* Monthly / Yearly Toggle */}
-      <Box display="flex" alignItems="center" gap={1} mb={{ xs: 3, sm: 4 }}>
-        <Typography variant="body2">Monthly</Typography>
+      <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
+        <Typography>Monthly</Typography>
         <Switch checked={isYearly} onChange={() => setIsYearly(!isYearly)} />
-        <Typography variant="body2">Yearly</Typography>
+        <Typography>Yearly</Typography>
       </Box>
 
-      {/* Loader */}
-      {loading && <CircularProgress />}
+      {loading && <CircularProgress sx={{ mt: 4 }} />}
 
-      {/* Pricing Cards */}
-      <Grid
-        container
-        spacing={{ xs: 2, sm: 3, md: 4 }}
-        justifyContent="center"
-        sx={{ width: "100%" }}
-      >
+      <Grid container spacing={3} justifyContent="center" mt={2}>
         {!loading &&
           plans.map((plan, index) => {
             const selectedPrice = isYearly ? plan.yearly : plan.monthly;
@@ -141,56 +192,35 @@ const PricingPlans = () => {
 
             return (
               <Grid item xs={12} sm={6} md={3} key={index}>
-                <Card
-                  sx={{
-                    borderRadius: 3,
-                    maxWidth: 330,
-                    mx: "auto",
-                    minHeight: { sm: 260, md: 290 },
-                    textAlign: "center",
-                    boxShadow: "0px 3px 10px rgba(0,0,0,0.1)",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    p: { xs: 2, sm: 2.5, md: 3 },
-                  }}
-                >
+                <Card sx={{ p: 3, borderRadius: 3 }}>
                   <CardContent>
-                    <Typography
-                      variant={isMobile ? "body1" : "h6"}
-                      fontWeight={600}
-                    >
+                    <Typography variant="h6" fontWeight={600}>
                       {plan.title}
                     </Typography>
 
-                    <Box mt={1}>
-                      <Typography
-                        component="span"
-                        variant={isMobile ? "h6" : "h5"}
-                        color="primary"
-                        fontWeight="bold"
-                      >
-                        ${selectedPrice.price.toFixed(2)}
-                      </Typography>
-                      <Typography
-                        component="span"
-                        variant="caption"
-                        color="text.secondary"
-                      >
+                    <Typography variant="h4" color="primary" mt={2}>
+                      ${selectedPrice.price.toFixed(2)}
+                      <Typography component="span" variant="caption">
                         /{isYearly ? "year" : "month"}
                       </Typography>
-                    </Box>
+                    </Typography>
+
+                    <Typography variant="body2" mt={2}>
+                      Max Students: <b>{selectedPrice.maxPerPlan}</b>
+                    </Typography>
+
+                    {selectedPrice.extraStudentPrice && (
+                      <Typography variant="body2" color="text.secondary">
+                        Extra Student: <b>${selectedPrice.extraStudentPrice} / student</b>
+                      </Typography>
+                    )}
                   </CardContent>
 
+
                   <Button
-                    variant="contained"
                     fullWidth
-                    sx={{
-                      textTransform: "none",
-                      borderRadius: 2,
-                      fontSize: { xs: "0.75rem", sm: "0.85rem", md: "0.9rem" },
-                      py: 1.2,
-                    }}
+                    variant="contained"
+                    sx={{ mt: 2 }}
                     onClick={() => handleSubscribe(plan)}
                   >
                     Subscribe
@@ -201,19 +231,19 @@ const PricingPlans = () => {
           })}
       </Grid>
 
-      {/* Subscription Modal */}
+      {/* ================= CONFIRM MODAL ================= */}
       <Dialog
         open={openModal}
         onClose={() => setOpenModal(false)}
-        fullWidth
         maxWidth="sm"
+        fullWidth
       >
-        <DialogTitle fontWeight="bold" textAlign="center">
+        <DialogTitle textAlign="center" fontWeight="bold">
           Confirm Subscription
         </DialogTitle>
 
-        <DialogContent sx={{ textAlign: "center", py: 3 }}>
-          {selectedPlan && (
+        <DialogContent sx={{ textAlign: "center" }}>
+          {!clientSecret && selectedPlan && (
             <>
               <Typography variant="h6">{selectedPlan.title}</Typography>
               <Divider sx={{ my: 2 }} />
@@ -222,24 +252,64 @@ const PricingPlans = () => {
               </Typography>
               <Typography mt={1}>
                 Price:{" "}
-                <b>${selectedPlan.selectedPrice.price.toFixed(2)}</b>
+                <b>
+                  $
+                  {selectedPlan.selectedPrice.price.toFixed(2)}
+                </b>
               </Typography>
+              <Typography mt={1}>
+                Max Students:{" "}
+                <b>{selectedPlan.selectedPrice.maxPerPlan}</b>
+              </Typography>
+
+              {selectedPlan.selectedPrice.extraStudentPrice && (
+                <Typography mt={1}>
+                  Extra Student Charge: $
+                  <b>
+                    {
+                      selectedPlan.selectedPrice
+                        .extraStudentPrice
+                    }
+                  </b>{" "}
+                  / student
+                </Typography>
+              )}
             </>
+          )}
+
+          {clientSecret && (
+            <Elements
+              stripe={stripePromise}
+              options={{ clientSecret }}
+            >
+              <StripeSetupForm
+                clientSecret={clientSecret}
+                onSuccess={() => {
+                  alert("Card saved successfully!");
+                  setOpenModal(false);
+                  setClientSecret(null);
+                }}
+              />
+            </Elements>
           )}
         </DialogContent>
 
-        <DialogActions sx={{ justifyContent: "center", pb: 2 }}>
-          <Button onClick={() => setOpenModal(false)}>Cancel</Button>
-          <Button
-            variant="contained"
-            onClick={() => {
-              alert("Subscribed!");
-              setOpenModal(false);
-            }}
-          >
-            Confirm
-          </Button>
-        </DialogActions>
+        {!clientSecret && (
+          <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
+            <Button onClick={() => setOpenModal(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleCreateSubscription}
+              disabled={subscribing}
+            >
+              {subscribing
+                ? "Processing..."
+                : "Confirm Subscription"}
+            </Button>
+          </DialogActions>
+        )}
       </Dialog>
     </Box>
   );
