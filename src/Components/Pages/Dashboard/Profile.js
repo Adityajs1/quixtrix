@@ -34,6 +34,8 @@ function Profile() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
+  const [subscriptionData, setSubscriptionData] = useState(null);
+
 
   const teacherId = sessionStorage.getItem("teacherAccountId");
 
@@ -73,6 +75,22 @@ function Profile() {
             "userData",
             JSON.stringify({ principal: { claims: data } })
           );
+          const subRes = await fetch(
+              `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${teacherId}`,
+              {
+                method: "GET",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${accessToken}`,
+                },
+              }
+            );
+
+            if (subRes.ok) {
+              const subData = await subRes.json();
+              setSubscriptionData(subData);
+            }
+          
         } else {
           response = await fetch(
             `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
@@ -227,6 +245,96 @@ function Profile() {
           <Typography>
             <strong>Phone Number:</strong> {userData.phoneNumber || "-"}
           </Typography>
+          {subscriptionData && (
+            <Paper
+              elevation={2}
+              sx={{
+                mt: 3,
+                p: 3,
+                borderRadius: 2,
+                background:
+                  subscriptionData.status === "TRIALING"
+                    ? "linear-gradient(135deg, #fff7e6, #ffffff)"
+                    : "linear-gradient(135deg, #e3f2fd, #ffffff)",
+                border: "1px solid",
+                borderColor:
+                  subscriptionData.status === "TRIALING"
+                    ? "#ffcc80"
+                    : "#90caf9",
+              }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  mb: 2,
+                }}
+              >
+                <Typography variant="h6" fontWeight={600}>
+                  Subscription
+                </Typography>
+
+                <Box
+                  sx={{
+                    px: 2,
+                    py: 0.5,
+                    borderRadius: 5,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color:
+                      subscriptionData.status === "TRIALING"
+                        ? "#e65100"
+                        : "#0d47a1",
+                    backgroundColor:
+                      subscriptionData.status === "TRIALING"
+                        ? "#ffe0b2"
+                        : "#bbdefb",
+                  }}
+                >
+                  {subscriptionData.status}
+                </Box>
+              </Box>
+
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+                  gap: 2,
+                }}
+              >
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    Start Date
+                  </Typography>
+                  <Typography fontWeight={500}>
+                    {new Date(
+                      subscriptionData.currentPeriodStart
+                    ).toLocaleDateString()}
+                  </Typography>
+                </Box>
+
+                <Box>
+                  <Typography variant="caption" color="text.secondary">
+                    End Date
+                  </Typography>
+                  <Typography fontWeight={500}>
+                    {new Date(
+                      subscriptionData.currentPeriodEnd
+                    ).toLocaleDateString()}
+                  </Typography>
+                </Box>
+              </Box>
+
+              {subscriptionData.status === "TRIALING" && (
+                <Typography
+                  sx={{ mt: 2, fontSize: 13, color: "#e65100" }}
+                >
+                  ⚠ Your trial will end soon. Please upgrade to avoid service interruption.
+                </Typography>
+              )}
+            </Paper>
+          )}
 
           <Box
             sx={{

@@ -20,6 +20,9 @@ import axios from "axios";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import StripeSetupForm from "../stripe/StripeSetupForm";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { useNavigate } from "react-router-dom";
+
 
 const stripePromise = loadStripe(
   process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY
@@ -36,6 +39,8 @@ const PricingPlans = () => {
   const [loading, setLoading] = useState(true);
   const [subscribing, setSubscribing] = useState(false);
   const [clientSecret, setClientSecret] = useState(null);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const navigate = useNavigate();
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -144,7 +149,7 @@ const PricingPlans = () => {
       );
 
       setClientSecret(setupIntentRes.data.setupIntentClientSecret);
-      setOpenModal(false);
+      
     } catch (error) {
       console.error("Subscription failed", error);
       alert("Something went wrong. Please try again.");
@@ -313,9 +318,12 @@ const PricingPlans = () => {
               <StripeSetupForm
                 clientSecret={clientSecret}
                 onSuccess={() => {
-                  alert("Card saved successfully!");
                   setOpenModal(false);
                   setClientSecret(null);
+                  setPaymentSuccess(true);
+                  setTimeout(() => {
+                    navigate("/teacher-dashboard");
+                  }, 2000);
                 }}
               />
             </Elements>
@@ -346,6 +354,44 @@ const PricingPlans = () => {
           </DialogActions>
         )}
       </Dialog>
+      <Dialog
+        open={paymentSuccess}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            textAlign: "center",
+            p: 3,
+          },
+        }}
+      >
+        <Box display="flex" justifyContent="center" mb={2}>
+          <CheckCircleOutlineIcon
+            sx={{ fontSize: 80, color: "success.main" }}
+          />
+        </Box>
+
+        <Typography variant="h5" fontWeight={700}>
+          Payment Successful!
+        </Typography>
+
+        <Typography color="text.secondary" mt={1}>
+          Your subscription is now active.
+        </Typography>
+
+        <Button
+          variant="contained"
+          size="large"
+          sx={{ mt: 3 }}
+          onClick={() => navigate("/teacher-dashboard")}
+          fullWidth
+        >
+          Go to Dashboard
+        </Button>
+      </Dialog>
+
+
     </Box>
   );
 };

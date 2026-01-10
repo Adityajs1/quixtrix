@@ -55,7 +55,10 @@ function TeacherLogin() {
 
       const data = await res.json();
 
-      return data && data.status === "ACTIVE";
+      return (
+        data &&
+        (data.status === "ACTIVE" || data.status === "TRIALING")
+      );
     } catch (error) {
       console.error("Subscription check failed:", error);
       return false;

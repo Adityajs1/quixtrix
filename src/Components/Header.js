@@ -6,10 +6,10 @@ function Header() {
   const navigate = useNavigate();
 
   // Check login and role
-const token = localStorage.getItem("accessToken");
+const token = sessionStorage.getItem("accessToken");
 
 const isLoggedIn = token !== null && token !== "" && token !== "null" && token !== "undefined";
-const userRole = localStorage.getItem("userRole");
+const userRole = sessionStorage.getItem("userRole");
 
   // Logo click handler
   const handleLogoClick = () => {
@@ -88,6 +88,7 @@ const userRole = localStorage.getItem("userRole");
         </Box>
 
         {/* Pricing Button */}
+        {!isLoggedIn && (
         <Button
           component={Link}
           to="/pricing"
@@ -107,6 +108,7 @@ const userRole = localStorage.getItem("userRole");
         >
           Pricing
         </Button>
+        )}
       </Toolbar>
     </AppBar>
   );
