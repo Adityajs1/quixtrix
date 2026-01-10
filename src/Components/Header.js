@@ -88,7 +88,7 @@ const userRole = sessionStorage.getItem("userRole");
         </Box>
 
         {/* Pricing Button */}
-        {!isLoggedIn && (
+        {/* {!isLoggedIn && (
         <Button
           component={Link}
           to="/pricing"
@@ -108,7 +108,7 @@ const userRole = sessionStorage.getItem("userRole");
         >
           Pricing
         </Button>
-        )}
+        )} */}
       </Toolbar>
     </AppBar>
   );

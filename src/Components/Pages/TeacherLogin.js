@@ -242,6 +242,16 @@ function TeacherLogin() {
             Forgot Password?
           </Link>
         </Box>
+        {location.pathname === "/teacher-login" && (
+          <Box sx={{ mt: 2, textAlign: "center" }}>
+            <Typography variant="body2">
+              Don’t have an account?{" "}
+              <Link component="button" onClick={() => navigate("/signup")}>
+                Sign Up for Quixtrix
+              </Link>
+            </Typography>
+          </Box>
+        )}
       </Paper>
     </Box>
   );
