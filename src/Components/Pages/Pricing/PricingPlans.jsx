@@ -110,20 +110,18 @@ const PricingPlans = () => {
     setOpenModal(true);
   };
 
-  /* ================= CREATE SUBSCRIPTION + SETUP INTENT ================= */
+  /* ================= CREATE SUBSCRIPTION ================= */
   const handleCreateSubscription = async () => {
     if (!selectedPlan) return;
 
     try {
       setSubscribing(true);
 
-      // Create / Get Stripe Customer
       await axios.post(`${API_BASE}/accounts`, {
         accountId,
         email,
       });
 
-      // Create Subscription
       const subscriptionRes = await axios.post(
         `${API_BASE}/subscriptions`,
         {
@@ -141,7 +139,6 @@ const PricingPlans = () => {
         throw new Error("Subscription ID missing");
       }
 
-      // Create Setup Intent
       const setupIntentRes = await axios.get(
         `${API_BASE}/subscriptions/${stripeSubscriptionId}/setup-intent`
       );
@@ -160,7 +157,6 @@ const PricingPlans = () => {
   return (
     <Box
       sx={{
-        width: "100%",
         maxWidth: 1300,
         mx: "auto",
         px: { xs: 2, sm: 3, md: 4 },
@@ -192,8 +188,16 @@ const PricingPlans = () => {
 
             return (
               <Grid item xs={12} sm={6} md={3} key={index}>
-                <Card sx={{ p: 3, borderRadius: 3 }}>
-                  <CardContent>
+                <Card
+                  sx={{
+                    p: 3,
+                    borderRadius: 3,
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  <CardContent sx={{ flexGrow: 1 }}>
                     <Typography variant="h6" fontWeight={600}>
                       {plan.title}
                     </Typography>
@@ -211,16 +215,15 @@ const PricingPlans = () => {
 
                     {selectedPrice.extraStudentPrice && (
                       <Typography variant="body2" color="text.secondary">
-                        Extra Student: <b>${selectedPrice.extraStudentPrice} / student</b>
+                        Extra Student:{" "}
+                        <b>${selectedPrice.extraStudentPrice} / student</b>
                       </Typography>
                     )}
                   </CardContent>
 
-
                   <Button
                     fullWidth
                     variant="contained"
-                    sx={{ mt: 2 }}
                     onClick={() => handleSubscribe(plan)}
                   >
                     Subscribe
@@ -237,51 +240,76 @@ const PricingPlans = () => {
         onClose={() => setOpenModal(false)}
         maxWidth="sm"
         fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            p: 1,
+          },
+        }}
       >
-        <DialogTitle textAlign="center" fontWeight="bold">
+        <DialogTitle
+          sx={{
+            textAlign: "center",
+            fontWeight: 700,
+            fontSize: "1.4rem",
+          }}
+        >
           Confirm Subscription
         </DialogTitle>
 
-        <DialogContent sx={{ textAlign: "center" }}>
+        <DialogContent>
           {!clientSecret && selectedPlan && (
-            <>
-              <Typography variant="h6">{selectedPlan.title}</Typography>
-              <Divider sx={{ my: 2 }} />
-              <Typography>
-                Billing: <b>{selectedPlan.billingType}</b>
-              </Typography>
-              <Typography mt={1}>
-                Price:{" "}
-                <b>
-                  $
-                  {selectedPlan.selectedPrice.price.toFixed(2)}
-                </b>
-              </Typography>
-              <Typography mt={1}>
-                Max Students:{" "}
-                <b>{selectedPlan.selectedPrice.maxPerPlan}</b>
+            <Card
+              elevation={0}
+              sx={{
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 2,
+                p: 2,
+              }}
+            >
+              <Typography variant="h6" fontWeight={600} textAlign="center">
+                {selectedPlan.title}
               </Typography>
 
-              {selectedPlan.selectedPrice.extraStudentPrice && (
-                <Typography mt={1}>
-                  Extra Student Charge: $
-                  <b>
-                    {
-                      selectedPlan.selectedPrice
-                        .extraStudentPrice
-                    }
-                  </b>{" "}
-                  / student
+              <Divider sx={{ my: 2 }} />
+
+              <Box display="flex" justifyContent="space-between" mb={1}>
+                <Typography color="text.secondary">Billing</Typography>
+                <Typography fontWeight={600}>
+                  {selectedPlan.billingType}
                 </Typography>
+              </Box>
+
+              <Box display="flex" justifyContent="space-between" mb={1}>
+                <Typography color="text.secondary">Price</Typography>
+                <Typography fontWeight={600}>
+                  ${selectedPlan.selectedPrice.price.toFixed(2)}
+                </Typography>
+              </Box>
+
+              <Box display="flex" justifyContent="space-between" mb={1}>
+                <Typography color="text.secondary">Max Students</Typography>
+                <Typography fontWeight={600}>
+                  {selectedPlan.selectedPrice.maxPerPlan}
+                </Typography>
+              </Box>
+
+              {selectedPlan.selectedPrice.extraStudentPrice && (
+                <Box display="flex" justifyContent="space-between">
+                  <Typography color="text.secondary">
+                    Extra Student
+                  </Typography>
+                  <Typography fontWeight={600}>
+                    ${selectedPlan.selectedPrice.extraStudentPrice} / student
+                  </Typography>
+                </Box>
               )}
-            </>
+            </Card>
           )}
 
           {clientSecret && (
-            <Elements
-              stripe={stripePromise}
-              options={{ clientSecret }}
-            >
+            <Elements stripe={stripePromise} options={{ clientSecret }}>
               <StripeSetupForm
                 clientSecret={clientSecret}
                 onSuccess={() => {
@@ -295,18 +323,25 @@ const PricingPlans = () => {
         </DialogContent>
 
         {!clientSecret && (
-          <DialogActions sx={{ justifyContent: "center", pb: 3 }}>
-            <Button onClick={() => setOpenModal(false)}>
+          <DialogActions
+            sx={{
+              px: 3,
+              pb: 3,
+              justifyContent: "space-between",
+            }}
+          >
+            <Button onClick={() => setOpenModal(false)} color="inherit">
               Cancel
             </Button>
+
             <Button
               variant="contained"
+              size="large"
               onClick={handleCreateSubscription}
               disabled={subscribing}
+              sx={{ minWidth: 200 }}
             >
-              {subscribing
-                ? "Processing..."
-                : "Confirm Subscription"}
+              {subscribing ? "Processing..." : "Confirm Subscription"}
             </Button>
           </DialogActions>
         )}
