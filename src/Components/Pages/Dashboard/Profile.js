@@ -7,6 +7,11 @@ import {
   TextField,
   Modal,
   Avatar,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  CircularProgress,
 } from "@mui/material";
 import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
 
@@ -27,6 +32,7 @@ const modalStyle = {
   width: { xs: "90%", sm: 400 },
 };
 
+
 function Profile() {
   const [userData, setUserData] = useState({});
   const [openPasswordModal, setOpenPasswordModal] = useState(false);
@@ -35,9 +41,46 @@ function Profile() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
   const [subscriptionData, setSubscriptionData] = useState(null);
-
+  const [openCancelDialog, setOpenCancelDialog] = React.useState(false);
+  const [cancelLoading, setCancelLoading] = React.useState(false);
 
   const teacherId = sessionStorage.getItem("teacherAccountId");
+  const handleCancelSubscription = async () => {
+  try {
+    setCancelLoading(true);
+
+    const token = sessionStorage.getItem("accessToken");
+
+    const res = await fetch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${subscriptionData.stripeSubscriptionId}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error("Failed to cancel subscription");
+    }
+
+    setOpenCancelDialog(false);
+
+    // OPTIONAL: update UI
+    setSubscriptionData({
+      ...subscriptionData,
+      status: "CANCELED",
+    });
+
+  } catch (err) {
+    console.error(err);
+    alert("Unable to cancel subscription. Please try again.");
+  } finally {
+    setCancelLoading(false);
+  }
+};
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -246,95 +289,167 @@ function Profile() {
             <strong>Phone Number:</strong> {userData.phoneNumber || "-"}
           </Typography>
           {subscriptionData && (
-            <Paper
-              elevation={2}
-              sx={{
-                mt: 3,
-                p: 3,
-                borderRadius: 2,
-                background:
-                  subscriptionData.status === "TRIALING"
-                    ? "linear-gradient(135deg, #fff7e6, #ffffff)"
-                    : "linear-gradient(135deg, #e3f2fd, #ffffff)",
-                border: "1px solid",
-                borderColor:
-                  subscriptionData.status === "TRIALING"
-                    ? "#ffcc80"
-                    : "#90caf9",
-              }}
-            >
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  mb: 2,
-                }}
-              >
-                <Typography variant="h6" fontWeight={600}>
-                  Subscription
-                </Typography>
+  <Paper
+    elevation={0}
+    sx={{
+      mt: 3,
+      p: { xs: 2.5, sm: 3 },
+      borderRadius: 3,
+      backgroundColor: "#eef7fb",
+      border: "1px solid #d6ecf5",
+    }}
+  >
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", md: "2.2fr 1fr" },
+        gap: 3,
+        alignItems: "stretch",
+      }}
+    >
+      {/* LEFT */}
+      <Box>
+        {/* Header */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Typography variant="h6" fontWeight={700}>
+            Plus Annual
+          </Typography>
 
-                <Box
-                  sx={{
-                    px: 2,
-                    py: 0.5,
-                    borderRadius: 5,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color:
-                      subscriptionData.status === "TRIALING"
-                        ? "#e65100"
-                        : "#0d47a1",
-                    backgroundColor:
-                      subscriptionData.status === "TRIALING"
-                        ? "#ffe0b2"
-                        : "#bbdefb",
-                  }}
-                >
-                  {subscriptionData.status}
-                </Box>
-              </Box>
+          <Box
+            sx={{
+              px: 1.5,
+              py: 0.4,
+              fontSize: 12,
+              fontWeight: 600,
+              borderRadius: 10,
+              backgroundColor:
+                subscriptionData.status === "TRIALING"
+                  ? "#fff3cd"
+                  : "#e6f4ea",
+              color:
+                subscriptionData.status === "TRIALING"
+                  ? "#856404"
+                  : "#1e7e34",
+            }}
+          >
+            {subscriptionData.status}
+          </Box>
+        </Box>
 
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    Start Date
-                  </Typography>
-                  <Typography fontWeight={500}>
-                    {new Date(
-                      subscriptionData.currentPeriodStart
-                    ).toLocaleDateString()}
-                  </Typography>
-                </Box>
+        {/* Info */}
+        <Box sx={{ mt: 1.5, fontSize: 14, color: "#1f2937" }}>
+          <Typography>
+            <strong>Started:</strong>{" "}
+            {new Date(
+              subscriptionData.currentPeriodStart
+            ).toLocaleDateString()}
+          </Typography>
 
-                <Box>
-                  <Typography variant="caption" color="text.secondary">
-                    End Date
-                  </Typography>
-                  <Typography fontWeight={500}>
-                    {new Date(
-                      subscriptionData.currentPeriodEnd
-                    ).toLocaleDateString()}
-                  </Typography>
-                </Box>
-              </Box>
+          <Typography>
+            <strong>Ends:</strong>{" "}
+            {new Date(
+              subscriptionData.currentPeriodEnd
+            ).toLocaleDateString()}
+          </Typography>
 
-              {subscriptionData.status === "TRIALING" && (
-                <Typography
-                  sx={{ mt: 2, fontSize: 13, color: "#e65100" }}
-                >
-                  ⚠ Your trial will end soon. Please upgrade to avoid service interruption.
-                </Typography>
-              )}
-            </Paper>
-          )}
+          <Typography
+            sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}
+          >
+            Reference: {subscriptionData.stripeSubscriptionId}
+          </Typography>
+        </Box>
+
+        {/* Actions */}
+        <Box
+          sx={{
+            mt: 2.5,
+            display: "flex",
+            gap: 1.5,
+            flexWrap: "wrap",
+          }}
+        >
+          <Button
+            size="small"
+            variant="contained"
+            sx={{
+              px: 3,
+              backgroundColor: "#f4b400",
+              color: "#1f2937",
+              fontWeight: 600,
+              "&:hover": { backgroundColor: "#e0a800" },
+            }}
+          >
+            Upgrade
+          </Button>
+
+          <Button
+            size="small"
+            variant="outlined"
+            sx={{ px: 3, fontWeight: 500 }}
+            onClick={() => setOpenCancelDialog(true)}
+          >
+            Cancel
+          </Button>
+        </Box>
+      </Box>
+
+      {/* RIGHT */}
+      <Box
+        sx={{
+          backgroundColor: "#a8ddeb",
+          borderRadius: 3,
+          p: 2.5,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: 13,
+            fontWeight: 600,
+            color: "#0b3c49",
+          }}
+        >
+          Next payment
+        </Typography>
+
+        <Typography
+          variant="h5"
+          fontWeight={700}
+          sx={{ my: 1, color: "#0b3c49" }}
+        >
+          After Trial
+        </Typography>
+
+        <Typography sx={{ fontSize: 13, color: "#0b3c49" }}>
+          on{" "}
+          {new Date(
+            subscriptionData.currentPeriodEnd
+          ).toLocaleDateString()}
+        </Typography>
+
+        <Button
+          variant="outlined"
+          size="small"
+          sx={{
+            mt: 2,
+            fontWeight: 600,
+            borderColor: "#0b3c49",
+            color: "#0b3c49",
+            "&:hover": {
+              backgroundColor: "rgba(11,60,73,0.08)",
+            },
+          }}
+        >
+          Edit payment method
+        </Button>
+      </Box>
+    </Box>
+  </Paper>
+)}
+
+
 
           <Box
             sx={{
@@ -417,6 +532,47 @@ function Profile() {
           </Suspense>
         </Box>
       </Modal>
+      <Dialog
+  open={openCancelDialog}
+  onClose={() => !cancelLoading && setOpenCancelDialog(false)}
+  maxWidth="xs"
+  fullWidth
+>
+  <DialogTitle sx={{ fontWeight: 700 }}>
+    Cancel Subscription
+  </DialogTitle>
+
+  <DialogContent>
+    <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
+      Are you sure you want to cancel your subscription?
+      <br />
+      This action cannot be undone.
+    </Typography>
+  </DialogContent>
+
+  <DialogActions sx={{ px: 3, pb: 2 }}>
+    <Button
+      variant="outlined"
+      disabled={cancelLoading}
+      onClick={() => setOpenCancelDialog(false)}
+    >
+      No
+    </Button>
+
+    <Button
+      variant="contained"
+      color="error"
+      disabled={cancelLoading}
+      onClick={handleCancelSubscription}
+      startIcon={
+        cancelLoading ? <CircularProgress size={18} /> : null
+      }
+    >
+      Yes, Cancel
+    </Button>
+  </DialogActions>
+</Dialog>
+
     </Box>
   );
 }
