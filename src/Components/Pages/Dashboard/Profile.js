@@ -244,10 +244,17 @@ function Profile() {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, sm: 4 }, maxWidth: 900, mx: "auto" }}>
+    <Box
+  sx={{
+    p: { xs: 2, sm: 4 },
+    width: "100%",
+    maxWidth: "100%",
+  }}
+>
       <Paper
         elevation={3}
         sx={{
+          width: "100%",
           p: { xs: 2, sm: 4 },
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
