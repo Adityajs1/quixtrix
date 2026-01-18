@@ -845,7 +845,7 @@ const Questions = () => {
               <TableCell align="center" sx={{ width: 120 }}><strong>Subject</strong></TableCell>
               <TableCell align="center" sx={{ width: 120 }}><strong>Difficulty</strong></TableCell>
               {role === "ADMIN" && <TableCell align="center" sx={{ width: 120 }}><strong>Status</strong></TableCell>}
-              <TableCell align="center" sx={{ width: 100 }}><strong>Options</strong></TableCell>
+              <TableCell align="center" sx={{ width: 140 }}><strong>Options</strong></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -891,7 +891,7 @@ const Questions = () => {
                   )}
                   {role === "ADMIN" ? (
                     <TableCell align="center">
-                      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+                      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 1, flexWrap: "nowrap" }}>
                         <Tooltip title="Edit">
                           <IconButton onClick={() => handleEditClick(q)}>
                             <EditIcon fontSize="small" color="primary" />
