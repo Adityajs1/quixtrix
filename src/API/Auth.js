@@ -161,7 +161,21 @@ export const handleSessionExpired = (redirectUrl = "/") => {
     allowOutsideClick: false,
   }).then((result) => {
     if (result.isConfirmed) {
-      window.location.href = redirectUrl;
+      if(sessionStorage.userRole == 'TEACHER')
+      {
+        sessionStorage.clear();
+        window.location.href = "/teacher-login";
+      }
+      else if(sessionStorage.userRole == 'STUDENT')
+      {
+        sessionStorage.clear();
+        window.location.href = "/student-login";
+      }
+      else
+      {
+        sessionStorage.clear();
+        window.location.href = "/login";
+      }
     }
   });
 };

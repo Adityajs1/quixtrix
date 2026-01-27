@@ -84,9 +84,25 @@ function Dashboard() {
         showCancelButton: true,
       }).then((result) => {
         if (result.isConfirmed) {
-          sessionStorage.clear();
-          navigate("/login");
-          window.location.reload();
+          console.log('sessionStorage ',sessionStorage);
+          if(sessionStorage.userRole == 'TEACHER')
+          {
+            sessionStorage.clear();
+            navigate("/teacher-login");
+            window.location.reload();
+          }
+          else if(sessionStorage.userRole == 'STUDENT')
+          {
+            sessionStorage.clear();
+            navigate("/student-login");
+            window.location.reload();
+          }
+          else
+          {
+            sessionStorage.clear();
+            navigate("/login");
+            window.location.reload();
+          }
         }
       });
       return;
