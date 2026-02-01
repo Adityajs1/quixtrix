@@ -54,10 +54,9 @@ function TeacherLogin() {
       if (!res.ok) return false;
 
       const data = await res.json();
-
       return (
         data &&
-        (data.status === "ACTIVE" || data.status === "TRIALING")
+        ["ACTIVE", "TRIALING"].includes(data.status?.toUpperCase())
       );
     } catch (error) {
       console.error("Subscription check failed:", error);

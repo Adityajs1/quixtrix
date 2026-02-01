@@ -268,8 +268,55 @@ function TeacherStudentTable() {
       },
     },
   };
-  const navigateCreateStudent = () => {    
-    navigate(`/dashboard/create-student`);
+  const navigateCreateStudent = async () => {  
+    setLoading(true);
+    setError(null);
+    const accessToken = getAccessToken();
+    if (!teacherId) {
+      setError('Teacher ID is missing. Please log in again.');
+      setLoading(false);
+      return;
+    }
+    try {
+      const response = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/add-eligibility`,
+        {
+          headers: {
+            accept: 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      if (response.status === 401) {
+        handleSessionExpired();
+        return; 
+      }
+      if (response.ok) {
+        const data = await response.json();
+        if (data.canAddStudent == true)
+        {
+          console.log(data);
+          navigate(`/dashboard/create-student`);
+        }
+        else{
+          Swal.fire({
+            title: "Upgrade Subscription",
+            text: data.message,
+            icon: "warning",
+            confirmButtonText: "Upgrade Subscription",
+            allowOutsideClick: false,
+          }).then(() => navigate("/dashboard/profile"));
+          console.log(data.message);
+          setLoading(false);
+        }
+      } else {
+        setError(`Failed to Add students: ${response.statusText}`);
+      }
+    } catch (error) {
+      setError(`Error fetching students: ${error.message}`);
+    } finally {
+      setLoading(false);
+    } 
   }
   return (
     <Paper elevation={3} sx={{ p: 4 }}>

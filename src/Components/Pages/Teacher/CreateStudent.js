@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Box, TextField, Button, Typography, Paper,
-  FormControl, InputLabel, Select, MenuItem
+  FormControl, InputLabel, Select, MenuItem, FormHelperText
 } from '@mui/material';
 import Swal from 'sweetalert2';
 import {
@@ -10,38 +10,79 @@ import {
   refreshAccessToken,
   logout,
   handleSessionExpired,
-} from '../../../API/Auth'; // Import the utilities from the auth file
+} from '../../../API/Auth';
 import { useNavigate } from 'react-router-dom';
 
-
 function CreateStudentForm() {
-const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({});
+  const [errors, setErrors] = useState({});
   const [responseMessage, setResponseMessage] = useState('');
+
   const usStates = [
-    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia",
-    "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
-    "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-    "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-    "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+    "Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut",
+    "Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa",
+    "Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan",
+    "Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada",
+    "New Hampshire","New Jersey","New Mexico","New York","North Carolina",
+    "North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island",
+    "South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont",
+    "Virginia","Washington","West Virginia","Wisconsin","Wyoming"
   ];
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value || undefined, // Dynamically update form data, ignoring empty fields
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
+    setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  const handleSubmit = async (e) => {
-    const accessToken = sessionStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken");
-    if (!accessToken) {
-      alert("Access token not found. Please log in again.");
-      return;
+  /* ---------------- VALIDATION ---------------- */
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (!formData.firstName) newErrors.firstName = 'First name is required';
+    if (!formData.lastName) newErrors.lastName = 'Last name is required';
+
+    if (!formData.emailAddress) {
+      newErrors.emailAddress = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.emailAddress)) {
+      newErrors.emailAddress = 'Invalid email format';
     }
+
+    if (!formData.phoneNumber) {
+      newErrors.phoneNumber = 'Phone number is required';
+    } else if (!/^\d{10}$/.test(formData.phoneNumber)) {
+      newErrors.phoneNumber = 'Enter valid 10-digit phone number';
+    }
+
+    if (!formData.password) {
+      newErrors.password = 'Password is required';
+    } else if (formData.password.length < 6) {
+      newErrors.password = 'Minimum 6 characters required';
+    }
+
+    if (!formData.gender) newErrors.gender = 'Gender is required';
+    if (!formData.street) newErrors.street = 'Street is required';
+    if (!formData.city) newErrors.city = 'City is required';
+    if (!formData.state) newErrors.state = 'State is required';
+
+    if (!formData.zipCode) {
+      newErrors.zipCode = 'Zip code is required';
+    } else if (!/^\d{5}$/.test(formData.zipCode)) {
+      newErrors.zipCode = 'Invalid zip code';
+    }
+
+    if (!formData.gradeLevel) newErrors.gradeLevel = 'Grade level is required';
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  /* ---------------- SUBMIT ---------------- */
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!validateForm()) return;
 
     const payload = {
       accountStatus: 'CREATED',
@@ -51,115 +92,70 @@ const navigate = useNavigate();
       phoneNumber: formData.phoneNumber,
       password: formData.password,
       gender: formData.gender,
-      personType: 'student', // Added 'personType' field
+      personType: 'student',
       address: {
-        streetName: formData.street, // Ensure this matches the API documentation
+        streetName: formData.street,
         city: formData.city,
         state: formData.state,
         zipCode: formData.zipCode,
       },
-      teacherId: formData.teacherId ? parseInt(formData.teacherId, 10) : undefined,
-      gradeLevel: formData.gradeLevel ? parseInt(formData.gradeLevel, 10) : undefined,
+      teacherId: parseInt(sessionStorage.getItem("teacherAccountId"), 10),
+      gradeLevel: parseInt(formData.gradeLevel, 10),
     };
-
-    // Log the payload for debugging
-    console.log('Payload Sent:', JSON.stringify(payload, null, 2));
 
     try {
       let accessToken = getAccessToken();
-      console.log('Retrieved Access Token:', accessToken);
 
       if (isTokenExpired(accessToken)) {
-        console.log('Access token is expired. Refreshing...');
-        try {
-          accessToken = await refreshAccessToken();
-          console.log('Refreshed Access Token:', accessToken);
-        } catch (error) {
-          console.error('Failed to refresh access token:', error);
-          Swal.fire({
-            title: 'Session Expired',
-            text: 'Your session has expired. Please log in again.',
-            icon: 'warning',
-            confirmButtonText: 'OK',
-          }).then(() => {
-            logout();
-          });
-          return;
-        }
+        accessToken = await refreshAccessToken();
       }
 
-      console.log('Access Token:', accessToken);
-
-      const apiEndpoint = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${sessionStorage.getItem("teacherAccountId")}/students`;
-      console.log('API Endpoint:', apiEndpoint);
-
-      const response = await fetch(apiEndpoint, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${accessToken}`, // Use application-id as per API documentation
-        },
-        body: JSON.stringify(payload),
-      });
-
-      //   console.log('Response :', response);
-      console.log('Response Headers:', response.headers);
-        if (response.status === 401) {
-          handleSessionExpired();
-          return; 
+      const response = await fetch(
+        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${sessionStorage.getItem("teacherAccountId")}/students`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify(payload),
         }
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Error Response Body:', errorData);
-        Swal.fire({
-          title: 'Error',
-          text: errorData.detail || errorData.message || 'Failed to create student.',
-          icon: 'error',
-          confirmButtonText: 'Close',
-        });
+      );
+
+      if (response.status === 401) {
+        handleSessionExpired();
         return;
       }
 
-      const responseData = await response.json();
-      console.log('Successful Response Data:', responseData);
-      //   sessionStorage.setItem('studentAccountId', responseData?.studentId || '');
-      //   console.log("sessionStorage studentAccountId",  sessionStorage.getItem('studentAccountId' ))
+      if (!response.ok) {
+        const errorData = await response.json();
+        Swal.fire('Error', errorData.message || 'Failed to create student', 'error');
+        return;
+      }
 
-      Swal.fire({
-        title: 'Success!',
-        text: 'Student created successfully!',
-        icon: 'success',
-        confirmButtonText: 'OK',
-      });
-
-      setFormData({}); // Clear the form after successful submission
-      setResponseMessage('');
+      Swal.fire('Success', 'Student created successfully!', 'success');
+      setFormData({});
+      setErrors({});
     } catch (error) {
-      console.error('Unexpected Error:', error);
-      Swal.fire({
-        title: 'Error',
-        text: error.message || 'An unexpected error occurred.',
-        icon: 'error',
-        confirmButtonText: 'Close',
-      });
+      Swal.fire('Error', error.message, 'error');
     }
   };
 
   return (
     <Box sx={{ p: 3 }}>
       <Paper elevation={3} sx={{ p: 4 }}>
-        <Typography variant="h5" gutterBottom>
-          Add Student
-        </Typography>
+        <Typography variant="h5">Add Student</Typography>
+
         <form onSubmit={handleSubmit}>
-          {/* First Name and Last Name */}
+          {/* Names */}
           <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
             <TextField
               label="First Name"
               name="firstName"
               value={formData.firstName || ''}
               onChange={handleChange}
+              error={!!errors.firstName}
+              helperText={errors.firstName}
               fullWidth
             />
             <TextField
@@ -167,17 +163,21 @@ const navigate = useNavigate();
               name="lastName"
               value={formData.lastName || ''}
               onChange={handleChange}
+              error={!!errors.lastName}
+              helperText={errors.lastName}
               fullWidth
             />
           </Box>
 
-          {/* Phone Number and Email */}
+          {/* Phone + Email */}
           <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
             <TextField
               label="Phone Number"
               name="phoneNumber"
               value={formData.phoneNumber || ''}
               onChange={handleChange}
+              error={!!errors.phoneNumber}
+              helperText={errors.phoneNumber}
               fullWidth
             />
             <TextField
@@ -185,123 +185,80 @@ const navigate = useNavigate();
               name="emailAddress"
               value={formData.emailAddress || ''}
               onChange={handleChange}
+              error={!!errors.emailAddress}
+              helperText={errors.emailAddress}
               fullWidth
-              autoComplete="off" // Prevent autofill
             />
           </Box>
 
-          {/* Password and Gender */}
+          {/* Password + Gender */}
           <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
             <TextField
               label="Password"
-              name="password"
               type="password"
+              name="password"
               value={formData.password || ''}
               onChange={handleChange}
+              error={!!errors.password}
+              helperText={errors.password}
               fullWidth
-              autoComplete="off" // Prevent autofill
             />
-            <FormControl fullWidth>
-              <InputLabel id="gender-label">Gender</InputLabel>
-              <Select
-                labelId="gender-label"
-                id="gender"
-                name="gender"
-                value={formData.gender || ''}
-                onChange={handleChange}
-                label="Gender"
-              >
-                <MenuItem value="">Select Gender</MenuItem>
+            <FormControl fullWidth error={!!errors.gender}>
+              <InputLabel>Gender</InputLabel>
+              <Select name="gender" value={formData.gender || ''} onChange={handleChange}>
+                <MenuItem value="">Select</MenuItem>
                 <MenuItem value="Male">Male</MenuItem>
                 <MenuItem value="Female">Female</MenuItem>
               </Select>
+              <FormHelperText>{errors.gender}</FormHelperText>
             </FormControl>
           </Box>
 
-          {/* Street, City, State, and Zip Code */}
-         <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-  <TextField
-    label="Street"
-    name="street"
-    value={formData.street || ''}
-    onChange={handleChange}
-    fullWidth
-  />
-  <TextField
-    label="City"
-    name="city"
-    value={formData.city || ''}
-    onChange={handleChange}
-    fullWidth
-  />
-  <FormControl fullWidth>
-    <InputLabel id="state-label">State</InputLabel>
-    <Select
-      labelId="state-label"
-      id="state"
-      name="state"
-      value={formData.state || ''}
-      onChange={handleChange}
-      label="State"
-    >
-      <MenuItem value="">Select State</MenuItem>
-      {usStates.map((state) => (
-        <MenuItem key={state} value={state}>{state}</MenuItem>
-      ))}
-    </Select>
-  </FormControl>
-  <TextField
-    label="Zip Code"
-    name="zipCode"
-    value={formData.zipCode || ''}
-    onChange={handleChange}
-    fullWidth
-  />
-</Box>
-          {/* Teacher ID and Grade Level */}
-        <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-  <TextField
-    label="Teacher ID"
-    name="teacherId"
-    value={formData.teacherId || sessionStorage.getItem("teacherAccountId") || ''}
-    onChange={handleChange}
-    fullWidth
-    disabled
-  />
-  <FormControl fullWidth>
-    <InputLabel id="gradeLevel-label">Grade Level</InputLabel>
-    <Select
-      labelId="gradeLevel-label"
-      id="gradeLevel"
-      name="gradeLevel"
-      value={formData.gradeLevel || ''}
-      onChange={handleChange}
-      label="Grade Level"
-    >
-      <MenuItem value="">Select Grade</MenuItem>
-      {[...Array(11)].map((_, i) => (
-        <MenuItem key={i + 2} value={i + 2}>{i + 2}</MenuItem>
-      ))}
-    </Select>
-  </FormControl>
-</Box>
- <Button
-            variant="outlined"
-            color="secondary"
-            sx={{ mt: 2, mr: 2 }}
-            onClick={() => navigate(-1)}
-          >
+          {/* Address */}
+          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+            <TextField label="Street" name="street" value={formData.street || ''}
+              onChange={handleChange} error={!!errors.street} helperText={errors.street} fullWidth />
+            <TextField label="City" name="city" value={formData.city || ''}
+              onChange={handleChange} error={!!errors.city} helperText={errors.city} fullWidth />
+            <FormControl fullWidth error={!!errors.state}>
+              <InputLabel>State</InputLabel>
+              <Select name="state" value={formData.state || ''} onChange={handleChange}>
+                <MenuItem value="">Select</MenuItem>
+                {usStates.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+              </Select>
+              <FormHelperText>{errors.state}</FormHelperText>
+            </FormControl>
+            <TextField label="Zip Code" name="zipCode" value={formData.zipCode || ''}
+              onChange={handleChange} error={!!errors.zipCode} helperText={errors.zipCode} fullWidth />
+          </Box>
+
+          {/* Grade */}
+          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+            <TextField
+              label="Teacher ID"
+              value={sessionStorage.getItem("teacherAccountId")}
+              disabled
+              fullWidth
+            />
+            <FormControl fullWidth error={!!errors.gradeLevel}>
+              <InputLabel>Grade Level</InputLabel>
+              <Select name="gradeLevel" value={formData.gradeLevel || ''} onChange={handleChange}>
+                <MenuItem value="">Select</MenuItem>
+                {[...Array(11)].map((_, i) => (
+                  <MenuItem key={i} value={i + 2}>{i + 2}</MenuItem>
+                ))}
+              </Select>
+              <FormHelperText>{errors.gradeLevel}</FormHelperText>
+            </FormControl>
+          </Box>
+
+          <Button variant="outlined" onClick={() => navigate(-1)} sx={{ mr: 2 }}>
             Back
           </Button>
-          <Button type="submit" variant="contained" color="primary" sx={{ mt: 2 }}>
+          <Button type="submit" variant="contained">
             Submit
           </Button>
         </form>
-        {responseMessage && (
-          <Typography variant="body1" sx={{ mt: 2 }}>
-            {responseMessage}
-          </Typography>
-        )}
       </Paper>
     </Box>
   );

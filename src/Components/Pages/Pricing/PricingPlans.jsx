@@ -74,7 +74,7 @@ const PricingPlans = () => {
         }
 
         const price = item.unitAmount / 100;
-
+        
         const priceData = {
           price,
           priceId: item.priceId,
@@ -84,15 +84,15 @@ const PricingPlans = () => {
             : null,
         };
 
-        if (item.interval === "month") {
+        if (item.interval === "monthly") {
           groupedPlans[item.planName].monthly = priceData;
         }
 
-        if (item.interval === "year") {
+        if (item.interval === "yearly") {
           groupedPlans[item.planName].yearly = priceData;
         }
       });
-
+      //console.log('groupedPlans ',groupedPlans);
       setPlans(Object.values(groupedPlans));
     } catch (error) {
       console.error("Failed to fetch pricing", error);
