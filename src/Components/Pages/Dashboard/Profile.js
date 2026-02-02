@@ -14,6 +14,8 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
+import { useNavigate, useLocation } from "react-router-dom";
+import Swal from "sweetalert2";
 
 // Dynamic imports
 const EditProfileTeacher = lazy(() => import("../Teacher/editprofile"));
@@ -41,8 +43,11 @@ function Profile() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState(null);
   const [subscriptionData, setSubscriptionData] = useState(null);
+  const [eligibilityData, setEligibilityData] = useState(null);
   const [openCancelDialog, setOpenCancelDialog] = React.useState(false);
   const [cancelLoading, setCancelLoading] = React.useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const handleCancelSubscription = async () => {
@@ -52,7 +57,7 @@ function Profile() {
     const token = sessionStorage.getItem("accessToken");
 
     const res = await fetch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${subscriptionData.stripeSubscriptionId}`,
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${subscriptionData.subscriptionId}`,
       {
         method: "DELETE",
         headers: {
@@ -73,6 +78,14 @@ function Profile() {
       ...subscriptionData,
       status: "CANCELED",
     });
+    let data = await res.json();
+    Swal.fire({
+      title: "Subscription Cancelled",
+      text: data.message,
+      icon: "success",
+      confirmButtonText: "Subscription Cancelled",
+      allowOutsideClick: false,
+    }).then(() => navigate("/dashboard/profile"));
 
   } catch (err) {
     console.error(err);
@@ -133,6 +146,22 @@ function Profile() {
               const subData = await subRes.json();
               setSubscriptionData(subData);
             }
+            const eligibilityResponse = await fetch(
+              `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/add-eligibility`,
+              {
+                headers: {
+                  accept: 'application/json',
+                  Authorization: `Bearer ${accessToken}`,
+                },
+              }
+            );
+            if (eligibilityResponse.ok) {
+              const eligibilityData = await eligibilityResponse.json();
+              console.log('eligibilityData ',eligibilityData);
+              setEligibilityData(eligibilityData);
+            } else {
+              setError(`Failed to Add students: ${eligibilityResponse.statusText}`);
+            } 
           
         } else {
           response = await fetch(
@@ -359,10 +388,14 @@ function Profile() {
             ).toLocaleDateString()}
           </Typography>
 
-          <Typography
-            sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}
-          >
-            Reference: {subscriptionData.stripeSubscriptionId}
+          <Typography>
+            <strong>Added Students:</strong> {eligibilityData?.currentStudents}
+          </Typography>
+          <Typography>
+            <strong>Students Limit:</strong> {eligibilityData?.baseLimit}
+          </Typography>
+          <Typography>
+            <strong>Remaining Students:</strong> {eligibilityData?.remainingSlots}
           </Typography>
         </Box>
 
