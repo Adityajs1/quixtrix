@@ -33,7 +33,7 @@ const ForgotPassword = () => {
 
   const handleSendCode = async () => {
     try {
-      setActiveStep(1);
+      
       await axios.post(
         "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exactTarget/shortcodes",
         {},
@@ -46,7 +46,7 @@ const ForgotPassword = () => {
       );
       setSuccess("Code sent to your email.");
       setError("");
-      
+      setActiveStep(1);
     } catch (err) {
       setError("Failed to send code.");
       setSuccess("");
@@ -194,7 +194,7 @@ const ForgotPassword = () => {
             sx={{ mt: 2 }}
             onClick={handlePrevStep}
           >
-            Previous Step
+            Back
           </Button>
         )}
         {error && (

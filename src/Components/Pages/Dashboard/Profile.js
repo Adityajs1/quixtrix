@@ -13,6 +13,7 @@ import {
   DialogActions,
   CircularProgress,
 } from "@mui/material";
+import axios from "axios";
 import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
 import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -48,6 +49,10 @@ function Profile() {
   const [cancelLoading, setCancelLoading] = React.useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const [openPricingDialog, setOpenPricingDialog] = useState(false);
+  const [plans, setPlans] = useState([]);
+  const [loadingPlans, setLoadingPlans] = useState(false);
+  const [upgradingPlan, setUpgradingPlan] = useState(null);
 
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const handleCancelSubscription = async () => {
@@ -92,6 +97,115 @@ function Profile() {
     alert("Unable to cancel subscription. Please try again.");
   } finally {
     setCancelLoading(false);
+  }
+};
+const handleUpgrade = async (plan, interval) => {
+  try {
+    setUpgradingPlan(`${plan.title}-${interval}`);
+
+    const token = sessionStorage.getItem("accessToken");
+
+    const priceData =
+      interval === "monthly" ? plan.monthly : plan.yearly;
+
+    const body = {
+      targetTier: plan.title,
+      priceId: priceData.priceId,
+      billingInterval: interval === "monthly" ? "Monthly" : "Yearly",
+    };
+
+    const res = await fetch(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${subscriptionData.subscriptionId}/upgrade`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      }
+    );
+
+    if (!res.ok) {
+      throw new Error("Upgrade failed");
+    }
+
+    const data = await res.json();
+
+    Swal.fire({
+      title: "Success",
+      text: data.message || "Plan upgraded successfully",
+      icon: "success",
+      confirmButtonText: "OK",
+    });
+
+    setOpenPricingDialog(false);
+
+    // OPTIONAL: refresh subscription data
+    window.location.reload();
+
+  } catch (err) {
+    console.error(err);
+
+    Swal.fire({
+      title: "Error",
+      text: "Failed to upgrade plan",
+      icon: "error",
+    });
+  } finally {
+    setUpgradingPlan(null);
+  }
+};
+const fetchPricing = async () => {
+  try {
+    setOpenPricingDialog(true);
+    setLoadingPlans(true);
+
+    const res = await axios.get(
+      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/prices`
+    );
+
+    const activePrices = res.data.filter(
+      (item) => item.active && item.interval
+    );
+
+    const groupedPlans = {};
+
+    activePrices.forEach((item) => {
+      if (!groupedPlans[item.planName]) {
+        groupedPlans[item.planName] = {
+          title: item.planName,
+          monthly: null,
+          yearly: null,
+        };
+      }
+
+      const price = item.unitAmount / 100;
+
+      const priceData = {
+        price,
+        priceId: item.priceId,
+        maxPerPlan: Number(item.metadata?.maxPerPlan || 0),
+        extraStudentPrice: item.metadata?.newAccount
+          ? Number(item.metadata.newAccount)
+          : null,
+      };
+
+      if (item.interval === "monthly") {
+        groupedPlans[item.planName].monthly = priceData;
+      }
+
+      if (item.interval === "yearly") {
+        groupedPlans[item.planName].yearly = priceData;
+      }
+    });
+
+    setPlans(Object.values(groupedPlans));
+    setOpenPricingDialog(true);
+  } catch (error) {
+    console.error("Failed to fetch pricing", error);
+  } finally {
+    setLoadingPlans(false);
   }
 };
 
@@ -348,7 +462,7 @@ function Profile() {
         {/* Header */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Typography variant="h6" fontWeight={700}>
-            Plus Annual
+            {subscriptionData.planName}
           </Typography>
 
           <Box
@@ -411,6 +525,8 @@ function Profile() {
           <Button
             size="small"
             variant="contained"
+            onClick={fetchPricing}
+            disabled={loadingPlans}
             sx={{
               px: 3,
               backgroundColor: "#f4b400",
@@ -419,16 +535,20 @@ function Profile() {
               "&:hover": { backgroundColor: "#e0a800" },
             }}
           >
-            Upgrade
+            {loadingPlans ? (
+              <CircularProgress size={20} sx={{ color: "#1f2937" }} />
+            ) : (
+              "Upgrade"
+            )}
           </Button>
 
           <Button
             size="small"
             variant="outlined"
-            sx={{ px: 3, fontWeight: 500 }}
+            sx={{ px: 3, fontWeight: 500, backgroundColor: "#ff0000", color: "#ffffff" }}
             onClick={() => setOpenCancelDialog(true)}
           >
-            Cancel
+            Cancel Subscription
           </Button>
         </Box>
       </Box>
@@ -609,6 +729,106 @@ function Profile() {
       }
     >
       Yes, Cancel
+    </Button>
+  </DialogActions>
+</Dialog>
+<Dialog
+  open={openPricingDialog}
+  onClose={() => setOpenPricingDialog(false)}
+  fullWidth
+  maxWidth="md"
+>
+  <DialogTitle sx={{ fontWeight: 700 }}>
+    Upgrade Plan
+  </DialogTitle>
+
+  <DialogContent>
+    {loadingPlans ? (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px" py={4}>
+        <CircularProgress />
+      </Box>
+    ) : (
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "1fr 1fr",
+            md: "1fr 1fr 1fr",
+          },
+          gap: 2,
+          mt: 1,
+        }}
+      >
+        {plans.map((plan, index) => (
+          <Paper
+            key={index}
+            sx={{
+              p: 2,
+              borderRadius: 3,
+              border: "1px solid #e0e0e0",
+              textAlign: "center",
+            }}
+          >
+            <Typography fontWeight={700} mb={1}>
+              {plan.title}
+            </Typography>
+
+            {plan.monthly && (
+              <Typography variant="h6">
+                ₹{plan.monthly.price}/mo
+              </Typography>
+            )}
+
+            {plan.yearly && (
+              <Typography variant="body2" color="text.secondary">
+                ₹{plan.yearly.price}/yr
+              </Typography>
+            )}
+
+            <Typography mt={1} fontSize={13}>
+              Students Limit:{" "}
+              {plan.monthly?.maxPerPlan || plan.yearly?.maxPerPlan}
+            </Typography>
+
+            <Button
+  fullWidth
+  variant="contained"
+  sx={{ mt: 2 }}
+  onClick={() => handleUpgrade(plan, "monthly")}
+  disabled={upgradingPlan === `${plan.title}-monthly`}
+>
+  {upgradingPlan === `${plan.title}-monthly` ? (
+    <CircularProgress size={20} color="inherit" />
+  ) : (
+    "Choose Monthly"
+  )}
+</Button>
+
+{plan.yearly && (
+  <Button
+    fullWidth
+    variant="outlined"
+    sx={{ mt: 1 }}
+    onClick={() => handleUpgrade(plan, "yearly")}
+    disabled={upgradingPlan === `${plan.title}-yearly`}
+  >
+    {upgradingPlan === `${plan.title}-yearly` ? (
+      <CircularProgress size={20} />
+    ) : (
+      "Choose Yearly"
+    )}
+  </Button>
+)}
+          </Paper>
+        ))}
+      </Box>
+    )}
+  </DialogContent>
+
+  <DialogActions>
+    <Button onClick={() => setOpenPricingDialog(false)}>
+      Close
     </Button>
   </DialogActions>
 </Dialog>
