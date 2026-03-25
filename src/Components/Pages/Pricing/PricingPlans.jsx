@@ -118,7 +118,7 @@ const PricingPlans = () => {
   /* ================= CREATE SUBSCRIPTION ================= */
   const handleCreateSubscription = async () => {
     if (!selectedPlan) return;
-
+    console.log('selectedPlan',selectedPlan);
     try {
       setSubscribing(true);
 
@@ -130,10 +130,12 @@ const PricingPlans = () => {
       const subscriptionRes = await axios.post(
         `${API_BASE}/subscriptions`,
         {
-          accountId,
+          accountId: accountId,
           priceId: selectedPlan.selectedPrice.priceId,
-          cancelAtPeriodEnd: false,
+          cancelAtPeriodEnd: true,
           trialPeriodDays: 7,
+          billingCycle: selectedPlan.billingType,
+          planName: selectedPlan.title,
         }
       );
 
