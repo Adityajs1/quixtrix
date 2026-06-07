@@ -22,23 +22,21 @@ import { Elements } from "@stripe/react-stripe-js";
 import StripeSetupForm from "../stripe/StripeSetupForm";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchPricing, createSubscription, fetchSetupIntent, selectBillingData, clearBillingStatus } from "../../../store/billingSlice";
 
 
 const stripePromise = loadStripe(
   process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY
 );
 
-const API_BASE =
-  "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing";
-
 const PricingPlans = () => {
+  const dispatch = useDispatch();
+  const { plans, loadingPlans: loading, subscribing, clientSecret } = useSelector(selectBillingData);
+
   const [isYearly, setIsYearly] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
-  const [plans, setPlans] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [subscribing, setSubscribing] = useState(false);
-  const [clientSecret, setClientSecret] = useState(null);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const navigate = useNavigate();
 
@@ -51,55 +49,11 @@ const PricingPlans = () => {
 
   /* ================= FETCH PRICING ================= */
   useEffect(() => {
-    fetchPricing();
-  }, []);
-
-  const fetchPricing = async () => {
-    try {
-      const res = await axios.get(`${API_BASE}/prices`);
-
-      const activePrices = res.data.filter(
-        (item) => item.active && item.interval
-      );
-
-      const groupedPlans = {};
-
-      activePrices.forEach((item) => {
-        if (!groupedPlans[item.planName]) {
-          groupedPlans[item.planName] = {
-            title: item.planName,
-            monthly: null,
-            yearly: null,
-          };
-        }
-
-        const price = item.unitAmount / 100;
-        
-        const priceData = {
-          price,
-          priceId: item.priceId,
-          maxPerPlan: Number(item.metadata?.maxPerPlan || 0),
-          extraStudentPrice: item.metadata?.newAccount
-            ? Number(item.metadata.newAccount)
-            : null,
-        };
-
-        if (item.interval === "monthly") {
-          groupedPlans[item.planName].monthly = priceData;
-        }
-
-        if (item.interval === "yearly") {
-          groupedPlans[item.planName].yearly = priceData;
-        }
-      });
-      //console.log('groupedPlans ',groupedPlans);
-      setPlans(Object.values(groupedPlans));
-    } catch (error) {
-      console.error("Failed to fetch pricing", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    dispatch(fetchPricing());
+    return () => {
+      dispatch(clearBillingStatus());
+    };
+  }, [dispatch]);
 
   /* ================= SUBSCRIBE CLICK ================= */
   const handleSubscribe = (plan) => {
@@ -118,45 +72,32 @@ const PricingPlans = () => {
   /* ================= CREATE SUBSCRIPTION ================= */
   const handleCreateSubscription = async () => {
     if (!selectedPlan) return;
-    console.log('selectedPlan',selectedPlan);
     try {
-      setSubscribing(true);
+      const subscriptionData = {
+        accountId: accountId,
+        priceId: selectedPlan.selectedPrice.priceId,
+        cancelAtPeriodEnd: true,
+        trialPeriodDays: 7,
+        billingCycle: selectedPlan.billingType,
+        planName: selectedPlan.title,
+      };
 
-      await axios.post(`${API_BASE}/accounts`, {
-        accountId,
-        email,
-      });
+      const res = await dispatch(createSubscription({ 
+        accountId, 
+        email, 
+        subscriptionData 
+      })).unwrap();
 
-      const subscriptionRes = await axios.post(
-        `${API_BASE}/subscriptions`,
-        {
-          accountId: accountId,
-          priceId: selectedPlan.selectedPrice.priceId,
-          cancelAtPeriodEnd: true,
-          trialPeriodDays: 7,
-          billingCycle: selectedPlan.billingType,
-          planName: selectedPlan.title,
-        }
-      );
-
-      const stripeSubscriptionId =
-        subscriptionRes.data?.stripeSubscriptionId;
-
+      const stripeSubscriptionId = res?.stripeSubscriptionId;
       if (!stripeSubscriptionId) {
         throw new Error("Subscription ID missing");
       }
 
-      const setupIntentRes = await axios.get(
-        `${API_BASE}/subscriptions/${stripeSubscriptionId}/setup-intent`
-      );
-
-      setClientSecret(setupIntentRes.data.setupIntentClientSecret);
+      dispatch(fetchSetupIntent(stripeSubscriptionId));
       
     } catch (error) {
       console.error("Subscription failed", error);
       alert("Something went wrong. Please try again.");
-    } finally {
-      setSubscribing(false);
     }
   };
 

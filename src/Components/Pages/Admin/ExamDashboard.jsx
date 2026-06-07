@@ -1,4 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchStudents, selectAllStudents } from '../../../store/studentSlice';
+import { fetchExams, selectAllExams, selectExamsLoading } from '../../../store/examSlice';
 import {
   Box,
   Modal,
@@ -52,21 +55,22 @@ import { format } from "date-fns";
 import ChatIcon from "@mui/icons-material/Chat";
 
 const ExamDashboard = () => {
+  const dispatch = useDispatch();
+  const studentList = useSelector(selectAllStudents);
+
   const navigate = useNavigate();
   const [questionList, setQuestionList] = useState([]);
   const [selectedState, setSelectedState] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
-  const [studentList, setStudentList] = useState([]);
   const [selectedStudents, setSelectedStudents] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectAll, setSelectAll] = useState(false);
   const [selectedExamForAssign, setSelectedExamForAssign] = useState(null);
   const teacherId = sessionStorage.getItem("teacherAccountId");
-  const [selectedGrade, setSelectedGrade] = useState("");
-  const [exams, setExams] = useState([]);
+  const exams = useSelector(selectAllExams);
+  const loading = useSelector(selectExamsLoading);
   const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -137,42 +141,12 @@ const ExamDashboard = () => {
     year: "",
   });
 
-  const fetchExams = async () => {
-    setLoading(true);
-    try {
-      const token = sessionStorage.getItem("accessToken");
-      if (!token) {
-        console.error("No token found in sessionStorage");
-        return;
-      }
-
-      const params = {
-        pageNumber: 1,
-        pageSize: 50,
-      };
-
-      if (selectedState) params.state = selectedState;
-      if (selectedSubject) params.subject = selectedSubject;
-      if (selectedGrade) params.gradeLevelId = selectedGrade;
-      if (role === "TEACHER") {
-        params.examStatus = "PUBLISHED";
-      }
-      const response = await axios.get(
-        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams",
-        {
-          params,
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      setExams(response.data || []);
-    } catch (error) {
-      console.error("Error fetching exams:", error);
-    } finally {
-      setLoading(false);
-    }
+  const fetchExamsLocal = () => {
+    dispatch(fetchExams({
+      state: selectedState,
+      subject: selectedSubject,
+      gradeLevel: selectedGrade
+    }));
   };
 
   const handleDeleteClick = (examId) => {
@@ -456,46 +430,14 @@ const ExamDashboard = () => {
     });
   };
 
-  const fetchStudentsByTeacher = async () => {
-    const accessToken = getAccessToken();
-    if (!teacherId) {
-      setError("Teacher ID is missing. Please log in again.");
-      setLoading(false);
-      return;
-    }
-    try {
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`,
-        {
-          headers: {
-            accept: "application/json",
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      if (response.ok) {
-        if (response.status === 401) {
-          handleSessionExpired();
-          return;
-        }
-        const data = await response.json();
-        setStudentList(data);
-      } else {
-        setError(`Failed to fetch students: ${response.statusText}`);
-      }
-    } catch (error) {
-      setError(`Error fetching students: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleAssignExamToStudents = async (exam) => {
     setSelectedExamForAssign(exam);
     setSelectedStudents([]);
     setSelectAll(false);
     setSearchQuery("");
-    await fetchStudentsByTeacher();
+    if (teacherId) {
+      dispatch(fetchStudents({ teacherId }));
+    }
     setAssignDialogOpen(true);
   };
 

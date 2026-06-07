@@ -1,5 +1,7 @@
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import { store } from '../store/store';
+import { clearAuthSession, setAuthSession } from '../store/authSlice';
 
 // API endpoint base URL (centralized for easy updates)
 const API_BASE_URL = 'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts';
@@ -7,19 +9,19 @@ const API_BASE_URL = 'https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/acc
 // ========== GETTERS ==========
 
 export const getAccessToken = () => {
-  return sessionStorage.getItem('accessToken');
+  return store.getState().auth.accessToken || sessionStorage.getItem('accessToken');
 };
 
 export const getRefreshToken = () => {
-  return sessionStorage.getItem('refreshToken');
+  return store.getState().auth.refreshToken || sessionStorage.getItem('refreshToken');
 };
 
 export const getUserRole = () => {
-  return sessionStorage.getItem('userRole');
+  return store.getState().auth.userRole || sessionStorage.getItem('userRole');
 };
 
 export const getUsername = () => {
-  return sessionStorage.getItem('username');
+  return store.getState().auth.username || sessionStorage.getItem('username');
 };
 
 export const isTokenExpired = (token) => {
@@ -42,6 +44,7 @@ export const logout = (redirectToLogin = true) => {
     'username', 'rememberedEmail', 'rememberedPassword', 'rememberMe'
   ];
   keys.forEach((key) => sessionStorage.removeItem(key));
+  store.dispatch(clearAuthSession());
 
 if (redirectToLogin) {
     handleSessionExpired()
@@ -54,6 +57,7 @@ export const adminlogout = (redirectToLogin = true) => {
   sessionStorage.removeItem('refreshToken');
   sessionStorage.removeItem('userRole');
   sessionStorage.removeItem('username');
+  store.dispatch(clearAuthSession());
 
   if (redirectToLogin) {
     window.location.href = '/teacher-login';
@@ -72,7 +76,7 @@ export const refreshAccessToken = async () => {
     });
 
     const { accessToken } = response.data;
-    sessionStorage.setItem('accessToken', accessToken);
+    store.dispatch(setAuthSession({ accessToken }));
 
     return accessToken;
   } catch (error) {
@@ -147,7 +151,7 @@ axios.interceptors.response.use(
         isRefreshing = false;
       }
     }
-
+    
     return Promise.reject(error);
   }
 );
@@ -161,12 +165,12 @@ export const handleSessionExpired = (redirectUrl = "/") => {
     allowOutsideClick: false,
   }).then((result) => {
     if (result.isConfirmed) {
-      if(sessionStorage.userRole == 'TEACHER')
+      if(sessionStorage.userRole === 'TEACHER')
       {
         sessionStorage.clear();
         window.location.href = "/teacher-login";
       }
-      else if(sessionStorage.userRole == 'STUDENT')
+      else if(sessionStorage.userRole === 'STUDENT')
       {
         sessionStorage.clear();
         window.location.href = "/student-login";

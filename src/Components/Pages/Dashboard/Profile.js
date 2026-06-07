@@ -17,6 +17,9 @@ import axios from "axios";
 import { getAccessToken, handleSessionExpired } from "../../../API/Auth";
 import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchProfile, fetchSubscription, fetchEligibility, updatePassword, selectProfileData, updateLocalSubscription } from "../../../store/profileSlice";
+import { fetchPricing, upgradePlan, cancelSubscription, selectBillingData } from "../../../store/billingSlice";
 
 // Dynamic imports
 const EditProfileTeacher = lazy(() => import("../Teacher/editprofile"));
@@ -37,291 +40,109 @@ const modalStyle = {
 
 
 function Profile() {
-  const [userData, setUserData] = useState({});
+  const dispatch = useDispatch();
+  const { userData, subscriptionData, eligibilityData, loading, error } = useSelector(selectProfileData);
+  const { plans, loadingPlans } = useSelector(selectBillingData);
+
   const [openPasswordModal, setOpenPasswordModal] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState(null);
-  const [subscriptionData, setSubscriptionData] = useState(null);
-  const [eligibilityData, setEligibilityData] = useState(null);
   const [openCancelDialog, setOpenCancelDialog] = React.useState(false);
   const [cancelLoading, setCancelLoading] = React.useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const [openPricingDialog, setOpenPricingDialog] = useState(false);
-  const [plans, setPlans] = useState([]);
-  const [loadingPlans, setLoadingPlans] = useState(false);
-  const [upgradingPlan, setUpgradingPlan] = useState(null);
+  const [upgradingPlanId, setUpgradingPlanId] = useState(null);
 
   const teacherId = sessionStorage.getItem("teacherAccountId");
+  const role = sessionStorage.getItem("userRole");
+
   const handleCancelSubscription = async () => {
-  try {
-    setCancelLoading(true);
+    try {
+      setCancelLoading(true);
+      const res = await dispatch(cancelSubscription(subscriptionData.subscriptionId)).unwrap();
+      
+      setOpenCancelDialog(false);
+      dispatch(updateLocalSubscription("CANCELED"));
 
-    const token = sessionStorage.getItem("accessToken");
+      Swal.fire({
+        title: "Subscription Cancelled",
+        text: res.message,
+        icon: "success",
+        confirmButtonText: "OK",
+      });
 
-    const res = await fetch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${subscriptionData.subscriptionId}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!res.ok) {
-      throw new Error("Failed to cancel subscription");
+    } catch (err) {
+      console.error(err);
+      alert("Unable to cancel subscription. Please try again.");
+    } finally {
+      setCancelLoading(false);
     }
+  };
 
-    setOpenCancelDialog(false);
+  const handleUpgrade = async (plan, interval) => {
+    try {
+      const planKey = `${plan.title}-${interval}`;
+      setUpgradingPlanId(planKey);
 
-    // OPTIONAL: update UI
-    setSubscriptionData({
-      ...subscriptionData,
-      status: "CANCELED",
-    });
-    let data = await res.json();
-    Swal.fire({
-      title: "Subscription Cancelled",
-      text: data.message,
-      icon: "success",
-      confirmButtonText: "Subscription Cancelled",
-      allowOutsideClick: false,
-    }).then(() => navigate("/dashboard/profile"));
+      const priceData = interval === "monthly" ? plan.monthly : plan.yearly;
 
-  } catch (err) {
-    console.error(err);
-    alert("Unable to cancel subscription. Please try again.");
-  } finally {
-    setCancelLoading(false);
-  }
-};
-const handleUpgrade = async (plan, interval) => {
-  try {
-    setUpgradingPlan(`${plan.title}-${interval}`);
-
-    const token = sessionStorage.getItem("accessToken");
-
-    const priceData =
-      interval === "monthly" ? plan.monthly : plan.yearly;
-
-    const body = {
-      targetTier: plan.title,
-      priceId: priceData.priceId,
-      billingInterval: interval === "monthly" ? "Monthly" : "Yearly",
-    };
-
-    const res = await fetch(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${subscriptionData.subscriptionId}/upgrade`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(body),
-      }
-    );
-
-    if (!res.ok) {
-      throw new Error("Upgrade failed");
-    }
-
-    const data = await res.json();
-
-    Swal.fire({
-      title: "Success",
-      text: data.message || "Plan upgraded successfully",
-      icon: "success",
-      confirmButtonText: "OK",
-    });
-
-    setOpenPricingDialog(false);
-
-    // OPTIONAL: refresh subscription data
-    window.location.reload();
-
-  } catch (err) {
-    console.error(err);
-
-    Swal.fire({
-      title: "Error",
-      text: "Failed to upgrade plan",
-      icon: "error",
-    });
-  } finally {
-    setUpgradingPlan(null);
-  }
-};
-const fetchPricing = async () => {
-  try {
-    setOpenPricingDialog(true);
-    setLoadingPlans(true);
-
-    const res = await axios.get(
-      `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/prices`
-    );
-
-    const activePrices = res.data.filter(
-      (item) => item.active && item.interval
-    );
-
-    const groupedPlans = {};
-
-    activePrices.forEach((item) => {
-      if (!groupedPlans[item.planName]) {
-        groupedPlans[item.planName] = {
-          title: item.planName,
-          monthly: null,
-          yearly: null,
-        };
-      }
-
-      const price = item.unitAmount / 100;
-
-      const priceData = {
-        price,
-        priceId: item.priceId,
-        maxPerPlan: Number(item.metadata?.maxPerPlan || 0),
-        extraStudentPrice: item.metadata?.newAccount
-          ? Number(item.metadata.newAccount)
-          : null,
+      const body = {
+        targetTier: plan.title,
+        priceId: priceData.priceId,
+        billingInterval: interval === "monthly" ? "Monthly" : "Yearly",
       };
 
-      if (item.interval === "monthly") {
-        groupedPlans[item.planName].monthly = priceData;
-      }
+      const res = await dispatch(upgradePlan({ 
+        subscriptionId: subscriptionData.subscriptionId, 
+        body 
+      })).unwrap();
 
-      if (item.interval === "yearly") {
-        groupedPlans[item.planName].yearly = priceData;
-      }
-    });
+      Swal.fire({
+        title: "Success",
+        text: res.message || "Plan upgraded successfully",
+        icon: "success",
+        confirmButtonText: "OK",
+      });
 
-    setPlans(Object.values(groupedPlans));
+      setOpenPricingDialog(false);
+      window.location.reload();
+
+    } catch (err) {
+      console.error(err);
+      Swal.fire({
+        title: "Error",
+        text: "Failed to upgrade plan",
+        icon: "error",
+      });
+    } finally {
+      setUpgradingPlanId(null);
+    }
+  };
+
+  const handleFetchPricing = () => {
     setOpenPricingDialog(true);
-  } catch (error) {
-    console.error("Failed to fetch pricing", error);
-  } finally {
-    setLoadingPlans(false);
-  }
-};
+    dispatch(fetchPricing());
+  };
 
   useEffect(() => {
-    const fetchProfileData = async () => {
-      const accessToken = getAccessToken();
-
-      try {
-        if (!accessToken) {
-          console.error("Access token not found.");
-          return;
-        }
-
-        let response;
-        let data;
-
-        if (sessionStorage.getItem("userRole") === "TEACHER") {
-          response = await fetch(
-            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}`,
-            {
-              method: "GET",
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type": "application/json",
-              },
-            }
-          );
-
-          if (response.status === 401) {
-            handleSessionExpired();
-            return;
-          }
-
-          data = await response.json();
-          setUserData(data);
-          sessionStorage.setItem(
-            "userData",
-            JSON.stringify({ principal: { claims: data } })
-          );
-          const subRes = await fetch(
-              `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/billing/subscriptions/${teacherId}`,
-              {
-                method: "GET",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${accessToken}`,
-                },
-              }
-            );
-
-            if (subRes.ok) {
-              const subData = await subRes.json();
-              setSubscriptionData(subData);
-            }
-            const eligibilityResponse = await fetch(
-              `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/add-eligibility`,
-              {
-                headers: {
-                  accept: 'application/json',
-                  Authorization: `Bearer ${accessToken}`,
-                },
-              }
-            );
-            if (eligibilityResponse.ok) {
-              const eligibilityData = await eligibilityResponse.json();
-              console.log('eligibilityData ',eligibilityData);
-              setEligibilityData(eligibilityData);
-            } else {
-              setError(`Failed to Add students: ${eligibilityResponse.statusText}`);
-            } 
-          
-        } else {
-          response = await fetch(
-            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${accessToken}`,
-            {
-              method: "POST",
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({ token: accessToken }),
-            }
-          );
-
-          if (response.status === 401) {
-            handleSessionExpired();
-            return;
-          }
-
-          data = await response.json();
-          if (data?.principal?.claims) {
-            setUserData(data.principal.claims);
-          }
-        }
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          setError(errorData.detail || "Failed to fetch user data");
-        }
-      } catch (error) {
-        setError("An error occurred while fetching user data.");
-      }
-    };
-
-    fetchProfileData();
+    dispatch(fetchProfile({ role, teacherId }));
+    if (role === "TEACHER") {
+      dispatch(fetchSubscription(teacherId));
+      dispatch(fetchEligibility(teacherId));
+    }
 
     const handleUserDataUpdated = (event) => {
       if (event.detail?.type === "PROFILE_UPDATED") {
-        fetchProfileData();
+        dispatch(fetchProfile({ role, teacherId }));
       }
     };
 
     window.addEventListener("userDataUpdated", handleUserDataUpdated);
     return () =>
       window.removeEventListener("userDataUpdated", handleUserDataUpdated);
-  }, []);
+  }, [dispatch, role, teacherId]);
 
   const handleChangePassword = async () => {
     if (newPassword !== confirmPassword) {
@@ -330,39 +151,13 @@ const fetchPricing = async () => {
     }
 
     try {
-      const accessToken = getAccessToken();
-
-      const response = await fetch(
-        "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/update-password",
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-          },
-          body: JSON.stringify({ password: newPassword }),
-        }
-      );
-
-      if (response.status === 401) {
-        handleSessionExpired();
-        return;
-      }
-
-      if (response.ok) {
-        alert("Password updated successfully!");
-        setOpenPasswordModal(false);
-        setNewPassword("");
-        setConfirmPassword("");
-      } else {
-        const errorData = await response.json();
-        alert(
-          "Failed to update password: " +
-            (errorData.message || "Unknown error")
-        );
-      }
-    } catch (error) {
-      alert("An error occurred while updating the password.");
+      await dispatch(updatePassword(newPassword)).unwrap();
+      alert("Password updated successfully!");
+      setOpenPasswordModal(false);
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      alert("Failed to update password: " + err);
     }
   };
 

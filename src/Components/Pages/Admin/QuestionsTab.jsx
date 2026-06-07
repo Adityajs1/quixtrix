@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchAssignments, selectAllAssignments, selectAssignmentsTotal, selectAssignmentsLoading } from "../../../store/assignmentSlice";
 import {
   Table,
   TableBody,
@@ -121,15 +123,17 @@ const statusColors = {
   Default: { bg: "#E0E0E0", color: "#fff" },
 };
 const QuestionTable = ({ selectedSubject, tabValue }) => {
-  const [questionData, setQuestionData] = useState([]);
-  const [totalRecords, setTotalRecords] = useState(0);
+  const dispatch = useDispatch();
+  const questionData = useSelector(selectAllAssignments);
+  const totalRecords = useSelector(selectAssignmentsTotal);
+  const loading = useSelector(selectAssignmentsLoading);
+
   const [selectedRow, setSelectedRow] = useState(null);
   const [QuestionResult,setQuestionResult] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const teacherId = sessionStorage.getItem("teacherAccountId") || 1000033;
   // const token = sessionStorage.getItem("accessToken");
-  const [loading, setLoading] = useState(true);
   const [selectedRowDataQuestion, setSelectedRowData] = useState(null);
   const [examStartPopup, setExamStartPopup] = useState(false);
   const [startExmaOpen, setStartExamOpen] = useState(false);
@@ -143,39 +147,19 @@ const QuestionTable = ({ selectedSubject, tabValue }) => {
   const navigate = useNavigate();
   
   useEffect(() => {
-    fetchQuestions(page, rowsPerPage);
+    fetchQuestionsLocal();
   }, [page, rowsPerPage, selectedSubject]);
 
-  const fetchQuestions = async (pageNumber = 0, pageSize = 25) => {
-    console.log('tabvalue ',tabValue);
-    try {
-      setLoading(true);
-      let baseUrl = "https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1";
-      let url = "";
-
-      if (role === "TEACHER") {
-        url = `${baseUrl}/teachers/${teacherId}/assignments/questions?pageNumber=${
-          pageNumber + 1
-        }&pageSize=${pageSize}`;
-      } else if (role === "STUDENT") {
-        url = `${baseUrl}/teachers/${teacherId}/students/${studentId}/assignments/questions?pageNumber=${
-          pageNumber + 1
-        }&pageSize=${pageSize}`;
-      }
-      if (selectedSubject) {
-        url += `&subject=${encodeURIComponent(selectedSubject)}`;
-      }
-      const response = await axios.get(url);
-      const data = response.data;
-      setQuestionData(data?.content || []);
-      setTotalRecords(data?.totalElements || 0);
-    } catch (error) {
-      if (error.response?.status !== 401) {
-        Swal.fire("Error", "Could not load questions", "error");
-      }
-    } finally {
-      setLoading(false);
-    }
+  const fetchQuestionsLocal = () => {
+    dispatch(fetchAssignments({
+      role,
+      teacherId,
+      studentId,
+      pageNumber: page + 1,
+      pageSize: rowsPerPage,
+      subject: selectedSubject,
+      assignmentType: "questions"
+    }));
   };
 
   const [examDataQuestion, setExamDataQuestion] = useState([]);

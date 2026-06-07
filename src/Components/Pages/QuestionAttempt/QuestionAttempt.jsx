@@ -1,4 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setCurrentQuestion,
+  setAnswer,
+  resetAttempt,
+  evaluateSingleQuestion,
+  updateAssignmentStatus,
+  selectAttemptState
+} from "../../../store/attemptSlice";
 import {
   Box,
   CardContent,
@@ -64,50 +73,30 @@ const styles = {
 };
 
 const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, selectedRowData, refreshAssignments  }) => {
-  const [current, setCurrent] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState({});
-  //const [timeLeft, setTimeLeft] = useState(tabValue === 0 ? 300 : 60);
-  const teacherId = sessionStorage.getItem("teacherAccountId");
-  // useEffect(() => {
-  //   if (timeLeft <= 0) return;
-  //   const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
-  //   return () => clearInterval(timer);
-  // }, [timeLeft]);
+  const dispatch = useDispatch();
+  const { currentQuestionIndex: current, selectedAnswers, loading } = useSelector(selectAttemptState);
 
+  const teacherId = sessionStorage.getItem("teacherAccountId");
   const [timeLeft, setTimeLeft] = useState(0);
+
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft((prev) => prev + 1); 
     }, 1000);
 
-    return () => clearInterval(timer);
-  }, []);
+    return () => {
+      clearInterval(timer);
+      dispatch(resetAttempt());
+    };
+  }, [dispatch]);
 
   const handleOptionChange = (option) => {
-    setSelectedAnswers({ ...selectedAnswers, [current]: option });
+    dispatch(setAnswer({ index: current, answerId: option }));
   };
-  const updateQuestionStatus = async (teacherId, studentId, assignmentId, status, examDuration = "0") => {
-    try {
-      const token = sessionStorage.getItem("accessToken");
-      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
 
-      const payload = {
-        assignmentType: "QUESTION",
-        status: status,
-        examDuration: String(examDuration),
-      };
+  const handleNext = () => dispatch(setCurrentQuestion(current + 1));
+  const handlePrev = () => dispatch(setCurrentQuestion(current - 1));
 
-      await axios.patch(url, payload, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      console.log(`Status updated → ${status}`);
-    } catch (error) {
-      console.error("Failed to update status", error);
-    }
-  };
-  const handleNext = () => setCurrent((prev) => prev + 1);
-  const handlePrev = () => setCurrent((prev) => prev - 1);
   const submitPopup = () => {
     Swal.fire({
       title: "Are you sure?",
@@ -118,21 +107,20 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
       target: document.body
     }).then((result) => {
       if (result.isConfirmed) {
-      const question = activeQuiz[current];
       const questionId = selectedRowData?.questions[0]?.questionId;
       const selectedAnswerId = selectedAnswers[current];
-        console.log('question', question);
+
       if (!selectedAnswerId) {
         Swal.fire("Error", "Please select an option before submitting.", "error");
         return;
       }
+      
       axios
         .get(
           `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${questionId}/answers`
         )
         .then((res) => {
           const answers = res.data.answers || [];
-          console.log('answer ',answers);
           const selectedAnswer = answers.find(
             (a) => a.answerId === selectedAnswerId
           );
@@ -140,8 +128,7 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
           const selectedOption = selectedAnswer?.answerLetterNumber || "";
 
           if (!selectedOption) {
-            Swal.fire("Error", "Could not map selected answer to a letter.", "error");
-            return;
+            throw new Error("Could not map selected answer to a letter.");
           }
 
           const payload = {
@@ -150,42 +137,39 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
             attemptNumber: 1,
           };
 
-          const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${
-            selectedRowData?.studentId
-          }/question-assignments/${
-            selectedRowData?.assignmentId
-          }/questions/${questionId}/evaluate`;
-
-          console.log("url", url, "payload", payload);
-
-          return axios.post(url, payload);
+          return dispatch(evaluateSingleQuestion({
+            studentId: selectedRowData?.studentId,
+            assignmentId: selectedRowData?.assignmentId,
+            questionId,
+            payload
+          })).unwrap();
         })
-        .then((res) => {
-          if (res) {
-            Swal.fire({
-              title: "Submitted!",
-              text: "Your Question was submitted successfully.",
-              icon: "success",
-              confirmButtonText: "OK",
-              target: document.body,
-            }).then(() => {
-              updateQuestionStatus(
-                teacherId,
-                selectedRowData?.studentId,
-                selectedRowData?.assignmentId,
-                "COMPLETED",
-                timeLeft
-              );
-              if (refreshAssignments) refreshAssignments();
-              handToggle(false);
-            });
-          }
+        .then(() => {
+          Swal.fire({
+            title: "Submitted!",
+            text: "Your Question was submitted successfully.",
+            icon: "success",
+            confirmButtonText: "OK",
+            target: document.body,
+          }).then(() => {
+            dispatch(updateAssignmentStatus({
+              teacherId,
+              studentId: selectedRowData?.studentId,
+              assignmentId: selectedRowData?.assignmentId,
+              status: "COMPLETED",
+              examDuration: timeLeft,
+              assignmentType: "QUESTION"
+            }));
+            
+            if (refreshAssignments) refreshAssignments();
+            handToggle(false);
+          });
         })
         .catch((err) => {
           console.error("Error submitting:", err);
           Swal.fire({
             title: "Error",
-            text: "There was an issue submitting your Question. Please try again.",
+            text: err.message || "There was an issue submitting your Question. Please try again.",
             icon: "error",
             confirmButtonText: "OK",
             target: document.body,
@@ -193,6 +177,7 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
         });
       }
     })};
+
   const handleSubmit = () => {
     submitPopup();
   };
@@ -211,34 +196,20 @@ const QuestionAttempt = ({ handToggle, tabValue, examName , examDataQuestion, se
       target: document.body
     }).then((result) => {
       if (result.isConfirmed) {
-        updateQuestionStatus(
+        dispatch(updateAssignmentStatus({
           teacherId,
-          selectedRowData?.studentId,
-          selectedRowData?.assignmentId,
-          "PAUSE",
-          timeLeft
-        );
+          studentId: selectedRowData?.studentId,
+          assignmentId: selectedRowData?.assignmentId,
+          status: "PAUSE",
+          examDuration: timeLeft,
+          assignmentType: "QUESTION"
+        }));
+        
         if (refreshAssignments) refreshAssignments();
         handToggle(false); 
       }
     });
   };
-
-  // useEffect(() => {
-  //   if (timeLeft === 0) {
-  //     Swal.fire({
-  //       title: "Time's Up!",
-  //       text: "Your exam time is over.",
-  //       icon: "warning",
-  //       confirmButtonText: "SUBMIT",
-  //       allowOutsideClick: false,
-  //       target: document.body
-  //     }).then(() => {
-  //       // handToggle(false);
-  //       submitPopup();
-  //     });
-  //   }
-  // }, [timeLeft, handToggle]);
 
   const activeQuiz = useMemo(() => {
     return examDataQuestion.length > 0 ? examDataQuestion : [];

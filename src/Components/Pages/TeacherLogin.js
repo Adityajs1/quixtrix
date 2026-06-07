@@ -8,11 +8,13 @@ import {
   Paper,
   Link,
   FormControlLabel,
-  Checkbox,
+  Checkbox, 
   CircularProgress,
 } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
+import { useDispatch } from "react-redux";
+import { setAuthSession } from "../../store/authSlice";
 
 function TeacherLogin() {
   const [email, setEmail] = useState("");
@@ -26,6 +28,7 @@ function TeacherLogin() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const rememberedEmail = sessionStorage.getItem("rememberedEmail");
@@ -106,16 +109,6 @@ function TeacherLogin() {
         return;
       }
 
-      sessionStorage.setItem("accessToken", data.accessToken);
-
-      if (rememberMe) {
-        sessionStorage.setItem("rememberedEmail", email);
-        sessionStorage.setItem("rememberMe", "true");
-      } else {
-        sessionStorage.removeItem("rememberedEmail");
-        sessionStorage.removeItem("rememberMe");
-      }
-
       // 🔹 AUTHENTICATE
       const authRes = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`,
@@ -133,16 +126,21 @@ function TeacherLogin() {
       const claims = result.principal?.claims || {};
       const accountId = claims?.accountId || "";
 
-      sessionStorage.setItem("userRole", authority);
-      sessionStorage.setItem("username", result.username || email);
-      sessionStorage.setItem("emailAddress", claims?.emailAddress || email);
-      sessionStorage.setItem("firstName", claims?.firstName || "");
-      sessionStorage.setItem("lastName", claims?.lastName || "");
-      sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
+      dispatch(setAuthSession({
+        accessToken: data.accessToken,
+        userRole: authority,
+        username: result.username || email,
+        emailAddress: claims?.emailAddress || email,
+        firstName: claims?.firstName || "",
+        lastName: claims?.lastName || "",
+        phoneNumber: claims?.phoneNumber || "",
+        teacherAccountId: authority === "TEACHER" ? accountId : "",
+        accountId,
+        rememberMe,
+        rememberedEmail: rememberMe ? email : "",
+      }));
 
       if (authority === "TEACHER" && accountId) {
-        sessionStorage.setItem("teacherAccountId", accountId);
-
         // 🔴 SUBSCRIPTION CHECK
         const hasSubscription = await checkSubscription(accountId);
 

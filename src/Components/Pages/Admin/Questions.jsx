@@ -1,5 +1,8 @@
 // Questions.jsx
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchStudents, selectAllStudents as selectAllStudentsFromStore } from '../../../store/studentSlice';
+import { fetchQuestions, selectAllQuestions, selectQuestionsLoading, selectQuestionsError } from '../../../store/questionSlice';
 
 import {
   Box, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem,
@@ -37,6 +40,12 @@ const getFreshForm = () => ({
   explanation: '', image: null, gradeLevel: '', description: ''
 });
 const Questions = () => {
+  const dispatch = useDispatch();
+  const studentList = useSelector(selectAllStudentsFromStore);
+  const questions = useSelector(selectAllQuestions);
+  const loading = useSelector(selectQuestionsLoading);
+  const error = useSelector(selectQuestionsError);
+
   const [page, setPage] = useState(0);
   const [rowsPerPage] = useState(50);
   const handleChangePage = (event, newPage) => {
@@ -44,15 +53,12 @@ const Questions = () => {
   };
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [questions, setQuestions] = useState([]);
   const [formList, setFormList] = useState([getFreshForm()]);
   const [errors, setErrors] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [currentEditQuestion, setCurrentEditQuestion] = useState(null);
   const [editForm, setEditForm] = useState(getFreshForm());
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
-  const [studentList, setStudentList] = useState([]);
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
   const [publishQuestion,setPublishQuestion]=useState(false);
@@ -433,50 +439,9 @@ const Questions = () => {
       setLoading(false);
     }
   };
-  const fetchQuestions = async () => {
-    setLoading(true);
-    try {
-      const token = sessionStorage.getItem("accessToken");
-      const queryParams = {
-        pageNumber: 1,
-        pageSize: 100,
-      };
-
-      if (filters.gradeLevel) queryParams.gradeLevel = parseInt(filters.gradeLevel, 10);
-      if (filters.subject) queryParams.subject = filters.subject;
-
-      if (role === "ADMIN") {
-        if (filters.status && filters.status !== "All") {
-          queryParams.questionStatus = filters.status;
-        }
-      } else if (role === "TEACHER") {
-        queryParams.questionStatus = "PUBLISHED";
-      }
-
-      const query = new URLSearchParams(queryParams).toString();
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?${query}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      if (response.status === 401) {
-        handleSessionExpired();
-        return;
-      }
-
-      if (!response.ok) throw new Error("Failed to fetch questions");
-
-      const data = await response.json();
-      setQuestions(data.questionResponse || []);
-    } catch (error) {
-      console.error("Fetch Error:", error);
-    } finally {
-      setLoading(false);
-    }
+  const fetchQuestionsLocal = () => {
+    dispatch(fetchQuestions(filters));
   };
-
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
@@ -488,7 +453,7 @@ const Questions = () => {
   };
 
   useEffect(() => { 
-    fetchQuestions();
+    fetchQuestionsLocal();
   }, [filters]);
 
   const handleSearch = () => {
@@ -527,25 +492,9 @@ const Questions = () => {
 
     if (!confirm.isConfirmed) return;
 
-    const token = sessionStorage.getItem("accessToken");
-    if (!token) {
-      Swal.fire("Unauthorized", "Please login to continue", "error");
-      return;
-    }
     try {
-      const res = await fetch(`https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions?ids=${questionId}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      if (res.status === 401) {
-        handleSessionExpired();
-        return; 
-      }
-      if (!res.ok) throw new Error("Failed to delete");
+      await dispatch(deleteQuestion(questionId)).unwrap();
       Swal.fire("Deleted!", "The question has been deleted.", "success");
-      setQuestions((prev) => prev.filter((q) => q.questionId !== questionId));
     } catch (err) {
       console.error(err);
       Swal.fire("Error", "You can't Delete this Question!", "error");
@@ -567,41 +516,10 @@ const Questions = () => {
   const handleAssignQuestion = async (question) => {
     setSelectedQuestionForAssign(question);
     setSelectedStudents([]);
-    await fetchStudentsByTeacher();
+    if (teacherId) {
+      dispatch(fetchStudents({ teacherId }));
+    }
     setAssignDialogOpen(true);
-  };
-  const fetchStudentsByTeacher = async () => {
-    const accessToken = getAccessToken();
-    if (!teacherId) {
-      setError('Teacher ID is missing. Please log in again.');
-      setLoading(false);
-      return;
-    }
-    try {
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`,
-        {
-          headers: {
-            accept: 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      if (response.status === 401) {
-        handleSessionExpired();
-        return; 
-      }
-      if (response.ok) {
-        const data = await response.json();
-        setStudentList(data);
-      } else {
-        setError(`Failed to fetch students: ${response.statusText}`);
-      }
-    } catch (error) {
-      setError(`Error fetching students: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
   };
 
   const pickerRef = useRef();

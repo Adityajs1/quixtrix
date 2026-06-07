@@ -27,15 +27,18 @@ import {
 
 import { HelpOutline as MenuBookIcon } from "@mui/icons-material";
 import { useNavigate, useLocation, Outlet } from "react-router-dom";
-import { getUserRole } from "../../../API/Auth";
 import Swal from "sweetalert2";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import { useTheme } from "@mui/material/styles";
+import { useDispatch, useSelector } from "react-redux";
+import { clearAuthSession, selectAuth } from "../../../store/authSlice";
 
 function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
-  const role = getUserRole();
+  const dispatch = useDispatch();
+  const auth = useSelector(selectAuth);
+  const role = auth.userRole;
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
@@ -54,12 +57,12 @@ function Dashboard() {
 
   useEffect(() => {
     setUserData({
-      firstName: sessionStorage.getItem("firstName") || "",
-      lastName: sessionStorage.getItem("lastName") || "",
-      emailAddress: sessionStorage.getItem("emailAddress") || "",
-      phoneNumber: sessionStorage.getItem("phoneNumber") || "",
+      firstName: auth.firstName || "",
+      lastName: auth.lastName || "",
+      emailAddress: auth.emailAddress || "",
+      phoneNumber: auth.phoneNumber || "",
     });
-  }, []);
+  }, [auth.firstName, auth.lastName, auth.emailAddress, auth.phoneNumber]);
 
   useEffect(() => {
     const fullPath = location.pathname;
@@ -84,22 +87,20 @@ function Dashboard() {
         showCancelButton: true,
       }).then((result) => {
         if (result.isConfirmed) {
-          console.log('sessionStorage ',sessionStorage);
-          if(sessionStorage.userRole == 'TEACHER')
+          const redirectRole = role;
+          dispatch(clearAuthSession());
+          if(redirectRole === 'TEACHER')
           {
-            sessionStorage.clear();
             navigate("/teacher-login");
             window.location.reload();
           }
-          else if(sessionStorage.userRole == 'STUDENT')
+          else if(redirectRole === 'STUDENT')
           {
-            sessionStorage.clear();
             navigate("/student-login");
             window.location.reload();
           }
           else
           {
-            sessionStorage.clear();
             navigate("/login");
             window.location.reload();
           }
@@ -175,6 +176,7 @@ function Dashboard() {
           <ListItemIcon>
             <img
               src="https://images.surferseo.art/b83a6c68-59ac-433d-8f04-beb0bae881cf.jpeg"
+              alt="User avatar"
               style={{ width: 40, height: 40, borderRadius: "50%" }}
             />
           </ListItemIcon>

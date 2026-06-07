@@ -13,6 +13,8 @@ import {
 } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
+import { useDispatch } from "react-redux";
+import { setAuthSession } from "../../store/authSlice";
 
 function StudentLogin() {
   const [email, setEmail] = useState("");
@@ -24,6 +26,7 @@ function StudentLogin() {
   const [inputStatus, setInputStatus] = useState("default"); // "default", "error", "success"
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     const rememberedEmail = sessionStorage.getItem("rememberedEmail");
@@ -81,16 +84,6 @@ function StudentLogin() {
         return;
       }
 
-      if (rememberMe) {
-        sessionStorage.setItem("rememberedEmail", email);
-        sessionStorage.setItem("rememberMe", "true");
-        sessionStorage.setItem("accessToken", data.accessToken);
-      } else {
-        sessionStorage.removeItem("rememberedEmail");
-        sessionStorage.removeItem("rememberedPassword");
-        sessionStorage.removeItem("rememberMe");
-        sessionStorage.setItem("accessToken", data.accessToken);
-      }
       const authRes = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`,
         {
@@ -108,19 +101,20 @@ function StudentLogin() {
         const studentID = claims?.studentId || "";
         const username = result.username || email;
 
-        sessionStorage.setItem("userRole", authority);
-        sessionStorage.setItem("username", username);
-        sessionStorage.setItem("emailAddress", claims?.emailAddress || email); // fallback to login email
-        sessionStorage.setItem("firstName", claims?.firstName || "");
-        sessionStorage.setItem("lastName", claims?.lastName || "");
-        sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
-        if (authority === "TEACHER" || authority === "STUDENT") {
-          sessionStorage.setItem("teacherAccountId", accountId || null);
-        }
-        if (authority === "STUDENT") {
-        sessionStorage.setItem("studentAccountId", studentID || null);
-        }
-        sessionStorage.setItem("accountId", accountId || null);
+        dispatch(setAuthSession({
+          accessToken: data.accessToken,
+          userRole: authority,
+          username,
+          emailAddress: claims?.emailAddress || email,
+          firstName: claims?.firstName || "",
+          lastName: claims?.lastName || "",
+          phoneNumber: claims?.phoneNumber || "",
+          teacherAccountId: authority === "TEACHER" || authority === "STUDENT" ? accountId || "" : "",
+          studentAccountId: authority === "STUDENT" ? studentID || "" : "",
+          accountId: accountId || "",
+          rememberMe,
+          rememberedEmail: rememberMe ? email : "",
+        }));
 
         setInputStatus("success");
 

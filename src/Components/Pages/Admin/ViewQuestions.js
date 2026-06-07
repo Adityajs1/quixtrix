@@ -18,25 +18,24 @@ import { InlineMath, BlockMath } from "react-katex";
 import { handleSessionExpired } from "../../../API/Auth";
 import SearchIcon from "@mui/icons-material/Search";
 import { IMAGE_BASE_URL } from "../../../config";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchExamById, fetchExamQuestions, selectCurrentExam, selectCurrentExamQuestions, selectExamsLoading, clearCurrentExam } from "../../../store/examSlice";
 
 const ViewQuestions = () => {
   const { examId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
 
   const isMobile = useMediaQuery("(max-width: 768px)");
 
-  const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [examName, setExamName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [gradeLevelId, setGradeLevelId] = useState("");
-  const [year, setYear] = useState("");
+  const questions = useSelector(selectCurrentExamQuestions);
+  const loading = useSelector(selectExamsLoading);
+  const examData = useSelector(selectCurrentExam);
 
   const [page, setPage] = useState(1);
   const rowsPerPage = 10;
   const role = sessionStorage.getItem("userRole");
-  const [examData, setExamData] = useState([]);
 
   const {
     selectedGrade,
@@ -48,48 +47,19 @@ const ViewQuestions = () => {
   } = location.state || {};
 
   useEffect(() => {
-    const fetchAssignedQuestions = async () => {
-      setLoading(true);
-      try {
-        const token = sessionStorage.getItem("accessToken");
-
-        const examRes = await fetch(
-          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (examRes.status === 401) {
-          handleSessionExpired();
-          return;
-        }
-        const exam = await examRes.json();
-        const { subject, gradeLevelId, examName, year } = exam;
-        setExamName(examName);
-        setSubject(subject);
-        setGradeLevelId(gradeLevelId);
-        setYear(year || "N/A");
-        setExamData(exam);
-
-        const response = await fetch(
-          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/exams/${examId}/questions`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        if (response.status === 401) {
-          handleSessionExpired();
-          return;
-        }
-
-        const data = await response.json();
-        setQuestions(data.examQuestions);
-      } catch (error) {
-        Swal.fire("Error", "Failed to load assigned questions.", "error");
-      } finally {
-        setLoading(false);
-      }
+    if (examId) {
+      dispatch(fetchExamById(examId));
+      dispatch(fetchExamQuestions(examId));
+    }
+    return () => {
+      dispatch(clearCurrentExam());
     };
+  }, [examId, dispatch]);
 
-    fetchAssignedQuestions();
-  }, [examId]);
+  const examName = examData?.examName || "";
+  const subject = examData?.subject || "";
+  const gradeLevelId = examData?.gradeLevelId || "";
+  const year = examData?.year || "N/A";
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);

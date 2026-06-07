@@ -12,6 +12,8 @@ import {
 } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
+import { useDispatch } from "react-redux";
+import { setAuthSession } from "../../store/authSlice";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -23,6 +25,7 @@ function Login() {
   const [loginState, setLoginState] = useState(""); // "", "error", "success"
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const remembered = sessionStorage.getItem("rememberMe") === "true";
@@ -84,19 +87,6 @@ function Login() {
         return;
       }
 
-      //sessionStorage.setItem("accessToken", data.accessToken);
-      //sessionStorage.setItem("accessToken", data.accessToken);
-
-      if (rememberMe) {
-        sessionStorage.setItem("rememberedEmail", email);
-        sessionStorage.setItem("rememberMe", "true");
-        sessionStorage.setItem("accessToken", data.accessToken);
-      } else {
-        sessionStorage.removeItem("rememberedEmail");
-        sessionStorage.removeItem("rememberMe");
-        sessionStorage.setItem("accessToken", data.accessToken);
-      }
-
       const authRes = await fetch(
         `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/accounts/authenticate?token=${data.accessToken}`,
         {
@@ -110,7 +100,6 @@ function Login() {
 
         const authority = result.authorities?.[0]?.authority;
         const claims = result.principal?.claims || {};
-        const accountId = claims?.accountId || "";
         const username = result.username || email;
 
         if (authority !== "ADMIN") {
@@ -124,11 +113,16 @@ function Login() {
           return;
         }
 
-        sessionStorage.setItem("userRole", authority);
-        sessionStorage.setItem("username", username);
-        sessionStorage.setItem("firstName", claims?.firstName || "");
-        sessionStorage.setItem("lastName", claims?.lastName || "");
-        sessionStorage.setItem("phoneNumber", claims?.phoneNumber || "");
+        dispatch(setAuthSession({
+          accessToken: data.accessToken,
+          userRole: authority,
+          username,
+          firstName: claims?.firstName || "",
+          lastName: claims?.lastName || "",
+          phoneNumber: claims?.phoneNumber || "",
+          rememberMe,
+          rememberedEmail: rememberMe ? email : "",
+        }));
 
         setLoginState("success");
         // setTimeout(() => {

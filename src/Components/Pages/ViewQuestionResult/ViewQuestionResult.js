@@ -11,6 +11,8 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchSingleQuestionResult, selectSingleQuestionResult, selectResultsLoading, clearResults } from "../../../store/resultsSlice";
 import Swal from "sweetalert2";
 import { BlockMath } from "react-katex";
 import { handleSessionExpired } from "../../../API/Auth";
@@ -19,54 +21,27 @@ import { IMAGE_BASE_URL } from "../../../config";
 const ViewQuestionResult = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
+  const dispatch = useDispatch();
 
   const { QuestionResult, selectedRow } = state || {};
   const role = sessionStorage.getItem("userRole");
 
-  const [loading, setLoading] = useState(false);
-  const [questionData, setQuestionData] = useState(null);
+  const questionData = useSelector(selectSingleQuestionResult);
+  const loading = useSelector(selectResultsLoading);
 
   const quesInfo = selectedRow?.questions?.[0] || {};
 
   useEffect(() => {
-    const fetchQuestion = async () => {
-      if (!quesInfo?.questionId) return;
-
-      setLoading(true);
-
-      try {
-        const token = sessionStorage.getItem("accessToken");
-
-        const res = await fetch(
-          `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${quesInfo.questionId}/answers`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        if (res.status === 401) {
-          handleSessionExpired();
-          return;
-        }
-
-        const data = await res.json();
-        console.log("QuestionResult", QuestionResult);
-
-        setQuestionData({
-          questionId: data.questionId,
-          questionText: data.questionText,
-          answers: data.answers || [],
-          selectedOption: QuestionResult?.selectedOption,
-          correctAnswerId: QuestionResult?.correctAnswerId,
-          imageGuid: data.imageGuid, 
-        });
-      } catch (err) {
-        Swal.fire("Error", "Failed to load question details.", "error");
-      } finally {
-        setLoading(false);
-      }
+    if (quesInfo?.questionId) {
+      dispatch(fetchSingleQuestionResult({ 
+        questionId: quesInfo.questionId, 
+        resultData: QuestionResult 
+      }));
+    }
+    return () => {
+      dispatch(clearResults());
     };
-
-    fetchQuestion();
-  }, [quesInfo?.questionId, QuestionResult]);
+  }, [quesInfo?.questionId, QuestionResult, dispatch]);
 
   const isMathExpression = (text) => /[\\^_={}\[\]]/.test(text);
 

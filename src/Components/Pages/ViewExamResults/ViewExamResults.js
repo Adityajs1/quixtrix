@@ -12,6 +12,8 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchMergedExamResults, selectMergedQuestions, selectResultsLoading, clearResults } from "../../../store/resultsSlice";
 import Swal from "sweetalert2";
 import SearchIcon from "@mui/icons-material/Search";
 import { BlockMath } from "react-katex";
@@ -23,56 +25,25 @@ const ViewExamResults = () => {
   const { state } = useLocation();
   const { examResult, selectedRow } = state || {};
   const role = sessionStorage.getItem("userRole");
+  const dispatch = useDispatch();
 
   const [page, setPage] = useState(1);
   const rowsPerPage = 5;
-  const [mergedQuestions, setMergedQuestions] = useState([]);
-  const [loading, setLoading] = useState(false);
+  
+  const mergedQuestions = useSelector(selectMergedQuestions);
+  const loading = useSelector(selectResultsLoading);
 
   const examInfo = selectedRow?.exam || {};
   const studentDetails = examResult?.details || [];
 
-  // ------------------------------
-  // Fetch Questions
-  // ------------------------------
   useEffect(() => {
-    const fetchQuestions = async () => {
-      setLoading(true);
-      try {
-        const token = sessionStorage.getItem("accessToken");
-
-        const promises = studentDetails.map(async (q) => {
-          const res = await fetch(
-            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/questions/${q.questionId}/answers`,
-            { headers: { Authorization: `Bearer ${token}` } }
-          );
-
-          if (res.status === 401) {
-            handleSessionExpired();
-            return null;
-          }
-
-          const questionData = await res.json();
-
-          return {
-            ...q,
-            questionText: questionData.questionText,
-            answers: questionData.answers,
-            imageGuid: questionData.imageGuid,
-          };
-        });
-
-        const results = await Promise.all(promises);
-        setMergedQuestions(results.filter(Boolean));
-      } catch (error) {
-        Swal.fire("Error", "Failed to load question details.", "error");
-      } finally {
-        setLoading(false);
-      }
+    if (studentDetails.length > 0) {
+      dispatch(fetchMergedExamResults({ studentDetails }));
+    }
+    return () => {
+      dispatch(clearResults());
     };
-
-    if (studentDetails.length > 0) fetchQuestions();
-  }, [studentDetails]);
+  }, [studentDetails, dispatch]);
 
   const handleChangePage = (_, newPage) => setPage(newPage);
 

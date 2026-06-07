@@ -1,47 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, TextField, Button } from '@mui/material';
-import { getAccessToken } from './api'; // Adjust the path to your API utility file
+import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, TextField, Button, CircularProgress, Box } from '@mui/material';
 import { handleSessionExpired } from '../../../API/Auth';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchStudents, selectAllStudents, selectStudentsLoading, selectStudentsError } from '../../../store/studentSlice';
 
 function AdminStudentTable() {
-  const [students, setStudents] = useState([]);
+  const dispatch = useDispatch();
+  const students = useSelector(selectAllStudents);
+  const loading = useSelector(selectStudentsLoading);
+  const error = useSelector(selectStudentsError);
+
   const [teacherId, setTeacherId] = useState('');
 
-  const fetchStudents = async () => {
-    const accessToken = getAccessToken(); // Retrieve the access token
-    const apiUrl = teacherId
-      ? `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`
-      : `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students?pageNumber=1&pageSize=50`;
-
-    try {
-      const response = await fetch(apiUrl, {
-        method: 'GET',
-        headers: {
-          accept: 'application/json',
-          Authorization: `Bearer ${accessToken}`, // Include the access token in the header
-        },
-      });
-        if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
-      if (response.ok) {
-        const data = await response.json();
-        setStudents(data);
-      } else {
-        console.error('Failed to fetch students:', response.statusText);
-      }
-    } catch (error) {
-      console.error('Error fetching students:', error);
-    }
-  };
-
   useEffect(() => {
-    fetchStudents();
-  }, []);
+    dispatch(fetchStudents({ teacherId: '' }));
+  }, [dispatch]);
 
   const handleFilterByTeacher = () => {
-    fetchStudents(); // Refetch with the current teacherId
+    dispatch(fetchStudents({ teacherId }));
   };
 
   return (
@@ -61,6 +37,8 @@ function AdminStudentTable() {
         Filter
       </Button>
 
+      {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
+
       <TableContainer component={Paper} sx={{ mt: 4 }}>
         <Table>
           <TableHead>
@@ -72,9 +50,15 @@ function AdminStudentTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {students.length > 0 ? (
+            {loading && students.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} align="center">
+                  <CircularProgress />
+                </TableCell>
+              </TableRow>
+            ) : students.length > 0 ? (
               students.map((student, index) => (
-                <TableRow key={index}>
+                <TableRow key={student.studentId || index}>
                   <TableCell>{`${student.firstName} ${student.lastName}`}</TableCell>
                   <TableCell>{student.emailAddress || 'N/A'}</TableCell>
                   <TableCell>{student.phoneNumber || 'N/A'}</TableCell>

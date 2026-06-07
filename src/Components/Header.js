@@ -1,20 +1,21 @@
 import React from "react";
-import { AppBar, Toolbar, Typography, Box, Button } from "@mui/material";
-import { Link, useNavigate } from "react-router-dom";
+import { AppBar, Toolbar, Typography, Box } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { selectAuth } from "../store/authSlice";
 
 function Header() {
   const navigate = useNavigate();
-
-  // Check login and role
-const token = sessionStorage.getItem("accessToken");
-
-const isLoggedIn = token !== null && token !== "" && token !== "null" && token !== "undefined";
-const userRole = sessionStorage.getItem("userRole");
+  const { accessToken, userRole } = useSelector(selectAuth);
+  const isLoggedIn =
+    accessToken !== null &&
+    accessToken !== "" &&
+    accessToken !== "null" &&
+    accessToken !== "undefined";
 
   // Logo click handler
   const handleLogoClick = () => {
     console.log('isLoggedIn',isLoggedIn);
-    console.log('token',localStorage.getItem("accessToken"));
     if (!isLoggedIn) {
       navigate("/");
       return;

@@ -1,26 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import {
   Paper, Typography, TextField, Button, Dialog, DialogTitle, DialogContent, DialogActions,
-  FormControl, InputLabel, Select, MenuItem, Box, Grid, IconButton
+  FormControl, InputLabel, Select, MenuItem, Box, Grid, IconButton, CircularProgress
 } from '@mui/material';
 import { Card, Avatar } from '@mui/material';
-import DataTable from 'react-data-table-component';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Swal from 'sweetalert2';
 import axios from 'axios';
 import { getAccessToken, handleSessionExpired } from '../../../API/Auth';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchStudents, deleteStudent, selectAllStudents, selectStudentsLoading, selectStudentsError } from '../../../store/studentSlice';
 
 function TeacherStudentTable() {
-  const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const dispatch = useDispatch();
+  const students = useSelector(selectAllStudents);
+  const loading = useSelector(selectStudentsLoading);
+  const error = useSelector(selectStudentsError);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [formData, setFormData] = useState({});
   const [selectedStudents, setSelectedStudents] = useState([]);
+  const [checkEligibilityLoading, setCheckEligibilityLoading] = useState(false);
   const navigate = useNavigate();
 
   const teacherId = sessionStorage.getItem('teacherAccountId');
@@ -47,44 +51,11 @@ function TeacherStudentTable() {
     }
   };
 
-  const fetchStudents = async () => {
-    const accessToken = getAccessToken();
-    if (!teacherId) {
-      setError('Teacher ID is missing. Please log in again.');
-      setLoading(false);
-      return;
-    }
-    try {
-      const response = await fetch(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?pageNumber=1&pageSize=50`,
-        {
-          headers: {
-            accept: 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-              if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
-      if (response.ok) {
-        const data = await response.json();
-        setStudents(data);
-      } else {
-        setError(`Failed to fetch students: ${response.statusText}`);
-      }
-    } catch (error) {
-      setError(`Error fetching students: ${error.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (teacherId) fetchStudents();
-    else setError('Teacher ID is missing. Please log in again.');
-  }, []);
+    if (teacherId) {
+      dispatch(fetchStudents({ teacherId }));
+    }
+  }, [dispatch, teacherId]);
 
   const handleEditClick = (student) => {
     setSelectedStudent(student);
@@ -115,12 +86,12 @@ function TeacherStudentTable() {
           body: JSON.stringify(formData),
         }
       );
-              if (response.status === 401) {
-          handleSessionExpired();
-          return; 
-        }
+      if (response.status === 401) {
+        handleSessionExpired();
+        return;
+      }
       if (response.ok) {
-        await fetchStudents();
+        dispatch(fetchStudents({ teacherId }));
         setEditModalOpen(false);
       } else {
         const err = await response.json();
@@ -131,9 +102,6 @@ function TeacherStudentTable() {
     }
   };
 
-  const handleRowSelected = (state) => {
-    setSelectedStudents(state.selectedRows);
-  };
   const handleDeleteStudent = async (studentId) => {
     const result = await Swal.fire({
       title: 'Are you sure?',
@@ -147,134 +115,27 @@ function TeacherStudentTable() {
 
     if (!result.isConfirmed) return;
 
-    const accessToken = getAccessToken();
-
     try {
-      const response = await axios.delete(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentId}`,
-        {
-          headers: {
-            accept: '*/*',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      if (response.status === 200 || response.status === 204) {
-        Swal.fire('Deleted!', 'Student has been deleted.', 'success');
-        await fetchStudents(); // Refresh the list
-      } else {
-        Swal.fire('Failed!', 'Failed to delete student.', 'error');
-      }
+      await dispatch(deleteStudent({ teacherId, studentId })).unwrap();
+      Swal.fire('Deleted!', 'Student has been deleted.', 'success');
     } catch (error) {
       console.error('Error deleting student:', error);
       Swal.fire('Error!', 'An error occurred while deleting the student.', 'error');
     }
   };
 
-  const handleDeleteSelected = async () => {
-    if (selectedStudents.length === 0) return;
-
-    const result = await Swal.fire({
-      title: 'Are you sure?',
-      text: `Do you really want to delete ${selectedStudents.length} student(s)?`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, delete them!',
-    });
-
-    if (!result.isConfirmed) return;
-
-    const accessToken = getAccessToken();
-    const studentIds = selectedStudents.map((student) => student.studentId).join(',');
-
-    try {
-      const response = await axios.delete(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students?ids=${studentIds}`,
-        {
-          headers: {
-            accept: '*/*',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-
-      if (response.status === 200 || response.status === 204) {
-        Swal.fire('Deleted!', 'Selected students have been deleted.', 'success');
-        await fetchStudents(); // Refresh the list
-        setSelectedStudents([]); // Clear selection
-      } else {
-        Swal.fire('Failed!', 'Failed to delete students.', 'error');
-      }
-    } catch (error) {
-      console.error('Error deleting students:', error);
-      Swal.fire('Error!', 'An error occurred while deleting students.', 'error');
-    }
-  };
-
-
-  const filteredStudents = students.filter((student) =>
+  const filteredStudents = (students || []).filter((student) =>
     `${student.firstName} ${student.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
     (student.emailAddress && student.emailAddress.toLowerCase().includes(searchQuery.toLowerCase())) ||
     (student.phoneNumber && student.phoneNumber.includes(searchQuery))
   );
 
-  const columns = [
-    {
-      name: <b>Student Name</b>,
-      selector: (row) => `${row.firstName} ${row.lastName}`,
-      sortable: true,
-    },
-    {
-      name: <b>Email</b>,
-      selector: (row) => row.emailAddress || 'N/A',
-      sortable: true,
-    },
-    {
-      name: <b>Phone</b>,
-      selector: (row) => row.phoneNumber || 'N/A',
-      sortable: true,
-    },
-    {
-      name: <b>ID</b>,
-      selector: (row) => row.studentId,
-      sortable: true,
-    },
-    {
-      name: <b>Action</b>,
-      cell: (row) => (
-        <Box display="flex" gap={1}>
-          <IconButton color="primary" onClick={() => handleEditClick(row)}>
-            <EditIcon />
-          </IconButton>
-          {/* Optional: Replace below with delete confirmation dialog */}
-          <IconButton color="error" onClick={() => handleDeleteStudent(row.studentId)}>
-            <DeleteIcon />
-          </IconButton>
-        </Box>
-      ),
-    },
-  ];
-
-  const customStyles = {
-    headCells: {
-      style: {
-        fontWeight: 'bold',
-        fontSize: '16px',
-      },
-    },
-  };
-  const navigateCreateStudent = async () => {  
-    setLoading(true);
-    setError(null);
+  const navigateCreateStudent = async () => {
+    setCheckEligibilityLoading(true);
     const accessToken = getAccessToken();
     if (!teacherId) {
-      setError('Teacher ID is missing. Please log in again.');
-      setLoading(false);
+      Swal.fire('Error', 'Teacher ID is missing. Please log in again.', 'error');
+      setCheckEligibilityLoading(false);
       return;
     }
     try {
@@ -289,16 +150,13 @@ function TeacherStudentTable() {
       );
       if (response.status === 401) {
         handleSessionExpired();
-        return; 
+        return;
       }
       if (response.ok) {
         const data = await response.json();
-        if (data.canAddStudent == true)
-        {
-          console.log(data);
+        if (data.canAddStudent === true) {
           navigate(`/dashboard/create-student`);
-        }
-        else{
+        } else {
           Swal.fire({
             title: "Upgrade Subscription",
             text: data.message,
@@ -306,18 +164,25 @@ function TeacherStudentTable() {
             confirmButtonText: "Upgrade Subscription",
             allowOutsideClick: false,
           }).then(() => navigate("/dashboard/profile"));
-          console.log(data.message);
-          setLoading(false);
         }
       } else {
-        setError(`Failed to Add students: ${response.statusText}`);
+        Swal.fire('Error', `Failed to check eligibility: ${response.statusText}`, 'error');
       }
     } catch (error) {
-      setError(`Error fetching students: ${error.message}`);
+      Swal.fire('Error', `Error: ${error.message}`, 'error');
     } finally {
-      setLoading(false);
-    } 
+      setCheckEligibilityLoading(false);
+    }
   }
+
+  if (loading && students.length === 0) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   return (
     <Paper elevation={3} sx={{ p: 4 }}>
       <Box
@@ -327,17 +192,20 @@ function TeacherStudentTable() {
         mb={4}
       >
         <Typography variant="h5" gutterBottom>
-        Students
-      </Typography>
-      <Button
-        variant="contained"
-        color="primary"
-        onClick={() => navigateCreateStudent()}
-      >
-        Add Student
-      </Button>
+          Students
+        </Typography>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => navigateCreateStudent()}
+          disabled={checkEligibilityLoading}
+        >
+          {checkEligibilityLoading ? <CircularProgress size={24} color="inherit" /> : "Add Student"}
+        </Button>
       </Box>
-      
+
+      {error && <Typography color="error" sx={{ mb: 2 }}>{error}</Typography>}
+
       <TextField
         placeholder="Search Students"
         variant="outlined"
@@ -354,7 +222,7 @@ function TeacherStudentTable() {
                 display: 'flex',
                 alignItems: 'center',
                 padding: 2,
-               paddingTop: 2,
+                paddingTop: 2,
                 width: 298,
                 maxWidth: '100%',
                 borderRadius: 2,
@@ -366,21 +234,20 @@ function TeacherStudentTable() {
                   boxShadow: 6,
                 },
                 cursor: 'pointer',
-                    
-
+                position: 'relative'
               }}
             >
               {/* Avatar */}
               <Avatar
                 alt={`${student.firstName} ${student.lastName}`}
-                src="/default-profile.png" // Replace with dynamic if available
+                src="/default-profile.png"
                 sx={{ width: 56, height: 56, mr: 2 }}
               />
 
               {/* Details */}
               <Box>
                 <Typography variant="subtitle1" fontWeight="bold">
-                 {student.firstName} {student.lastName}
+                  {student.firstName} {student.lastName}
                 </Typography>
                 <Typography variant="body2">Contact:{student.phoneNumber || 'N/A'}</Typography>
                 <Typography variant="body2">Status: N/A</Typography>
@@ -394,10 +261,10 @@ function TeacherStudentTable() {
               <Box
                 sx={{
                   position: 'absolute',
-                  top: -6,
-                  right: -6,
+                  top: 2,
+                  right: 2,
                   display: 'flex',
-                  gap: 1,
+                  gap: 0.5,
                 }}
               >
                 <IconButton color="primary" onClick={() => handleEditClick(student)}>
@@ -411,8 +278,6 @@ function TeacherStudentTable() {
           </Grid>
         ))}
       </Grid>
-
-
 
       {/* Edit Modal */}
       <Dialog open={editModalOpen} onClose={() => setEditModalOpen(false)} fullWidth maxWidth="sm">

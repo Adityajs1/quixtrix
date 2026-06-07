@@ -6,6 +6,8 @@ import {
   Navigate,
 } from "react-router-dom";
 import { CssBaseline } from "@mui/material";
+import { useSelector } from "react-redux";
+import { selectIsAuthenticated, selectUserRole } from "./store/authSlice";
 
 import Login from "./Components/Pages/Login";
 import TeacherLogin from "./Components/Pages/TeacherLogin";
@@ -34,21 +36,8 @@ import ViewExamResults from "./Components/Pages/ViewExamResults/ViewExamResults"
 import ViewQuestionResult from "./Components/Pages/ViewQuestionResult/ViewQuestionResult";
 import PricingPlans from "./Components/Pages/Pricing/PricingPlans";
 
-const isAuthenticated = () => {
-  const token = sessionStorage.getItem("accessToken");
-  return !!token;
-};
-
-const getUserRole = () => {
-  const authData = JSON.parse(sessionStorage.getItem("authData"));
-  if (authData && authData.authorities && authData.authorities.length > 0) {
-    return authData.authorities[0].authority;
-  }
-  return null;
-};
-
 const RedirectToRoleDashboard = () => {
-  const role = getUserRole();
+  const role = useSelector(selectUserRole);
   if (role === "ADMIN") return <Navigate to="/admin-dashboard" />;
   if (role === "TEACHER") return <Navigate to="/teacher-dashboard" />;
   if (role === "STUDENT") return <Navigate to="/student-dashboard" />;
@@ -56,6 +45,8 @@ const RedirectToRoleDashboard = () => {
 };
 
 function App() {
+  const isAuthenticated = useSelector(selectIsAuthenticated);
+
   return (
     <Router>
       <CssBaseline />
@@ -80,7 +71,7 @@ function App() {
             <Route
               path="/login"
               element={
-                isAuthenticated() ? (
+                isAuthenticated ? (
                   <RedirectToRoleDashboard />
                 ) : (
                   <Login />
@@ -90,7 +81,7 @@ function App() {
             <Route
               path="/student-login"
               element={
-                isAuthenticated() ? (
+                isAuthenticated ? (
                   <Navigate to="/student-dashboard" />
                 ) : (
                   <StudentLogin />
@@ -100,7 +91,7 @@ function App() {
             <Route
               path="/teacher-login"
               element={
-                isAuthenticated() ? (
+                isAuthenticated ? (
                   <Navigate to="/teacher-dashboard" />
                 ) : (
                   <TeacherLogin />
@@ -116,7 +107,7 @@ function App() {
             <Route
               path="/dashboard"
               element={
-                isAuthenticated() ? (
+                isAuthenticated ? (
                   <Dashboard />
                 ) : (
                   <Navigate to="/login" />
@@ -150,7 +141,7 @@ function App() {
             <Route
               path="/admin-dashboard"
               element={
-                isAuthenticated() ? (
+                isAuthenticated ? (
                   <Dashboard>
                     <AdminDashboard />
                   </Dashboard>
@@ -162,7 +153,7 @@ function App() {
             <Route
               path="/teacher-dashboard"
               element={
-                isAuthenticated() ? (
+                isAuthenticated ? (
                   <Dashboard>
                     <TeacherDashboard />
                   </Dashboard>
@@ -174,7 +165,7 @@ function App() {
             <Route
               path="/student-dashboard"
               element={
-                isAuthenticated() ? (
+                isAuthenticated ? (
                   <Dashboard>
                     <StudentDashboard />
                   </Dashboard>

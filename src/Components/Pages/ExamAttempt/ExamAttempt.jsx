@@ -1,4 +1,15 @@
 import { useState, useEffect, useMemo } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setCurrentQuestion,
+  setAnswer,
+  resetAttempt,
+  evaluateQuestion,
+  submitExam,
+  updateAssignmentStatus,
+  selectAttemptState,
+  setInitialAnswers
+} from "../../../store/attemptSlice";
 import {
   Box,
   CardContent,
@@ -52,11 +63,9 @@ const ExamAttempt = ({
   selectedRowData,
   refreshAssignments,
 }) => {
-  const [current, setCurrent] = useState(0);
-  const [selectedAnswers, setSelectedAnswers] = useState({});
-  const [attemptedAnswers, setAttemptedAnswers] = useState({});
-  const [checkedQuestions, setCheckedQuestions] = useState({});
-  const [correctAnswers, setCorrectAnswers] = useState({});
+  const dispatch = useDispatch();
+  const { currentQuestionIndex: current, selectedAnswers, checkedQuestions, correctAnswers, loading } = useSelector(selectAttemptState);
+
   const teacherId = sessionStorage.getItem("teacherAccountId");
   const [timeLeft, setTimeLeft] = useState(0);
 
@@ -64,8 +73,11 @@ const ExamAttempt = ({
     const timer = setInterval(() => {
       setTimeLeft((prev) => prev + 1);
     }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    return () => {
+      clearInterval(timer);
+      dispatch(resetAttempt());
+    };
+  }, [dispatch]);
 
   const handleExit = () => {
     Swal.fire({
@@ -78,16 +90,16 @@ const ExamAttempt = ({
       target: document.body,
     }).then((result) => {
       if (result.isConfirmed) {
-        updateExamStatus(
+        dispatch(updateAssignmentStatus({
           teacherId,
-          selectedRowData?.studentId,
-          selectedRowData?.assignmentId,
-          "PAUSE",
-          timeLeft
-        );
+          studentId: selectedRowData?.studentId,
+          assignmentId: selectedRowData?.assignmentId,
+          status: "PAUSE",
+          examDuration: timeLeft
+        }));
+        
         if (refreshAssignments) refreshAssignments();
 
-        // Small delay to avoid "setState on unmounted component" issues
         setTimeout(() => {
           try {
             if (typeof handToggle === "function") handToggle(false);
@@ -100,67 +112,9 @@ const ExamAttempt = ({
   };
 
   const handleOptionChange = (option) => {
-    setSelectedAnswers({ ...selectedAnswers, [current]: option });
+    dispatch(setAnswer({ index: current, answerId: option }));
   };
 
-  const updateExamStatus = async (
-    teacherId,
-    studentId,
-    assignmentId,
-    status,
-    examDuration = "0"
-  ) => {
-    try {
-      const token = sessionStorage.getItem("accessToken");
-      const url = `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/teachers/${teacherId}/students/${studentId}/assignments/${assignmentId}`;
-
-      const payload = {
-        assignmentType: "EXAM",
-        status: status,
-        examDuration: String(examDuration),
-      };
-
-      await axios.patch(url, payload, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      console.log(`Status updated → ${status}`);
-    } catch (error) {
-      console.error("Failed to update status", error);
-    }
-  };
-
-  // map API's correctAnswerId (letters or array) to option.answerId(s)
-  const mapCorrectLettersToAnswerIds = (correctRaw, options = []) => {
-    if (!correctRaw) return [];
-
-    // ensure we have array of tokens like ["A","D"]
-    let tokens = [];
-    if (Array.isArray(correctRaw)) tokens = correctRaw.map(String);
-    else tokens = String(correctRaw).split(",").map((s) => s.trim());
-
-    const matched = [];
-    tokens.forEach((t) => {
-      // first try match by answerLetterNumber
-      const byLetter = options.find(
-        (opt) => String(opt.answerLetterNumber).trim() === String(t).trim()
-      );
-      if (byLetter) {
-        matched.push(byLetter.answerId);
-      } else {
-        // try matching by answerId in case API returned ids
-        const byId = options.find(
-          (opt) => String(opt.answerId).trim() === String(t).trim()
-        );
-        if (byId) matched.push(byId.answerId);
-      }
-    });
-
-    // unique
-    return Array.from(new Set(matched));
-  };
-
-  // ✅ handleCheckAnswer: call evaluate, map correct letter(s) to answerId(s), store them
   const handleCheckAnswer = () => {
     const studentId = selectedRowData?.studentId;
     const assignmentId = selectedRowData?.assignmentId;
@@ -170,44 +124,32 @@ const ExamAttempt = ({
     const submittedAnswerId = selectedAnswers[current];
     if (!submittedAnswerId) return;
 
-    axios
-      .post(
-        `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${studentId}/exam-assignments/${assignmentId}/exams/${examId}/questions/${questionId}/evaluate`,
-        {
-          submittedAnswer: activeQuiz[current]?.options.find(
-            (opt) => opt.answerId === submittedAnswerId
-          )?.answerLetterNumber,
-        }
-      )
-      .then((res) => {
-        // API returns correctAnswerId as letters like "A" or "A,D" — convert to option.answerId(s)
-        const mappedCorrectIds = mapCorrectLettersToAnswerIds(
-          res.data?.correctAnswerId,
-          activeQuiz[current]?.options || []
-        );
+    const submittedOption = activeQuiz[current]?.options.find(
+      (opt) => opt.answerId === submittedAnswerId
+    )?.answerLetterNumber;
 
-        setCorrectAnswers((prev) => ({
-          ...prev,
-          [current]: mappedCorrectIds, // store array of answerId(s)
-        }));
-
-        // mark checked -> used by UI to show colors and lock the question
-        setCheckedQuestions((prev) => ({ ...prev, [current]: true }));
-      })
-      .catch((err) => {
-        console.error(err);
-        Swal.fire({
-          title: "Error",
-          text: "Could not fetch correct answer. Try again.",
-          icon: "error",
-          confirmButtonText: "OK",
-          target: document.body,
-        });
+    dispatch(evaluateQuestion({
+      studentId,
+      assignmentId,
+      examId,
+      questionId,
+      submittedOption,
+      index: current,
+      options: activeQuiz[current]?.options || []
+    })).catch((err) => {
+      console.error(err);
+      Swal.fire({
+        title: "Error",
+        text: "Could not fetch correct answer. Try again.",
+        icon: "error",
+        confirmButtonText: "OK",
+        target: document.body,
       });
+    });
   };
 
-  const handleNext = () => setCurrent((prev) => prev + 1);
-  const handlePrev = () => setCurrent((prev) => prev - 1);
+  const handleNext = () => dispatch(setCurrentQuestion(current + 1));
+  const handlePrev = () => dispatch(setCurrentQuestion(current - 1));
 
   const submitPopup = () => {
     Swal.fire({
@@ -235,12 +177,13 @@ const ExamAttempt = ({
           attemptNumber: 1,
         };
 
-        axios
-          .post(
-            `https://quixtrix-api-9481388c75c4.herokuapp.com/api/v1/students/${selectedRowData?.studentId}/exam-assignments/${selectedRowData?.assignmentId}/exams/${selectedRowData?.exam?.examId}/evaluate`,
-            payload
-          )
-          .then((res) => {
+        dispatch(submitExam({
+          studentId: selectedRowData?.studentId,
+          assignmentId: selectedRowData?.assignmentId,
+          examId: selectedRowData?.exam?.examId,
+          payload
+        })).then((action) => {
+          if (submitExam.fulfilled.match(action)) {
             Swal.fire({
               title: "Submitted!",
               text: "Your exam was submitted successfully.",
@@ -248,15 +191,15 @@ const ExamAttempt = ({
               confirmButtonText: "OK",
               target: document.body,
             }).then(() => {
-              updateExamStatus(
+              dispatch(updateAssignmentStatus({
                 teacherId,
-                selectedRowData?.studentId,
-                selectedRowData?.assignmentId,
-                "COMPLETED",
-                timeLeft
-              );
+                studentId: selectedRowData?.studentId,
+                assignmentId: selectedRowData?.assignmentId,
+                status: "COMPLETED",
+                examDuration: timeLeft
+              }));
+              
               if (refreshAssignments) refreshAssignments();
-              // small delay to avoid issues
               setTimeout(() => {
                 try {
                   if (typeof handToggle === "function") handToggle(false);
@@ -265,17 +208,8 @@ const ExamAttempt = ({
                 }
               }, 150);
             });
-          })
-          .catch((err) => {
-            console.error("Error submitting:", err);
-            Swal.fire({
-              title: "Error",
-              text: "There was an issue submitting your exam. Please try again.",
-              icon: "error",
-              confirmButtonText: "OK",
-              target: document.body,
-            });
-          });
+          }
+        });
       }
     });
   };
@@ -293,7 +227,6 @@ const ExamAttempt = ({
     return examDataQuestion.length > 0 ? examDataQuestion : [];
   }, [examDataQuestion]);
 
-  // fetch answer for attempted question
   const fetchAnswerForQuestion = async (questionId, index) => {
     try {
       const token = sessionStorage.getItem("accessToken");
@@ -313,13 +246,9 @@ const ExamAttempt = ({
         );
 
         if (selectedOpt) {
-          setSelectedAnswers((prev) => ({
-            ...prev,
-            [index]: selectedOpt.answerId,
-          }));
-          setAttemptedAnswers((prev) => ({
-            ...prev,
-            [index]: true,
+          dispatch(setInitialAnswers({
+             selectedAnswers: { [index]: selectedOpt.answerId },
+             checkedQuestions: {} // optional if not marked checked on fetch
           }));
         }
       }
@@ -331,11 +260,8 @@ const ExamAttempt = ({
   useEffect(() => {
     if (activeQuiz.length > 0) {
       const question = activeQuiz[current];
-      console.log(`🧩 QUESTION ${current + 1}`, question?.question);
-      console.log("📦 OPTIONS:", question?.options);
       if (question?.questionId) fetchAnswerForQuestion(question.questionId, current);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, activeQuiz]);
 
   return (
